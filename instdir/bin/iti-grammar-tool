@@ -1,0 +1,191 @@
+#! /usr/bin/php
+<?php  # -*- mode: php -*-
+//
+// @file iti-grammar-tool
+//
+// @author Sergio Sáez <ssaez@disca.upv.es>
+// @author Department of Computer Engineering
+// @author Universidad Politécnica de Valencia
+//
+// @brief
+//   Generates a parser based on an annotated EBNF grammar
+//
+// @date 2013-04-30
+//
+// Time-stamp: <2016-03-29 17:57:16 (ssaez)>
+//
+
+//###############################################
+// Environment
+//###############################################
+
+define("DEFAULTDIR", "/usr/local");
+define("SOURCEDIR", "instdir");
+
+$binfile = realpath($argv[0]);
+
+$scriptname = basename($binfile);
+$parts = explode("-", $scriptname);
+$envname = $parts[0];
+unset($parts);
+
+$bindir = dirname($binfile);
+$instpath = substr($bindir, 0, strrpos($bindir, "/"));
+
+$home = getenv("HOME");
+
+if (basename($instpath) == SOURCEDIR) {
+    $instdir = "$instpath/share/$scriptname";
+    $commondir = "$instpath/lib/$envname/php";
+} elseif ($instpath != DEFAULTDIR) {
+    $instdir = "$home/.$envname/share/$scriptname";
+    $commondir = "$home/.$envname/lib/$envname/php";
+} else {
+    $instdir = DEFAULTDIR . "/share/$scriptname";
+    $commondir = DEFAULTDIR . "/lib/$envname/php";
+} 
+
+//###############################################
+// Modulos
+//###############################################
+
+set_include_path(get_include_path() . PATH_SEPARATOR . $commondir
+	         . PATH_SEPARATOR . $instdir);
+
+require("cdt-common.php");
+
+//###############################################
+// Definiciones
+//###############################################
+
+$cdt_app["cmd"]= $scriptname;
+$cdt_app["name"]= "Generates a parser based on an annotated EBNF grammar";
+$cdt_app["author"]= "Sergio Sáez <ssaez@disca.upv.es>";
+$cdt_app["desc"]= <<<EOS
+Generates a parser based on an annotated EBNF grammar
+EOS;
+$cdt_app["year"]= "%YEAR%";
+$cdt_app["version"]= "1:%DATE%";
+
+cdt_set_info_level("info");
+
+//#####################
+// Default configuration
+//#####################
+
+$cdt_vars= array();
+
+// Loading toolbox user environment
+cdt_load_config($cdt_vars, "$home/.$envname/setup.env", false);
+// Loading default definitions
+cdt_load_config($cdt_vars, "$instdir/defaults.ini");
+
+// Load output EBNF symbols
+cdt_load_config($cdt_vars, "$instdir/ebnf-symbols.ini");
+
+$filters= array("check"); // Check is the default filter
+
+//###############################################
+// Parameters
+//###############################################
+
+function cdt_parse_option_in_inline_array_and_set_array($key, $value, $appinfo, $spec) {
+
+   global $equiv_d;
+
+   $varname= get_array_value($spec, "varname", $equiv_d[$key] );
+   $GLOBALS[$varname]= array();
+
+   $values_l= explode($spec["sep"], $value);
+   $keys_l = array_keys($spec["values"]);
+   foreach($values_l as $value) {
+      if (isset($spec["values"][$value])) {
+         $GLOBALS[$varname][]= $value;
+      } else {
+         cdt_fatal_error("Value '$value' is not a valid for parameter '-$key/--$equiv_d[$key]'. Possible values: ".
+	                 implode(", ", $keys_l) .".");
+      } /* endif */
+   } /* endfor */
+
+} /* end cdt_parse_option_in_inline_array_and_set_array */
+
+$optlist= cdt_get_default_options("input,output,help,verbose,config,def,show-defs,flag,show-flags,version");
+
+$optlist["input"]["desc"]= "Input file with the annotated EBNF grammar";
+$optlist["input"]["parname"]= "grammar.ebnf";
+$optlist["input"]["filedesc"]= "EBNF grammar file";
+
+/* Formats */
+$formats= array("dom", "grammar", "html", "code", "png", "svg", "undef-rules");
+$optlist["format"]=
+    array("spec" => "f/format:!",
+	  "desc" => "Output format (Values: ". implode(", ", $formats) .")",
+	  "parname" => "format",
+	  "values" => $formats,
+	  "handler" => "cdt_parse_option_in_array_and_set_var");
+
+$available_filters= array(
+   "check" => "Check grammar correction",
+   "inline" => "Inline single factor rules in an EBNF grammar",
+   "discard" => "Remove any rule and lexdef that is not reachable from the root rule",
+   "expand" => "Expand the non-terminal symbols",
+   "convert" => "Converts an EBNF grammar to a BNF grammar"
+   );
+/* Filters */
+$optlist["filters"]=
+    array("spec" => "g/filters:?",
+	  "desc" => "Grammar filters. Available filters:",
+	  "parname" => "filter1:filter2:..:filterN",
+	  "values" => $available_filters,
+	  "sep" => ":",
+	  "handler" => "cdt_parse_option_in_inline_array_and_set_array");
+
+foreach($available_filters as $filter => $desc) {
+   $optlist["filters"]["desc"] .= "\n   $filter : $desc";
+} // endfor
+
+/* Languages */
+$lang_l= glob("$instdir/lang/*", GLOB_ONLYDIR);
+
+$languages= array();
+foreach($lang_l as $dir) {
+   if (file_exists("$dir/main.php"))
+      $languages[]= basename($dir);
+} /* endfor */
+
+$language= "C";
+$optlist["lang"]=
+    array("spec" => "l/lang:?",
+	  "desc" => "Programming language (Values: ". implode(", ", $languages) .")",
+	  "parname" => "language",
+	  "values" => $languages,
+	  "handler" => "cdt_parse_option_in_array_and_set_var");
+
+// Parse parameters
+cdt_parse_options($cdt_app, $optlist); /* Use default parameters */
+
+//###############################################
+// Set environment and final cleanup
+//###############################################
+
+$VARS= $cdt_vars;
+$VARS["scriptname"]= $scriptname;
+$VARS["instdir"]= $instdir;
+
+if (isset($VARS["flags"]))
+   $FLAGS= $VARS["flags"];
+else
+   $FLAGS= array();
+
+unset($cdt_vars);
+
+//###############################################
+// Main
+//###############################################
+
+/* In order to leave this script as simple as possible start up code is
+   located in init.php */
+
+include "init.php";
+
+?>

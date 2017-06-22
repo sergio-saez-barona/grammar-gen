@@ -1,0 +1,144 @@
+idml_spec ::=
+    { import_statement | extension_statement }* package_spec .
+
+import_statement ::=
+    "import" STRING "as" NAME EOL .
+
+extension_statement ::=
+    "extension" STRING "as" NAME EOL .
+
+package_spec ::=
+    package_def { class_spec | datatype_spec | basictype_spec | enum_spec }+ .
+
+package_def ::=
+    "package" NAME EOL .
+
+class_spec ::=
+    class_def { extension_spec }* { attribute_spec | reference_spec | operation_spec }* .
+
+class_def ::=
+    "class" NAME [ superclass_def ] class_options EOL .
+
+superclass_def ::= 
+    "extends" typename 
+    | "native" .
+
+class_options ::=
+     [ "is" class_option ] .
+
+class_option ::=
+     "abstract" .
+
+extension_spec ::=
+    "with" NAME "details" value_spec { ',' value_spec }* EOL .
+
+value_spec ::=
+    NAME '=' ( STRING | NAME ) .
+
+attribute_spec ::=
+    attribute_def { extension_spec }* .
+
+attribute_def ::=
+    datatype_element member_options EOL .
+
+datatype_element ::=
+    NAME ':' typename [ default_value ] cardinality .
+
+reference_spec ::=
+    reference_def { extension_spec }* .
+
+reference_def ::=
+    class_element member_options EOL .
+
+class_element ::=
+    NAME rel_type rel_target cardinality .
+
+operation_spec ::= 
+    operation_def { extension_spec }* .
+
+operation_def ::=
+    NAME parameter_list returned_type operation_options EOL .
+
+parameter_list ::=
+    '(' [ parameter_spec { ',' parameter_spec }* ] ')' .
+
+parameter_spec ::= 
+    NAME  data_type cardinality .
+
+data_type ::= 
+    (":" | "->" ) typename .
+
+returned_type ::= 
+    [ data_type ] .
+
+operation_options ::=
+    [ "is" operation_option ] .
+
+operation_option ::=
+     "abstract" | "static" .
+
+datatype_spec ::=
+    datatype_def { extension_spec }* { attribute_spec }+ .
+
+datatype_def ::=
+    "datatype" NAME EOL .
+
+basictype_spec ::=
+    basictype_def { nativetype_spec }+ .
+
+basictype_def ::=
+    "type" NAME EOL .
+
+nativetype_spec ::=
+    "in" STRING "is" STRING default_value native_depend EOL .
+
+native_depend ::=
+    [ "requires" STRING ] .
+
+enum_spec ::=
+    enum_def { extension_spec }* { literal_spec }+ .
+
+enum_def ::=
+    "enum" NAME EOL .
+
+literal_spec ::=
+    ( NAME | STRING ) "as" STRING [ ':=' NUMBER ] EOL .
+
+rel_type ::=
+    '->' | '=>' | '->>' .
+
+rel_target ::=
+    [ NAME ':' ] typename .
+
+cardinality ::=
+    [ '?' | '!' | '+' | '*' ] .
+
+default_value ::=
+    ':=' ( NUMBER | STRING | "none" ) .
+
+member_options ::=
+    [ "is" member_option { ',' member_option }* ] .
+
+member_option ::=
+    "volatile"
+    | "transient"
+    | "readonly"
+    | "derived"
+    | "ignored"
+    | "reference" .
+
+typename ::=
+    [ NAME '::' ] NAME .
+
+NAME ::=
+   /[A-Za-z][A-Za-z0-9_]*/ .
+
+STRING ::=
+   /"["]*"/ .
+
+NUMBER ::= 
+   /^(\-)?[0-9]([0-9\.]*[0-9])?/ .
+
+EOL ::=
+   /\n/ .
+

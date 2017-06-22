@@ -1,0 +1,95 @@
+<?php
+
+/*
+ * SourceGrammar.php
+ *
+ * @author Sergio Saez <ssaez@disca.upv.es>
+ *
+ */
+
+use ebnf\Type;
+use dom\DOMVisitor;
+
+/**
+ * Converts a DOM EBNF grammar back to ebnf format.
+ */
+class LexerGrammar {
+
+    const RULE_COLS = 80;
+    const MIN_LENGTH = 20;
+
+    private $dom; /* Original DOM */
+    private $keywords = [];
+    private $symbols = [];
+    private $rules = [];
+
+    public function __construct(DOMDocument $dom) {
+
+        global $VARS;
+
+        $this->dom = $dom;
+        $this->process = new DOMVisitor($this);
+    }
+
+    public function process() {
+        $terminals = $this->dom->getElementsByTagName(Type::TERMINAL);
+        foreach ($terminals as $terminal) {
+            $this->process->visit($terminal);
+        }
+
+        $rules = $this->dom->getElementsByTagName(Type::RULE);
+        foreach ($rules as $rule) {
+            $this->process->visit($rule);
+        } // endfor
+    }
+
+    public function getLexer() {
+        $text = "\n";
+        $text .= 'private $keywords = ' . "[\"" . implode("\", \n\t\"", $this->keywords) . "\"];\n";
+        $text .= "\n";
+        $text .= 'private $symbols = ' . "[\"" . implode("\", \"", $this->symbols) . "\"];\n";
+
+        return $text;
+    }
+
+    private function ruleToString($str) {
+
+        $id = preg_replace("/([A-Z][a-z])/", " \\1", $str);
+        $id = str_replace("-", " ", $id);
+        $id = str_replace("_", " ", $id);
+        $id = trim($id);
+        $id = ucwords($id);
+        $id = str_replace(" ", "", $id);
+
+        return $id;
+    }
+
+    public function getParser() {
+        $text = "";
+        foreach ($this->rules as $ruleName) {
+            $functionName = "parse" . $this->ruleToString($ruleName);
+            $text .= "    public function $functionName () {\n";
+            $text .= "        \$stream = &\$this->getStream();\n";
+            $text .= "        \n";
+            $text .= "    }\n";
+            $text .= "\n";
+        }
+
+        return $text;
+    }
+
+    public function visitTerminal(DOMElement $node) {
+        $text = $node->getAttribute("value");
+        if (preg_match('/^[a-zA-Z][a-zA-Z0-9_]*$/', $text)) {
+            $this->keywords[$text] = $text;
+        } else {
+            $this->symbols[$text] = $text;
+        }
+    }
+
+    public function visitRule(DOMElement $node) {
+        $text = $node->getAttribute("name");
+        $this->rules[] = $text;
+    }
+
+}

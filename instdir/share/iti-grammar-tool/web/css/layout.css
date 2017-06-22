@@ -1,0 +1,202 @@
+body {
+   font-family: "sans serif";
+   background-color: #ddd;
+   margin: 0 1em;
+   padding-top: 2.2em;
+}
+
+/* NAVBAR */
+#navbar {
+   background-color: #444;
+   width: 100%;
+   display:block;
+   position:fixed;
+   top:0;
+   left: 0;
+}
+
+#navbar ul {
+   margin: 0 1em;
+   padding: 0.5em 0;
+}
+#navbar li {
+   display: inline;
+   list-style: none;
+   padding: 0.5em 0;
+}
+#navbar a {
+   text-decoration: none;
+   color: white;
+   padding: 0.5em 1em;
+   margin: 0;
+}
+#navbar a.selected {
+   background-color: #eee;
+   color: black;
+}
+#navbar a:hover {
+   background-color: #888;
+   color: white;
+}
+
+#navbar a.selected:hover {
+   background-color: #eee;
+   color: black;
+}
+
+/* CONTENTS */
+#contents {
+   background-color: #FFFCF0;
+   padding: 0.5em;
+}
+
+/* CONFIG SECTION */
+#section-config > form, #config-info {
+   background-color: #ffe;
+   border: thin solid black;
+   margin: 0.5em;
+}
+#section-config label {
+   font-weight: bold;
+   padding: 0 0.5em;
+}
+
+td#buttons {
+   text-align: right;
+   padding: 0.5em;
+}
+
+table.report td {
+   width: 98%;
+}
+
+table.report tr td:first-child {
+   width: 1%;
+   white-space : nowrap;
+   font-weight: bold;
+}
+
+table.report td.output {
+   font-family: "monospace";
+   font-weight: normal !important;
+   font-size: 90%;
+   padding-left: 1em;
+}
+
+/* TABLE SECTION */
+table.rules {
+   border: thin solid black;
+   text-align: center;
+   width: 98%;
+}
+
+table.rules td {
+   white-space : nowrap;   
+}
+
+table.rules td:nth-child(2) {
+   text-align: left;
+   padding-left: 1em;
+}
+
+table.rules td.name {
+   background-color: #ddd;
+   text-align: center;
+   padding: 0.1em 0.5em;
+}
+
+table.rules tr:nth-child(2n+4) td {
+   background-color: #eee;
+}
+
+a.rulelink {
+   color: #228;
+}
+
+/* GRAMMAR VIEW */
+
+table.token-header {
+   background-color: #ddd;
+   width: 100%;
+   border-collapse:collapse;
+   border-spacing: 0;
+   margin: 0;
+   padding: 0;
+   border: thin solid gray;
+}
+
+table.last-token {
+   background-color: #acf;
+}
+
+table.token-header td {
+   padding: 0 1em;
+}
+
+table.token-header td.menu {
+   text-align: right;
+}
+
+a.token-name {
+   color: black;
+}
+
+a.token-name h3 {
+   margin: 0.2em;
+}
+
+.rule {
+   width: 95%;
+   background-color: #FFF5CC;
+   margin: 1em 1em;
+   padding: 0.5em;
+   border: thin solid #ccc;
+}
+.rule td {
+   vertical-align: top;
+   padding: 0.2em;
+}
+.rule td.def {
+}
+.rule td.assign {
+   white-space: nowrap;
+   width: 1em;
+   text-align: right;
+}
+.rule td.name {
+   white-space: nowrap;
+   font-weight: bold;
+   width: 5em;
+}
+.rule .factor-name {
+   color: #888;
+}
+.rule .null {
+   color: #888;
+}
+.rule .terminal, .rule .regexp {
+   font-weight: bold;
+   color: #080;
+}
+.rule a {
+   font-weight: bold;
+   text-decoration: none;
+   color: black;
+}
+.rule a:hover {
+   text-decoration: underline;
+   background-color: #FFFCF0;
+}
+.railroad {
+   font-weight: normal;
+}
+
+
+/* FOOTER */
+#footer {
+   background-color: #444;
+   padding: 1em 1em 0.2em 1em;
+   color: white;
+   font-size: 80%;
+   text-align: right;
+}

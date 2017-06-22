@@ -1,0 +1,44 @@
+# cdt-grammar-tool on-line configuration file
+
+---
+
+config:
+   title: EBNF On-line Grammar Tool
+   
+paths:   
+   - path: /
+     control: main/Main.init
+     
+   - path: /config
+     control: config/Config
+
+   - path: /config/refresh
+     control: config/Config.refresh
+   
+   - path: /page/config
+     control: config/Config.page
+
+   - path: /table
+     control: table/Table
+
+   - path: /page/table
+     control: table/Table.page
+
+   - path: /view
+     control: view/View
+
+   - path: /page/view
+     control: view/View.page
+
+   - path: /request/view/token
+     control: view/View.token
+     
+   - path: /output
+     control: output/Output
+
+   - path: /page/output
+     control: output/Output.page
+
+   - path: /output/get
+     control: output/Config.getSource
+   

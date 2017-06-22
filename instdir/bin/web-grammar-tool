@@ -1,0 +1,7 @@
+#! /bin/bash
+
+binfile=$0
+bindir=$(dirname $binfile)
+instdir=$(dirname $bindir)
+
+php -S localhost:8081 -t $instdir/share/iti-grammar-tool/web/ $instdir/share/iti-grammar-tool/web/router.php
