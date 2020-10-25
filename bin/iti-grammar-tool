@@ -1,0 +1,39 @@
+#! /usr/bin/php
+<?php  # -*- mode: php -*-
+
+/*
+|--------------------------------------------------------------------------
+| Register The Auto Loader
+|--------------------------------------------------------------------------
+|
+| Composer provides a convenient, automatically generated class loader for
+| our application.
+|
+*/
+
+require __DIR__.'/../bootstrap/autoload.php';
+
+/*
+|--------------------------------------------------------------------------
+| Bootstrap the application
+|--------------------------------------------------------------------------
+|
+| This bootstraps the application and gets it ready for running it
+|
+*/
+
+/** @var \ItiCps\Console\Console $app */
+$app = require_once __DIR__.'/../bootstrap/app.php';
+
+/*
+|--------------------------------------------------------------------------
+| Run The Application
+|--------------------------------------------------------------------------
+|
+| Once we have the application, we can obtain the provided command and
+| execute it.
+|
+*/
+$command = $app->parseCommand($argv);
+
+$command->execute();

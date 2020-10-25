@@ -1,0 +1,16 @@
+{
+  "require": {
+    "iticps/appsupport": "dev-master"
+  },
+  "repositories": [
+    {
+      "type": "git",
+      "url": "git@gitlab.iti.upv.es:cps/repositories/app-support.git"
+    }
+  ],
+  "autoload": {
+    "psr-4": {
+      "App\\": "app"
+    }
+  }
+}

@@ -1,0 +1,109 @@
+<?php
+
+return [
+
+    /**
+     *--------------------------------------------------------------------------
+     * Application Info
+     *--------------------------------------------------------------------------
+     *
+     * These values are used when the application needs to show information
+     * about itself.
+     *
+     */
+
+    'info' => [
+        // Name
+        'name' => 'iti-grammar-tool',
+
+        // Version
+        'version' => '0.1',
+
+        // Date
+        'date' => '2020-10-25',
+
+        // Short description
+        'brief' => 'A tool to document and generate code from EBNF grammars.',
+
+        // List authors
+        'authors' => [
+            "Sergio Sáez <ssaez@iti.es>",
+        ],
+    ],
+
+    /**
+     *--------------------------------------------------------------------------
+     * Logging Configuration
+     *--------------------------------------------------------------------------
+     *
+     * Here you may configure the log settings for your application.
+     *
+     */
+
+    'log_level' => \Psr\Log\LogLevel::DEBUG,
+
+    /**
+     *--------------------------------------------------------------------------
+     * Singleton Class Aliases
+     *--------------------------------------------------------------------------
+     *
+     * This array of class aliases will be registered when this application
+     * is started. However, feel free to register as many as you wish as
+     * the aliases are "lazy" loaded so they don't hinder performance.
+     *
+     * This aliases are registered as singletons.
+     *
+     */
+
+    'singletons' => [
+    ],
+
+    /**
+     *--------------------------------------------------------------------------
+     * Class Aliases
+     *--------------------------------------------------------------------------
+     *
+     * This array of class aliases will be registered when this application
+     * is started. However, feel free to register as many as you wish as
+     * the aliases are "lazy" loaded so they don't hinder performance.
+     *
+     * This aliases are registered as not shared.
+     *
+     */
+
+    'classes' => [
+    ],
+
+    /**
+     *--------------------------------------------------------------------------
+     * Interface Aliases
+     *--------------------------------------------------------------------------
+     *
+     * This array of class aliases will be registered when this application
+     * is started.
+     *
+     * This aliases are registered as aliases.
+     * A real class must exist on singletons or classes arrays.
+     *
+     */
+
+    'aliases' => [
+    ],
+
+    /**
+     *--------------------------------------------------------------------------
+     * Autoloaded Service Providers
+     *--------------------------------------------------------------------------
+     *
+     * The service providers listed here will be automatically loaded on each
+     * execution of your application. Feel free to add your own services to
+     * this array to grant expanded functionality to your applications.
+     *
+     */
+
+    'providers' => [
+
+    ],
+
+
+];
