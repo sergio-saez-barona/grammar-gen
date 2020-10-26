@@ -2,6 +2,8 @@
 
 namespace IGrammar\Lang\php;
 
+require_once "code-helpers.php";
+
 use DOMDocument;
 use DOMElement;
 
@@ -104,7 +106,7 @@ class ParserGrammar
         $this->append(php_comment($text));
 
         $this->addCode("public function $functionName () {");
-        $this->addCode("\$stream = &\$this->getStream();");
+        $this->addCode("\$stream = \$this->getStream();");
         $this->addCode("}");
         $this->addCode("");
     }

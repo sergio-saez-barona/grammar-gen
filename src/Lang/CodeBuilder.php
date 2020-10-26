@@ -4,6 +4,5 @@ namespace IGrammar\Lang;
 
 abstract class CodeBuilder
 {
-
-    abstract function run ();
+    abstract function run (\DOMDocument $dom);
 }

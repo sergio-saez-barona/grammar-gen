@@ -3,13 +3,24 @@
 
 namespace IGrammar\Lang\php;
 
-
+use IGrammar\Lang\CodeBuilder;
 use ItiCps\Code\Facades\Code;
+use DOMDocument;
 
 class PhpBuilder extends CodeBuilder
 {
+    private $outputDir = "";
 
-    public function run($dom) {
+    /**
+     * PhpBuilder constructor.
+     * @param string $outputDir
+     */
+    public function __construct(string $outputDir)
+    {
+        $this->outputDir = $outputDir;
+    }
+
+    public function run(DOMDocument $dom) {
 
         Code::setCurrentLanguage("php");
 
@@ -27,5 +38,6 @@ class PhpBuilder extends CodeBuilder
         /* PARSER info */
         $text .= $parser->getParser();
 
+        echo $text;
     }
 }

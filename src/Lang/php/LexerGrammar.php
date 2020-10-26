@@ -11,6 +11,8 @@ namespace IGrammar\Lang\php;
 
 use IGrammar\EBNF\Type;
 use IGrammar\DOM\DOMVisitor;
+use DOMDocument;
+use DOMElement;
 
 /**
  * Converts a DOM EBNF grammar back to ebnf format.
