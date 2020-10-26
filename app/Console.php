@@ -16,7 +16,11 @@ class Console extends \ItiCps\Console\Console
         Terminal::color(Terminal::Blue);
         // Font: Slant, URL: https://www.ascii-art-generator.org/
         echo <<<EOT
-YOUR LOGO Here
+    ______________   ______                                             ______            __
+   /  _/_  __/  _/  / ____/________ _____ ___  ____ ___  ____ ______   /_  __/___  ____  / /
+   / /  / /  / /   / / __/ ___/ __ `/ __ `__ \/ __ `__ \/ __ `/ ___/    / / / __ \/ __ \/ / 
+ _/ /  / / _/ /   / /_/ / /  / /_/ / / / / / / / / / / / /_/ / /       / / / /_/ / /_/ / /  
+/___/ /_/ /___/   \____/_/   \__,_/_/ /_/ /_/_/ /_/ /_/\__,_/_/       /_/  \____/\____/_/   
 EOT;
         Terminal::reset();
         echo "\n";

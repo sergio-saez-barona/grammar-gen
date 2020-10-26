@@ -7,13 +7,16 @@
  *
  */
 
-use ebnf\Type;
-use dom\DOMVisitor;
+namespace IGrammar\Lang\php;
+
+use IGrammar\EBNF\Type;
+use IGrammar\DOM\DOMVisitor;
 
 /**
  * Converts a DOM EBNF grammar back to ebnf format.
  */
-class LexerGrammar {
+class LexerGrammar
+{
 
     const RULE_COLS = 80;
     const MIN_LENGTH = 20;
@@ -23,7 +26,8 @@ class LexerGrammar {
     private $symbols = [];
     private $rules = [];
 
-    public function __construct(DOMDocument $dom) {
+    public function __construct(DOMDocument $dom)
+    {
 
         global $VARS;
 
@@ -31,7 +35,8 @@ class LexerGrammar {
         $this->process = new DOMVisitor($this);
     }
 
-    public function process() {
+    public function process()
+    {
         $terminals = $this->dom->getElementsByTagName(Type::TERMINAL);
         foreach ($terminals as $terminal) {
             $this->process->visit($terminal);
@@ -43,7 +48,8 @@ class LexerGrammar {
         } // endfor
     }
 
-    public function getLexer() {
+    public function getLexer()
+    {
         $text = "\n";
         $text .= 'private $keywords = ' . "[\"" . implode("\", \n\t\"", $this->keywords) . "\"];\n";
         $text .= "\n";
@@ -52,7 +58,8 @@ class LexerGrammar {
         return $text;
     }
 
-    private function ruleToString($str) {
+    private function ruleToString($str)
+    {
 
         $id = preg_replace("/([A-Z][a-z])/", " \\1", $str);
         $id = str_replace("-", " ", $id);
@@ -64,7 +71,8 @@ class LexerGrammar {
         return $id;
     }
 
-    public function getParser() {
+    public function getParser()
+    {
         $text = "";
         foreach ($this->rules as $ruleName) {
             $functionName = "parse" . $this->ruleToString($ruleName);
@@ -78,7 +86,8 @@ class LexerGrammar {
         return $text;
     }
 
-    public function visitTerminal(DOMElement $node) {
+    public function visitTerminal(DOMElement $node)
+    {
         $text = $node->getAttribute("value");
         if (preg_match('/^[a-zA-Z][a-zA-Z0-9_]*$/', $text)) {
             $this->keywords[$text] = $text;
@@ -87,7 +96,8 @@ class LexerGrammar {
         }
     }
 
-    public function visitRule(DOMElement $node) {
+    public function visitRule(DOMElement $node)
+    {
         $text = $node->getAttribute("name");
         $this->rules[] = $text;
     }

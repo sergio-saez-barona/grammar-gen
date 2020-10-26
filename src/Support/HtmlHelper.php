@@ -22,6 +22,8 @@
  *
  */
 
+namespace IGrammar\Support;
+
 class HtmlHelper {
 
    public static function header($title) {

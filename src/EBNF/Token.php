@@ -20,12 +20,8 @@
  * @package ebnf
  */
 
-namespace ebnf;
+namespace IGrammar\EBNF;
 
-/**
- * @see ScannerHelper
- */
-require_once __DIR__ . DIRECTORY_SEPARATOR . 'ScannerHelper.php';
 
 /**
  * Represents a scanned EBNF token with its type, value and position in the source file.

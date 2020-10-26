@@ -22,6 +22,9 @@
  *
  */
 
+
+namespace IGrammar\Support;
+
 class BBox {
    public $width;
    public $baseline;

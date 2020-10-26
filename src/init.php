@@ -94,7 +94,7 @@ foreach ($filters as $filter) {
 switch ($format) {
     case "code":
         // Add language profile include path
-        $profile_path = "$instdir/lang/$lang";
+        $profile_path = "$instdir/Lang/$lang";
         if (!file_exists($profile_path) or ! is_dir($profile_path)) {
             cdt_fatal_error("Specified language profile '$lang' is not jet implemented!!");
         } else {

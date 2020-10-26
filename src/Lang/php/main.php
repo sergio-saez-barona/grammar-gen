@@ -1,5 +1,7 @@
 <?php
 
+namespace IGrammar\Lang\php;
+
 $lexer = new LexerGrammar($dom);
 $lexer->process();
 

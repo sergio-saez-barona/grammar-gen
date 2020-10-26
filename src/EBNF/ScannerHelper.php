@@ -24,7 +24,7 @@
  * @package ebnf
  */
 
-namespace ebnf;
+namespace IGrammar\EBNF;
 
 /**
  * Helper methods for the scanner.

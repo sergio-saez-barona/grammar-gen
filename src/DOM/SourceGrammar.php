@@ -1,20 +1,20 @@
 <?php
-
-require_once 'code-helpers.php';
-
 /*
- * ParserGrammar.php
+ * SourceGrammar.php
  *
  */
 
-use ebnf\Type;
-use dom\DOMVisitor;
+namespace IGrammar\DOM;
+
+use \DOMDocument;
+use \DOMElement;
+use IGrammar\EBNF\Type;
 
 /**
  * Converts a DOM EBNF grammar back to ebnf format.
  */
-class ParserGrammar {
-
+class SourceGrammar
+{
     const RULE_COLS = 80;
     const MIN_LENGTH = 20;
 
@@ -23,7 +23,9 @@ class ParserGrammar {
     private $parentStack = array();
     private $symbols = array();
 
-    public function __construct(DOMDocument $dom) {
+    public function __construct(DOMDocument $dom)
+    {
+
         global $VARS;
 
         $this->dom = $dom;
@@ -31,40 +33,44 @@ class ParserGrammar {
         $this->symbols = $VARS["out-symbols"];
     }
 
-    private function append($str) {
+    private function append($str)
+    {
         $this->text .= $str;
     }
 
-    private function addCode($str) {
-        $this->text .= php_code($str);
-    }
-
-    private function sendToParent($str) {
+    private function sendToParent($str)
+    {
         array_push($this->parentStack[count($this->parentStack) - 1], $str);
     }
 
-    private function extractForMe() {
+    private function extractForMe()
+    {
         return array_pop($this->parentStack);
     }
 
-    public function beforeVisit(DOMElement $node) {
-        if ($node->hasChildNodes()) {
+    public function beforeVisit(DOMElement $node)
+    {
+        if ($node->hasChildNodes())
             array_push($this->parentStack, array());
-        }
     }
 
-    public function process() {
+    public function convert()
+    {
         $rules = $this->dom->getElementsByTagName(Type::RULE);
         foreach ($rules as $rule) {
             $this->process->visit($rule);
         } // endfor
-    }
 
-    public function getParser() {
+        $tokendefs = $this->dom->getElementsByTagName(Type::TOKENDEF);
+        foreach ($tokendefs as $tokendef) {
+            $this->process->visit($tokendef);
+        } // endfor
+
         return $this->text;
     }
 
-    public function defaultVisit(DOMElement $node) {
+    public function defaultVisit(DOMElement $node)
+    {
         if ($node->hasChildNodes()) {
             $chunks = $this->extractForMe();
             $childText = implode(" ", $chunks);
@@ -79,11 +85,8 @@ class ParserGrammar {
         $this->sendToParent("{$factorname}$childText");
     }
 
-    public function visitRule(DOMElement $node) {
-        $ruleName = $node->getAttribute("name");
-
-        $functionName = "parse" . rule_to_string($ruleName);
-
+    public function visitRule(DOMElement $node)
+    {
         $chunks = $this->extractForMe();
         $childText = implode(" ", $chunks);
         $childText = "\n" . rtrim($childText);
@@ -91,16 +94,26 @@ class ParserGrammar {
 
         $name = $node->getAttribute("name");
 
-        $text = "@rule:\n{$name} " . $this->symbols["ASSIGN"] . "$childText .";
-        $this->append(php_comment($text));
-
-        $this->addCode("public function $functionName () {");
-        $this->addCode("\$stream = &\$this->getStream();");
-        $this->addCode("}");
-        $this->addCode("");
+        if ($node->hasAttribute("comment")) {
+            $this->append("(* {$node->getAttribute('comment')} *)\n");
+        } // endif
+        $this->append("{$name} " . $this->symbols["ASSIGN"] . "$childText .\n\n");
     }
 
-    public function visitSequence(DOMElement $node) {
+    public function visitTokenDef(DOMElement $node)
+    {
+        $chunks = $this->extractForMe();
+        $childText = implode(" ", $chunks);
+        $name = $node->getAttribute("name");
+
+        if ($node->hasAttribute("comment")) {
+            $this->append("(* {$node->getAttribute('comment')} *)\n");
+        } // endif
+        $this->append("{$name} " . $this->symbols["ASSIGN"] . "\n   $childText .\n\n");
+    }
+
+    public function visitSequence(DOMElement $node)
+    {
         if ($node->hasChildNodes()) {
             $chunks = $this->extractForMe();
             $childText = "";
@@ -117,12 +130,11 @@ class ParserGrammar {
                     $childText .= "\n    ";
                     $offset = 4;
                 }
-            }
-
+            } // endfor
             $childText = rtrim($childText);
         } else {
             $childText = $node->getAttribute("value");
-        }
+        } //endif
 
         $factorname = "";
         if ($node->hasAttribute("name"))
@@ -131,7 +143,8 @@ class ParserGrammar {
         $this->sendToParent("{$factorname}$childText");
     }
 
-    public function visitRepeat(DOMElement $node) {
+    public function visitRepeat(DOMElement $node)
+    {
         $chunks = $this->extractForMe();
         $childText = implode(" ", $chunks);
         $childText = str_replace("\n", "\n  ", $childText);
@@ -144,7 +157,8 @@ class ParserGrammar {
         $this->sendToParent("{$factorname}{ $childText }" . (($min_repeat == 0) ? "*" : "+"));
     }
 
-    public function visitGroup(DOMElement $node) {
+    public function visitGroup(DOMElement $node)
+    {
         $chunks = $this->extractForMe();
         $childText = implode(" ", $chunks);
         $childText = str_replace("\n", "\n  ", $childText);
@@ -156,7 +170,8 @@ class ParserGrammar {
         $this->sendToParent("{$factorname}( $childText )");
     }
 
-    public function visitUserdef(DOMElement $node) {
+    public function visitUserdef(DOMElement $node)
+    {
         $factorname = "";
         if ($node->hasAttribute("name"))
             $factorname = $node->getAttribute("name") . "=";
@@ -166,7 +181,8 @@ class ParserGrammar {
         $this->sendToParent("{$factorname}< $text >");
     }
 
-    public function visitOption(DOMElement $node) {
+    public function visitOption(DOMElement $node)
+    {
         $chunks = $this->extractForMe();
         $childText = implode(" ", $chunks);
         $childText = str_replace("\n", "\n  ", $childText);
@@ -178,25 +194,27 @@ class ParserGrammar {
         $this->sendToParent("{$factorname}[ $childText ]");
     }
 
-    public function visitChoice(DOMElement $node) {
+    public function visitChoice(DOMElement $node)
+    {
         $chunks = $this->extractForMe();
 
         $childText = array_shift($chunks);
         $lastText = $childText;
         foreach ($chunks as $chunkText) {
             if (strlen($lastText) < self::MIN_LENGTH and
-                    $node->parentNode->tagName != Type::RULE) {
+                $node->parentNode->tagName != Type::RULE) {
                 $childText .= " | " . $chunkText;
             } else {
                 $childText .= "\n| " . $chunkText;
             }
             $lastText = $chunkText;
-        }
+        } // endfor
 
         $this->sendToParent($childText);
     }
 
-    public function visitTerminal(DOMElement $node) {
+    public function visitTerminal(DOMElement $node)
+    {
         $text = $node->getAttribute("value");
         if (trim($text, "A..Za..z0..9'") == "") {
             $this->sendToParent("\"$text\"");
@@ -205,4 +223,9 @@ class ParserGrammar {
         }
     }
 
+    public function visitRegexp(DOMElement $node)
+    {
+        $text = $node->getAttribute("value");
+        $this->sendToParent("/$text/");
+    }
 }

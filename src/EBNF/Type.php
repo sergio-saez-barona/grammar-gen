@@ -18,7 +18,7 @@
  * @author  Sven Strittmatter <ich@weltraumschaf.de>
  */
 
-namespace ebnf;
+namespace IGrammar\EBNF;
 
 /**
  * Represents the type of an EBNF node type.

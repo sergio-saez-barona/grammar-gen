@@ -20,7 +20,7 @@
  * @package ebnf
  */
 
-namespace ebnf;
+namespace IGrammar\EBNF;
 
 /**
  * Represents a token position in the source string.

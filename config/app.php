@@ -14,7 +14,7 @@ return [
 
     'info' => [
         // Name
-        'name' => 'iti-grammar-tool',
+        'name' => 'src',
 
         // Version
         'version' => '0.1',
@@ -28,6 +28,9 @@ return [
         // List authors
         'authors' => [
             "Sergio Sáez <ssaez@iti.es>",
+            "Cyber-Physical Systems Group",
+            "Instituto Tecnológico de Informática",
+
         ],
     ],
 
@@ -102,7 +105,9 @@ return [
      */
 
     'providers' => [
-
+        \ItiCps\Code\Contracts\CodeInterface::class => \ItiCps\Code\CodeManager::class,
+        "code.c" => \ItiCps\Code\C\CLangSupport::class,
+        "code.php" => \ItiCps\Code\Php\PhpLangSupport::class,
     ],
 
 

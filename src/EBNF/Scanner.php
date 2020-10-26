@@ -20,20 +20,7 @@
  * @package ebnf
  */
 
-namespace ebnf;
-
-/**
- * @see Token
- */
-require_once __DIR__ . DIRECTORY_SEPARATOR . 'Token.php';
-/**
- * @see Position
- */
-require_once __DIR__ . DIRECTORY_SEPARATOR . 'Position.php';
-/**
- * @see ScannerHelper
- */
-require_once __DIR__ . DIRECTORY_SEPARATOR . 'ScannerHelper.php';
+namespace IGrammar\EBNF;
 
 use \Exception;
 
