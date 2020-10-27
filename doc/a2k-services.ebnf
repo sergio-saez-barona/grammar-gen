@@ -1,0 +1,53 @@
+
+
+asd_spec ::= location_spec import_list service_list .
+
+location_spec ::= "server" server=IDENT "view" view=IDENT ';' .
+
+import_list ::= { import_spec }* .
+import_spec ::= "import" filename=STRING "as" package=IDENT ';' .
+
+service_list ::= { service_spec }+.
+
+service_spec ::= service_def '{' service_body '}' .
+service_def ::= "service" name=IDENT "as" label=STRING "is" (basic|active|gui|composite) .
+service_body ::= [ description ] operation_list [ internal_info ] .
+
+description ::= description=LONGSTRING .
+
+operation_list ::= { operation_spec }+ .
+operation_spec ::= operation_def '{' operation_body '}' .
+
+operation_def ::= name=IDENT as label=STRING ["is" ("auto"|"async")] .
+
+operation_body ::= [ description ] parameter_list .
+parameter_list ::= { parameter_spec }* .
+
+parameter_spec ::= parameter_def ('{' parameter_body '}' | ';') .
+parameter_def ::= name=IDENT parameter_kind parameter_type "as" label=STRING .
+parameter_kind ::= ('->'|'>>'|'<-'|'<<') .
+parameter_type ::= package=IDENT '::' type=IDENT .
+
+parameter_body ::= [ description ] attribute_list .
+attribute_list ::= { attribute_def }* .
+
+attribute_def ::= name=IDENT '=' attribute_flags attribute_value ';' .
+
+attribute_def ::=
+    provider_attribute |
+    listener_attribute |
+    scope_attribute |
+    dependencies_attribute .
+
+provider_attribute ::= "provider" '=' ['!'] data_path ';' .
+service_path ::=
+    server=IDENT '.' view=IDENT '.' service=IDENT '.' operation=IDENT '.' parameter=IDENT .
+
+listener_attribute ::= "listener" '=' ['!'] service_path ';' .
+
+scope_attribute ::= "scope" '=' scope_value ';' .
+scope_value ::= ("system" | "view" | "server" | "service" | "operation") .
+
+dependencies_attribute ::= "dependencies" '=' dependencies_list ';' .
+dependencies_list ::= IDENT {',' IDENT }* .
+

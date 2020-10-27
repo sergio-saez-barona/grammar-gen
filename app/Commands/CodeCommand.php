@@ -29,6 +29,10 @@ class CodeCommand extends IGrammarCommand
         $this->setDescription("Generates parser template code in the selected high level language");
         $this->setUsage("code [options]");
 
+    }
+
+    public function boot()
+    {
         // Options
         $options = new OptionList();
 
@@ -37,7 +41,7 @@ class CodeCommand extends IGrammarCommand
         $langOpt->setValidValues(array_keys($this->langs));
         $options->addOption($langOpt);
 
-        $outputDir = new OutputDirectory("outputdir", "o", true);
+        $outputDir = new OutputDirectory("outputdir", "o", false);
         $outputDir->setRequired(true);
         $options->addOption($outputDir);
 
@@ -45,13 +49,6 @@ class CodeCommand extends IGrammarCommand
 
         // Arguments
         $this->addGrammarArgument();
-
-
-    }
-
-    public function boot()
-    {
-
     }
 
     public function execute()

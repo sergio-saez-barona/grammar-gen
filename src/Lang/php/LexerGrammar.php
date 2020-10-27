@@ -13,6 +13,8 @@ use IGrammar\EBNF\Type;
 use IGrammar\DOM\DOMVisitor;
 use DOMDocument;
 use DOMElement;
+use ItiCps\Code\Core\TextBlock;
+use ItiCps\Code\Php\PhpMember;
 
 /**
  * Converts a DOM EBNF grammar back to ebnf format.
@@ -58,6 +60,28 @@ class LexerGrammar
         $text .= 'private $symbols = ' . "[\"" . implode("\", \"", $this->symbols) . "\"];\n";
 
         return $text;
+    }
+
+    public function addKeywords(TextBlock $place)
+    {
+        sort($this->keywords);
+        foreach ($this->keywords as $keyword) {
+            $place->at("constants")->addConst("k_{$keyword}")->setValue("\"{$keyword}\"");
+        }
+    }
+
+    private static function escape($str) {
+        return addcslashes($str, "'\\");
+    }
+
+    public function addSymbols(TextBlock $place) {
+        /** @var PhpMember $symbolMember */
+        $symbolMember = $place->at("members")->addMember("symbols");
+
+        $symbols = array_map(LexerGrammar::class . "::escape", $this->symbols);
+        $symbolMember->setVisibility("protected")
+            ->setValue("['" . implode("', '",  $symbols) . "']");
+
     }
 
     private function ruleToString($str)

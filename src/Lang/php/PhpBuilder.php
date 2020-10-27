@@ -6,6 +6,8 @@ namespace IGrammar\Lang\php;
 use IGrammar\Lang\CodeBuilder;
 use ItiCps\Code\Facades\Code;
 use DOMDocument;
+use ItiCps\Code\Facades\CodeFactory;
+use ItiCps\Code\Php\PhpClass;
 
 class PhpBuilder extends CodeBuilder
 {
@@ -20,8 +22,8 @@ class PhpBuilder extends CodeBuilder
         $this->outputDir = $outputDir;
     }
 
-    public function run(DOMDocument $dom) {
-
+    public function run(DOMDocument $dom)
+    {
         Code::setCurrentLanguage("php");
 
         $lexer = new LexerGrammar($dom);
@@ -30,14 +32,19 @@ class PhpBuilder extends CodeBuilder
         $parser = new ParserGrammar($dom);
         $parser->process();
 
-        $text = "";
+        $root = CodeFactory::create("directory", $this->outputDir);
 
-        /* LEXER info */
-        $text .= $lexer->getLexer();
+        /** @var PhpClass $scannerCode */
+        $scannerCode = $root->addFile("Scanner")->addClass("Scanner");
+        $parserCode = $root->addFile("Parser")->addClass("Parser");
+        $keywordsCode = $root->addFile("Keywords")->addClass("Keywords");
 
-        /* PARSER info */
-        $text .= $parser->getParser();
+        $scannerCode->setSuperclass("BaseScanner");
+        $lexer->addSymbols($scannerCode);
+        $lexer->addKeywords($keywordsCode);
 
-        echo $text;
+        $parser->addMethods($parserCode->at("methods.public"));
+
+        $root->dump();
     }
 }

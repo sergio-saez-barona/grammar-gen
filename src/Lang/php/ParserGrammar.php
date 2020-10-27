@@ -9,6 +9,9 @@ use DOMElement;
 
 use IGrammar\EBNF\Type;
 use IGrammar\DOM\DOMVisitor;
+use ItiCps\Code\Core\TextBlock;
+use ItiCps\Code\Facades\CodeFactory;
+use ItiCps\Code\Php\PhpMethod;
 
 /**
  * Converts a DOM EBNF grammar back to ebnf format.
@@ -19,18 +22,21 @@ class ParserGrammar
     const RULE_COLS = 80;
     const MIN_LENGTH = 20;
 
+    /** @var DOMDocument $dom */
     private $dom; /* Original DOM */
+    /** @var DOMVisitor $process */
+    private $process;
     private $text = "";
     private $parentStack = array();
     private $symbols = array();
 
+    private $methods;
+
     public function __construct(DOMDocument $dom)
     {
-        global $VARS;
-
         $this->dom = $dom;
         $this->process = new DOMVisitor($this);
-        $this->symbols = $VARS["out-symbols"];
+        $this->symbols = load_config("symbols");
     }
 
     private function append($str)
@@ -62,6 +68,8 @@ class ParserGrammar
 
     public function process()
     {
+        $this->methods = CodeFactory::create("text-block");
+
         $rules = $this->dom->getElementsByTagName(Type::RULE);
         foreach ($rules as $rule) {
             $this->process->visit($rule);
@@ -73,6 +81,10 @@ class ParserGrammar
         return $this->text;
     }
 
+    public function addMethods(TextBlock $place) {
+        $place->appendContents($this->methods);
+    }
+
     public function defaultVisit(DOMElement $node)
     {
         if ($node->hasChildNodes()) {
@@ -82,11 +94,11 @@ class ParserGrammar
             $childText = $node->getAttribute("value");
         } //endif
 
-        $factorname = "";
+        $factorName = "";
         if ($node->hasAttribute("name"))
-            $factorname = $node->getAttribute("name") . "=";
+            $factorName = $node->getAttribute("name") . "=";
 
-        $this->sendToParent("{$factorname}$childText");
+        $this->sendToParent("{$factorName}$childText");
     }
 
     public function visitRule(DOMElement $node)
@@ -109,6 +121,12 @@ class ParserGrammar
         $this->addCode("\$stream = \$this->getStream();");
         $this->addCode("}");
         $this->addCode("");
+
+        $this->methods->addCommentBlock($text);
+        /** @var PhpMethod $method */
+        $method = $this->methods->addMethod($functionName);
+        $method->setVisibility("public");
+        $method->addText("\$stream = \$this->getStream();");
     }
 
     public function visitSequence(DOMElement $node)
