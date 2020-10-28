@@ -193,7 +193,7 @@ class CheckGrammar
         $text = "";
         if (count($lines) > 0) {
             // Print errors
-            uksort($lines, "dom\linecmp"); // Sort by line numbers
+            uksort($lines, __NAMESPACE__ . "\\linecmp"); // Sort by line numbers
             foreach ($lines as $fileline => $errors) {
                 foreach ($errors as $error) {
                     $text .= "$fileline: {$error}.\n";

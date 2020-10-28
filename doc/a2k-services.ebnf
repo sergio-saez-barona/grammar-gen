@@ -10,15 +10,18 @@ import_spec ::= "import" filename=STRING "as" package=IDENT ';' .
 service_list ::= { service_spec }+.
 
 service_spec ::= service_def '{' service_body '}' .
-service_def ::= "service" name=IDENT "as" label=STRING "is" (basic|active|gui|composite) .
+service_def ::= "service" name=IDENT "as" label=STRING "is" service_type .
+service_type ::= "basic" | "active" | "gui" | "composite" .
 service_body ::= [ description ] operation_list [ internal_info ] .
 
-description ::= description=LONGSTRING .
+description ::= description=LONG_STRING .
+
+internal_info ::= INTERNAL_CODE .
 
 operation_list ::= { operation_spec }+ .
 operation_spec ::= operation_def '{' operation_body '}' .
 
-operation_def ::= name=IDENT as label=STRING ["is" ("auto"|"async")] .
+operation_def ::= name=IDENT "as" label=STRING ["is" ("auto"|"async")] .
 
 operation_body ::= [ description ] parameter_list .
 parameter_list ::= { parameter_spec }* .
@@ -31,8 +34,6 @@ parameter_type ::= package=IDENT '::' type=IDENT .
 parameter_body ::= [ description ] attribute_list .
 attribute_list ::= { attribute_def }* .
 
-attribute_def ::= name=IDENT '=' attribute_flags attribute_value ';' .
-
 attribute_def ::=
     provider_attribute |
     listener_attribute |
@@ -40,10 +41,12 @@ attribute_def ::=
     dependencies_attribute .
 
 provider_attribute ::= "provider" '=' ['!'] data_path ';' .
-service_path ::=
+data_path ::=
     server=IDENT '.' view=IDENT '.' service=IDENT '.' operation=IDENT '.' parameter=IDENT .
 
 listener_attribute ::= "listener" '=' ['!'] service_path ';' .
+service_path ::=
+    server=IDENT '.' view=IDENT '.' service=IDENT .
 
 scope_attribute ::= "scope" '=' scope_value ';' .
 scope_value ::= ("system" | "view" | "server" | "service" | "operation") .
@@ -51,3 +54,7 @@ scope_value ::= ("system" | "view" | "server" | "service" | "operation") .
 dependencies_attribute ::= "dependencies" '=' dependencies_list ';' .
 dependencies_list ::= IDENT {',' IDENT }* .
 
+IDENT ::= /^[a-zA-Z_][a-zA-Z0-9_]*/ .
+STRING ::= /^"(([^"\\\v]|\\.)*)"/ .
+LONG_STRING ::= /^"""(.*?)"""/ .
+INTERNAL_CODE ::= /\{\{\{(.*?)}\}\}\}/ .

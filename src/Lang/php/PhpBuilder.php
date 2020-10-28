@@ -41,30 +41,43 @@ class PhpBuilder extends CodeBuilder
         $parserCode = $root->addFile("Parser")->addClass("Parser");
         $keywordsCode = $root->addFile("Keywords")->addClass("Keywords");
 
+        // Scanner
         $scannerCode->setSuperclass("BaseScanner");
+        $this->addScannerMainCode($scannerCode);
         $lexer->addSymbols($scannerCode);
         $lexer->addKeywords($keywordsCode);
 
-        $this->addMainCode($parserCode);
-
+        // Parser
+        $this->addParserMainCode($parserCode);
         $parser->addMethods($parserCode->at("methods"));
-
-        $this->addHelperMethods($parserCode->at("methods"));
+        $this->addParserHelperMethods($parserCode->at("methods"));
 
         $root->dump();
     }
 
-    public function addMainCode(TextBlock $place)
+    public function addScannerMainCode(TextBlock $code)
+    {
+        /** @var PhpMethod $method */
+        $method = $code->addMethod("__construct");
+        $method->setVisibility("public");
+        $method->addText('parent::__construct($this->symbols);');
+        $method->addNewLine();
+        $method->addCommentLine('Set the type of line and block comments. Defaults to ANSI C');
+        $method->addCommentLine('$this->setLineComment("//");');
+        $method->addCommentLine('$this->setBlockComment("/*", "*/");');
+    }
+
+    public function addParserMainCode(TextBlock $code)
     {
         // MAin attributes
-        $members = $place->at("members");
+        $members = $code->at("members");
         $members->addMember("filename", "private");
         $members->addCommentLine('* @var Stream $stream');
         $members->addMember("stream", "private");
         $members->addMember("model", "private");
 
         // Main method
-        $method = $place->at("methods")->addMethod("parseFile");
+        $method = $code->at("methods")->addMethod("parseFile");
         $method->setVisibility("public");
         $method->addParameter("filename", "string");
 
@@ -79,12 +92,12 @@ class PhpBuilder extends CodeBuilder
         $method->addText('return $this->model;');
     }
 
-    public function addHelperMethods(TextBlock $place)
+    public function addParserHelperMethods(TextBlock $code)
     {
-        $place->addCommentLineSep("Helper methods");
+        $code->addCommentLineSep("Helper methods");
 
         /** @var PhpMethod $method */
-        $method = $place->addMethod("getLocation");
+        $method = $code->addMethod("getLocation");
         $method->setVisibility("private");
         $method->addParameter("token", "Token");
         $method->setReturn("string");
