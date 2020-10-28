@@ -82,6 +82,7 @@ class ParserGrammar
     }
 
     public function addMethods(TextBlock $place) {
+        $place->addCommentLineSep("PARSER RULES", 40);
         $place->appendContents($this->methods);
     }
 
