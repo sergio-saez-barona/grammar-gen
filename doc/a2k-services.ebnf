@@ -1,5 +1,4 @@
 
-
 asd_spec ::= location_spec import_list service_list .
 
 location_spec ::= "server" server=IDENT "view" view=IDENT ';' .
@@ -21,7 +20,7 @@ internal_info ::= INTERNAL_CODE .
 operation_list ::= { operation_spec }+ .
 operation_spec ::= operation_def '{' operation_body '}' .
 
-operation_def ::= name=IDENT "as" label=STRING ["is" ("auto"|"async")] .
+operation_def ::= "operation" name=IDENT "as" label=STRING ["is" ("auto"|"async")] .
 
 operation_body ::= [ description ] parameter_list .
 parameter_list ::= { parameter_spec }* .
@@ -41,12 +40,11 @@ attribute_def ::=
     dependencies_attribute .
 
 provider_attribute ::= "provider" '=' ['!'] data_path ';' .
-data_path ::=
-    server=IDENT '.' view=IDENT '.' service=IDENT '.' operation=IDENT '.' parameter=IDENT .
+listener_attribute ::= "listener" '=' ['!'] data_path ';' .
 
-listener_attribute ::= "listener" '=' ['!'] service_path ';' .
-service_path ::=
-    server=IDENT '.' view=IDENT '.' service=IDENT .
+data_path ::=
+    [ [ [ [ server=IDENT '::' ] view=IDENT '/' ] service=IDENT '.' ] operation=IDENT '#' ] parameter=IDENT .
+
 
 scope_attribute ::= "scope" '=' scope_value ';' .
 scope_value ::= ("system" | "view" | "server" | "service" | "operation") .

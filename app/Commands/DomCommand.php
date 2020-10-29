@@ -1,0 +1,73 @@
+<?php
+
+
+namespace App\Commands;
+
+
+use App\Console;
+use IGrammar\DOM\HtmlGrammar;
+use ItiCps\Console\OptionList;
+use ItiCps\Console\Terminal;
+use ItiCps\Console\Value;
+use ItiCps\Support\Facades\Log;
+
+class DomCommand extends IGrammarCommand
+{
+
+    /**
+     * Code constructor.
+     */
+    public function __construct()
+    {
+        parent::__construct();
+
+        $this->setName("dom");
+        $this->setDescription("Generates the DOM of the provided grammar");
+        $this->setUsage("dom [options]");
+
+    }
+
+    public function boot()
+    {
+        // Options
+        $options = new OptionList();
+
+        $output = new Value("output", "o");
+        $output->setDescription("Output file");
+        $output->setRequired(true);
+        $options->addOption($output);
+
+        $this->setOptionList($options);
+
+        // Arguments
+        $this->addGrammarArgument();
+    }
+
+    public function execute()
+    {
+        /** @var Console $console */
+        $console = app();
+        $console->showInfo();
+
+        $args = $this->getActualArguments();
+
+        $grammarfile = $args[0];
+
+        $dom = $this->parseGrammar($grammarfile);
+
+        $outputfile = $this->config->get("output");
+
+        $dom->formatOutput = true;
+        $rc = @file_put_contents($outputfile, $dom->saveXML());
+
+        if ($rc === false) {
+            Terminal::println("File '$outputfile' cannot be written", Terminal::Red);
+            Log::critical("Error while processing the '{$this->getName()}' command");
+        } else {
+            Terminal::println("File '$outputfile' has been generated", Terminal::Green);
+            Terminal::println("");
+        }
+
+    }
+
+}

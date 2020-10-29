@@ -14,7 +14,7 @@ return [
 
     'info' => [
         // Name
-        'name' => 'src',
+        'name' => 'iti-grammar-tool',
 
         // Version
         'version' => '0.1',

@@ -10,6 +10,7 @@ use DOMDocument;
 use ItiCps\Code\Facades\CodeFactory;
 use ItiCps\Code\Php\PhpClass;
 use ItiCps\Code\Php\PhpMethod;
+use ItiCps\Support\Facades\Log;
 
 class PhpBuilder extends CodeBuilder
 {
@@ -31,7 +32,10 @@ class PhpBuilder extends CodeBuilder
         $lexer = new LexerGrammar($dom);
         $lexer->process();
 
-        $parser = new ParserGrammar($dom);
+        $parserGrammar = new ParserGrammar($dom);
+        $parserGrammar->process();
+
+        $parser = new ParserCode($dom, $parserGrammar);
         $parser->process();
 
         $root = CodeFactory::create("directory", $this->outputDir);
@@ -48,7 +52,7 @@ class PhpBuilder extends CodeBuilder
         $lexer->addKeywords($keywordsCode);
 
         // Parser
-        $this->addParserMainCode($parserCode);
+        $this->addParserMainCode($parserCode, $dom->firstChild->firstChild->attributes["name"]->value);
         $parser->addMethods($parserCode->at("methods"));
         $this->addParserHelperMethods($parserCode->at("methods"));
 
@@ -67,8 +71,10 @@ class PhpBuilder extends CodeBuilder
         $method->addCommentLine('$this->setBlockComment("/*", "*/");');
     }
 
-    public function addParserMainCode(TextBlock $code)
+    public function addParserMainCode(TextBlock $code, $firstRule)
     {
+        $firstRule = rule_to_string($firstRule);
+
         // MAin attributes
         $members = $code->at("members");
         $members->addMember("filename", "private");
@@ -87,7 +93,7 @@ class PhpBuilder extends CodeBuilder
         $method->addText('$scanner = new Scanner();');
         $method->addText('$this->stream = $scanner->scanFile($filename);');
         $method->addNewLine();
-        $method->addText('$this->parse();');
+        $method->addText('$this->parse'.$firstRule.'();');
         $method->addNewLine();
         $method->addText('return $this->model;');
     }

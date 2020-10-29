@@ -1,6 +1,8 @@
 <?php
 
-abstract class BasicShapeAbstract
+namespace IGrammar\Svg;
+
+abstract class BasicShape
 {
 
     // Unique id of the item. Animations and transformations are integrated with this id.
@@ -184,5 +186,3 @@ abstract class BasicShapeAbstract
     }
 
 }
-
-?>

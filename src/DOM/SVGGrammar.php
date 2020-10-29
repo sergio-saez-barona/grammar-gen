@@ -25,22 +25,30 @@
 namespace IGrammar\DOM;
 
 
+use App\Console;
 use \DOMDocument;
 use \DOMElement;
 use IGrammar\EBNF\Type;
 use IGrammar\Support\BBox;
-use IGrammar\Support\Tags;
+
+use IGrammar\Svg\Anchor;
+use IGrammar\Svg\Line;
+use IGrammar\Svg\Path;
+use IGrammar\Svg\Polygon;
+use IGrammar\Svg\Svg;
+use IGrammar\Svg\Text;
+use IGrammar\Svg\Group;
+use IGrammar\Svg\Rect;
 
 class SVGGrammar
 {
-    const HPAD = 8; // Horizontal separation
+    const HPAD = 12; // Horizontal separation
     const VPAD = 16; // Vertical separation
     const BOX_HEIGHT = 48; // Height of a normal identifier/tokenid box
     const BOX_VPADDING = 8;
     const BOX_HPADDING = 8;
     const FONT_SIZE = 14;
-    const FONT_FAMILY = "FreeSans";
-    const PATH_RADIX = 8;
+    const PATH_RADIX = 12;
     const RECT_RADIX = 8;
 
     const TERMINAL_COLOR = "#fa4";
@@ -53,14 +61,10 @@ class SVGGrammar
 
     public function __construct()
     {
+        /** @var Console $console */
+        $config = load_config("svg");
 
-        spl_autoload_register(function ($class) {
-            global $VARS;
-
-            include $VARS["instdir"] . '/lib/svg/' . strtolower($class) . '.class.php';
-        });
-
-        $fontfile = "fonts/" . self::FONT_FAMILY . ".ttf";
+        $fontfile = $config["font"];
         $this->font = stream_resolve_include_path($fontfile);
     }
 
@@ -69,22 +73,19 @@ class SVGGrammar
         $box = $this->getNodeSize($node, $id);
 
         // Create SVG graph
-        $svg = new \Svg();
+        $svg = new Svg();
         $svg->width = $box->getWidth();
         $svg->height = $box->getHeight();
 
         $component = $this->renderNode($node, $id, 0, 0);
         $svg->addComponent($component);
 
-        $text = $svg->render($inline);
-
-        return $text;
+        return $svg->render($inline);
     }
 
     private function renderNode(DOMElement $node, $id, $x, $y)
     {
-        $size = $this->nodeSizes[$id];
-
+        $component = null;
         $node_method = "render" . ucfirst($node->tagName);
 
         $size = $this->nodeSizes[$id];
@@ -104,7 +105,7 @@ class SVGGrammar
 
     private function renderSyntax(DOMElement $node, $id, $x, $y, $size, $childrenSizes)
     {
-        $nodeView = new \Group("$id");
+        $nodeView = new Group("$id");
 
         $i_child = 0;
         $offset = $y + self::VPAD;
@@ -113,7 +114,7 @@ class SVGGrammar
             if ($child->tagName == Type::RULE) {
                 $label = $child->getAttribute("name") . "::";
 
-                $text = new \Text("$id:label");
+                $text = new Text("$id:label");
                 $text->setCoordinates($x + self::HPAD / 2, $offset + self::VPAD * 0.4);
                 $text->addText("$label (option)");
                 $text->fontSize = self::FONT_SIZE * 0.8 . "pt";
@@ -121,7 +122,7 @@ class SVGGrammar
 
                 $childSize = $childrenSizes[$i_child];
 
-                $rect = new \Rect("$id:box");
+                $rect = new Rect("$id:box");
                 $rect->setCoordinates($x + self::HPAD / 2, $offset + self::VPAD);
                 $rect->setSize($childSize->getWidth() + self::HPAD, $childSize->getHeight());
                 $rect->fill = "none";
@@ -146,7 +147,7 @@ class SVGGrammar
 
     private function renderRule(DOMElement $node, $id, $x, $y, $size, $childrenSizes)
     {
-        $nodeView = new \Group("rule:$id");
+        $nodeView = new Group("rule:$id");
         $nodeView->setStroke("black", "1px", "round", "none");
         $nodeView->fontSize = self::FONT_SIZE . "pt";
         $nodeView->style = "font-family: FreeSans, Sans-serif;";
@@ -163,7 +164,7 @@ class SVGGrammar
             array($x1 + 8, $y1),
             array($x1, $y1 + 4)
         );
-        $barrow = new \Polygon("$id:barrow");
+        $barrow = new Polygon("$id:barrow");
         $barrow->fill = "black";
         $barrow->setPoints($points);
         $nodeView->addComponent($barrow);
@@ -177,7 +178,7 @@ class SVGGrammar
             array($x1 + 8, $y1),
             array($x1, $y1 + 4)
         );
-        $earrow = new \Polygon("$id:earrow");
+        $earrow = new Polygon("$id:earrow");
         $earrow->fill = "black";
         $earrow->setPoints($points);
         $nodeView->addComponent($earrow);
@@ -192,7 +193,7 @@ class SVGGrammar
 
     private function renderSequence(DOMElement $node, $id, $x, $y, $size, $childrenSizes)
     {
-        $nodeView = new \Group($id);
+        $nodeView = new Group($id);
 
         $baseline = $size->getBaseline();
 
@@ -213,13 +214,13 @@ class SVGGrammar
 
     private function renderOption(DOMElement $node, $id, $x, $y, $size, $childrenSizes)
     {
-        $nodeView = new \Group($id);
+        $nodeView = new Group($id);
 
         /* Add node decoration */
         if ($node->hasAttribute("name")) {
             $label = $node->getAttribute("name");
 
-            $text = new \Text("$id:name");
+            $text = new Text("$id:name");
             $text->setCoordinates($x + self::PATH_RADIX, $y + self::VPAD * 0.75);
             $text->addText("$label (option)");
             $text->fontSize = self::FONT_SIZE * 0.75 . "pt";
@@ -248,7 +249,7 @@ class SVGGrammar
             array('q', 0, -$r, $r, -$r)
         );
 
-        $path = new \Path("$id:path");
+        $path = new Path("$id:path");
         $path->setPoints($points);
         $path->fill = "none";
         $nodeView->addComponent($path);
@@ -263,13 +264,13 @@ class SVGGrammar
 
     private function renderRepeat(DOMElement $node, $id, $x, $y, $size, $childrenSizes)
     {
-        $nodeView = new \Group($id);
+        $nodeView = new Group($id);
 
         /* Add node decoration */
         if ($node->hasAttribute("name")) {
             $label = $node->getAttribute("name");
 
-            $text = new \Text("$id:name");
+            $text = new Text("$id:name");
             $text->setCoordinates($x + self::PATH_RADIX, $y + self::VPAD * 0.75);
             $text->addText("$label (list)");
             $text->fontSize = self::FONT_SIZE * 0.75 . "pt";
@@ -306,10 +307,21 @@ class SVGGrammar
             array('q', 0, $r, -$r, $r)
         );
 
-        $path = new \Path("$id:upath");
+        $path = new Path("$id:upath");
         $path->setPoints($points);
         $path->fill = "none";
         $nodeView->addComponent($path);
+
+        list($x1, $y1) = array($x + $size->getWidth() / 2, $y + 4);
+        $points = array(
+            array($x1, $y1 - 4),
+            array($x1 - 8, $y1),
+            array($x1, $y1 + 4)
+        );
+        $arrow = new Polygon("$id:backarrow");
+        $arrow->fill = "black";
+        $arrow->setPoints($points);
+        $nodeView->addComponent($arrow);
 
         if ($node->getAttribute("min") == 0) {
             $points = array(
@@ -323,7 +335,7 @@ class SVGGrammar
                 array('q', 0, -$r, $r, -$r)
             );
 
-            $path = new \Path("$id:lpath");
+            $path = new Path("$id:lpath");
             $path->setPoints($points);
             $path->fill = "none";
             $nodeView->addComponent($path);
@@ -339,7 +351,7 @@ class SVGGrammar
 
     private function renderChoice(DOMElement $node, $id, $x, $y, $size, $childrenSizes)
     {
-        $nodeView = new \Group($id);
+        $nodeView = new Group($id);
 
         $baseline = $size->getBaseline();
 
@@ -392,7 +404,7 @@ class SVGGrammar
 
             } // endswitch
 
-            $path = new \Path("$id:path$i_child");
+            $path = new Path("$id:path$i_child");
             $path->setPoints($points);
             $path->fill = "none";
             $nodeView->addComponent($path);
@@ -412,14 +424,14 @@ class SVGGrammar
 
     private function renderGroup(DOMElement $node, $id, $x, $y, $size, $childrenSizes)
     {
-        $nodeView = new \Group($id);
+        $nodeView = new Group($id);
 
         /* Add node decoration */
         if ($node->hasAttribute("name")) {
             $label = $node->getAttribute("name");
             $type = ($node->hasAttribute("type")) ? $node->getAttribute("type") : $node->tagName;
 
-            $text = new \Text("$id:name");
+            $text = new Text("$id:name");
             $text->setCoordinates($x + self::HPAD, $y + self::VPAD * 0.75);
             $text->addText("$label ($type)");
             $text->fontSize = self::FONT_SIZE * 0.75 . "pt";
@@ -427,7 +439,7 @@ class SVGGrammar
         }
 
         if ($node->hasAttribute("type") and $node->getAttribute("type") == Type::RULE) {
-            $rect = new \Rect("$id:box");
+            $rect = new Rect("$id:box");
             $rect->setCoordinates($x, $y);
             $rect->setSize($size->getWidth() - 2, $size->getHeight() - 2);
             $rect->fill = "none";
@@ -439,7 +451,7 @@ class SVGGrammar
         $baseline = $size->getBaseline();
         $h = $size->getBaseline() - $childrenSizes[0]->getBaseline();
 
-        $line = new \Line("$id:bline");
+        $line = new Line("$id:bline");
         $line->setCoordinates($x, $x + self::HPAD, $y + $baseline, $y + $baseline);
         $nodeView->addComponent($line);
 
@@ -448,7 +460,7 @@ class SVGGrammar
             $x + self::HPAD, $y + $h);
         $nodeView->addComponent($childObj);
 
-        $line = new \Line("$id:eline");
+        $line = new Line("$id:eline");
         $line->setCoordinates($x + $size->getWidth(), $x + $size->getWidth() - self::HPAD, $y + $baseline, $y + $baseline);
         $nodeView->addComponent($line);
 
@@ -460,12 +472,12 @@ class SVGGrammar
 
         global $cdt_output;
 
-        $nodeView = new \Group($id);
+        $nodeView = new Group($id);
 
         if ($node->hasAttribute("name")) {
             $label = $node->getAttribute("name");
 
-            $text = new \Text("$id:name");
+            $text = new Text("$id:name");
             $text->setCoordinates($x + self::HPAD, $y + self::VPAD * 0.6);
             $text->addText("$label");
             $text->fill = "#666";
@@ -479,29 +491,29 @@ class SVGGrammar
         $margin = self::HPAD / 2;
 
         /* Add node decoration */
-        $line = new \Line("$id:bline");
+        $line = new Line("$id:bline");
         $line->setCoordinates($x, $x + $margin, $y + $baseline, $y + $baseline);
         $nodeView->addComponent($line);
 
-        $link = new \Anchor("$id:link");
+        $link = new Anchor("$id:link");
         $link->href = "$cdt_output#rule-$label";
         $link->objClass = "link";
 
-        $rect = new \Rect("$id:box");
+        $rect = new Rect("$id:box");
         $rect->setCoordinates($x + $margin, $y + $baseline - (self::BOX_VPADDING * 2 + self::FONT_SIZE) / 2);
         $rect->setSize($size->getWidth() - $margin * 2, self::BOX_VPADDING * 2 + self::FONT_SIZE);
         $rect->fill = self::IDENTIFIER_COLOR;
         //$rect->rx= $rect->ry= self::RECT_RADIX;
         $link->addComponent($rect);
 
-        $text = new \Text("$id:text");
+        $text = new Text("$id:text");
         $text->setCoordinates($x + self::BOX_HPADDING + $margin, $y + $baseline - self::BOX_VPADDING + self::FONT_SIZE * 0.95);
         $text->addText($label);
         $link->addComponent($text);
 
         $nodeView->addComponent($link);
 
-        $line = new \Line("$id:eline");
+        $line = new Line("$id:eline");
         $line->setCoordinates($x + $size->getWidth(), $x + $size->getWidth() - $margin, $y + $baseline, $y + $baseline);
         $nodeView->addComponent($line);
 
@@ -513,12 +525,12 @@ class SVGGrammar
 
         global $cdt_output;
 
-        $nodeView = new \Group($id);
+        $nodeView = new Group($id);
 
         if ($node->hasAttribute("name")) {
             $label = $node->getAttribute("name");
 
-            $text = new \Text("$id:name");
+            $text = new Text("$id:name");
             $text->setCoordinates($x + self::HPAD, $y + self::VPAD * 0.6);
             $text->addText("$label");
             $text->fill = "#666";
@@ -532,11 +544,11 @@ class SVGGrammar
         $margin = self::HPAD / 2;
 
         /* Add node decoration */
-        $line = new \Line("$id:bline");
+        $line = new Line("$id:bline");
         $line->setCoordinates($x, $x + $margin, $y + $baseline, $y + $baseline);
         $nodeView->addComponent($line);
 
-        $link = new \Anchor("$id:link");
+        $link = new Anchor("$id:link");
         $lc_label = strtolower($label);
         $link->href = "$cdt_output#tokendef-$lc_label";
         $link->objClass = "link";
@@ -553,19 +565,19 @@ class SVGGrammar
             array($x1 + $w - $vi, $y1 + $hh),
             array($x1 + $vi, $y1 + $hh)
         );
-        $shape = new \Polygon("$id:shape");
+        $shape = new Polygon("$id:shape");
         $shape->fill = self::TOKENID_COLOR;
         $shape->setPoints($points);
         $link->addComponent($shape);
 
-        $text = new \Text("$id:text");
+        $text = new Text("$id:text");
         $text->setCoordinates($x + self::BOX_HPADDING + $margin, $y + $baseline - self::BOX_VPADDING + self::FONT_SIZE);
         $text->addText($label);
         $link->addComponent($text);
 
         $nodeView->addComponent($link);
 
-        $line = new \Line("$id:eline");
+        $line = new Line("$id:eline");
         $line->setCoordinates($x + $size->getWidth(), $x + $size->getWidth() - $margin, $y + $baseline, $y + $baseline);
         $nodeView->addComponent($line);
 
@@ -574,7 +586,7 @@ class SVGGrammar
 
     private function renderTerminal(DOMElement $node, $id, $x, $y, $size)
     {
-        $nodeView = new \Group($id);
+        $nodeView = new Group($id);
 
         $label = $node->getAttribute("value");
 
@@ -582,23 +594,23 @@ class SVGGrammar
         $margin = self::HPAD / 2;
 
         /* Add node decoration */
-        $line = new \Line("$id:bline");
+        $line = new Line("$id:bline");
         $line->setCoordinates($x, $x + $margin, $y + $baseline, $y + $baseline);
         $nodeView->addComponent($line);
 
-        $rect = new \Rect("$id:box");
+        $rect = new Rect("$id:box");
         $rect->setCoordinates($x + $margin, $y);
         $rect->setSize($size->getWidth() - $margin * 2, self::BOX_VPADDING * 2 + self::FONT_SIZE);
         $rect->fill = self::TERMINAL_COLOR;
         $rect->rx = $rect->ry = self::RECT_RADIX;
         $nodeView->addComponent($rect);
 
-        $text = new \Text("$id:text");
+        $text = new Text("$id:text");
         $text->setCoordinates($x + self::BOX_HPADDING + $margin, $y + self::BOX_VPADDING + self::FONT_SIZE * 0.9);
         $text->addText($label);
         $nodeView->addComponent($text);
 
-        $line = new \Line("$id:eline");
+        $line = new Line("$id:eline");
         $line->setCoordinates($x + $size->getWidth(), $x + $size->getWidth() - $margin, $y + $baseline, $y + $baseline);
         $nodeView->addComponent($line);
 

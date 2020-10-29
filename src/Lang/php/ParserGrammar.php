@@ -12,6 +12,7 @@ use IGrammar\DOM\DOMVisitor;
 use ItiCps\Code\Core\TextBlock;
 use ItiCps\Code\Facades\CodeFactory;
 use ItiCps\Code\Php\PhpMethod;
+use ItiCps\Support\Facades\Log;
 
 /**
  * Converts a DOM EBNF grammar back to ebnf format.
@@ -26,9 +27,10 @@ class ParserGrammar
     private $dom; /* Original DOM */
     /** @var DOMVisitor $process */
     private $process;
-    private $text = "";
-    private $parentStack = array();
-    private $symbols = array();
+    private $parentStack = [];
+    private $symbols = [];
+
+    private $rules = [];
 
     private $methods;
 
@@ -37,16 +39,6 @@ class ParserGrammar
         $this->dom = $dom;
         $this->process = new DOMVisitor($this);
         $this->symbols = load_config("symbols");
-    }
-
-    private function append($str)
-    {
-        $this->text .= $str;
-    }
-
-    private function addCode($str)
-    {
-        $this->text .= php_code($str);
     }
 
     private function sendToParent($str)
@@ -62,28 +54,24 @@ class ParserGrammar
     public function beforeVisit(DOMElement $node)
     {
         if ($node->hasChildNodes()) {
-            array_push($this->parentStack, array());
+            array_push($this->parentStack, []);
         }
+    }
+
+    public function getRuleText(string $ruleName) {
+        if (!isset($this->rules[$ruleName])) {
+            Log::critical("ERROR Rule '{$ruleName}' not found");
+        }
+
+        return $this->rules[$ruleName];
     }
 
     public function process()
     {
-        $this->methods = CodeFactory::create("text-block");
-
         $rules = $this->dom->getElementsByTagName(Type::RULE);
         foreach ($rules as $rule) {
             $this->process->visit($rule);
         } // endfor
-    }
-
-    public function getParser()
-    {
-        return $this->text;
-    }
-
-    public function addMethods(TextBlock $place) {
-        $place->addCommentLineSep("PARSER RULES", 40);
-        $place->appendContents($this->methods);
     }
 
     public function defaultVisit(DOMElement $node)
@@ -106,28 +94,14 @@ class ParserGrammar
     {
         $ruleName = $node->getAttribute("name");
 
-        $functionName = "parse" . rule_to_string($ruleName);
-
         $chunks = $this->extractForMe();
         $childText = implode(" ", $chunks);
         $childText = "\n" . rtrim($childText);
         $childText = str_replace("\n", "\n    ", $childText);
 
-        $name = $node->getAttribute("name");
+        $text = "{$ruleName} " . $this->symbols["ASSIGN"] . "$childText .";
 
-        $text = "@rule:\n{$name} " . $this->symbols["ASSIGN"] . "$childText .";
-        $this->append(php_comment($text));
-
-        $this->addCode("public function $functionName () {");
-        $this->addCode("\$stream = \$this->getStream();");
-        $this->addCode("}");
-        $this->addCode("");
-
-        $this->methods->addCommentBlock($text);
-        /** @var PhpMethod $method */
-        $method = $this->methods->addMethod($functionName);
-        $method->setVisibility("public");
-        $method->addText("\$stream = \$this->getStream();");
+        $this->rules[$ruleName] = $text;
     }
 
     public function visitSequence(DOMElement $node)
