@@ -10,11 +10,13 @@ use DOMDocument;
 use ItiCps\Code\Facades\CodeFactory;
 use ItiCps\Code\Php\PhpClass;
 use ItiCps\Code\Php\PhpMethod;
+use ItiCps\Contracts\Config;
 use ItiCps\Support\Facades\Log;
 
 class PhpBuilder extends CodeBuilder
 {
     private $outputDir = "";
+    private $namespace = null;
 
     /**
      * PhpBuilder constructor.
@@ -25,8 +27,12 @@ class PhpBuilder extends CodeBuilder
         $this->outputDir = $outputDir;
     }
 
-    public function run(DOMDocument $dom)
+    public function run(DOMDocument $dom, Config $config)
     {
+        if ($config->isset("ns")) {
+            $this->namespace = $config->get("ns");
+        }
+
         Code::setCurrentLanguage("php");
 
         $lexer = new LexerGrammar($dom);
@@ -40,10 +46,23 @@ class PhpBuilder extends CodeBuilder
 
         $root = CodeFactory::create("directory", $this->outputDir);
 
-        /** @var PhpClass $scannerCode */
-        $scannerCode = $root->addFile("Scanner")->addClass("Scanner");
-        $parserCode = $root->addFile("Parser")->addClass("Parser");
-        $keywordsCode = $root->addFile("Keywords")->addClass("Keywords");
+        /** @var PhpFile $scannerCode */
+        $scannerFile = $root->addFile("Scanner");
+        $parserFile = $root->addFile("Parser");
+        $keywordsFile = $root->addFile("Keywords");
+
+        if (!is_null($this->namespace)) {
+            $scannerFile->addText("namespace {$this->namespace};");
+            $scannerFile->addNewLine();
+            $parserFile->addText("namespace {$this->namespace};");
+            $parserFile->addNewLine();
+            $keywordsFile->addText("namespace {$this->namespace};");
+            $keywordsFile->addNewLine();
+        }
+
+        $scannerCode = $scannerFile->addClass("Scanner");
+        $parserCode = $parserFile->addClass("Parser");
+        $keywordsCode = $keywordsFile->addClass("Keywords");
 
         // Scanner
         $scannerCode->setSuperclass("BaseScanner");
@@ -75,7 +94,7 @@ class PhpBuilder extends CodeBuilder
     {
         $firstRule = rule_to_string($firstRule);
 
-        // MAin attributes
+        // Main attributes
         $members = $code->at("members");
         $members->addMember("filename", "private");
         $members->addCommentLine('* @var Stream $stream');
@@ -96,6 +115,11 @@ class PhpBuilder extends CodeBuilder
         $method->addText('$this->parse'.$firstRule.'();');
         $method->addNewLine();
         $method->addText('return $this->model;');
+
+        $method = $code->at("methods")->addMethod("getStream");
+        $method->setVisibility("public");
+        $method->addText('return $this->stream;');
+
     }
 
     public function addParserHelperMethods(TextBlock $code)

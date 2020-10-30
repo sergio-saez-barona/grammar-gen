@@ -9,6 +9,7 @@ use IGrammar\Lang\CodeBuilder;
 use ItiCps\Console\OptionList;
 use ItiCps\Console\OutputDirectory;
 use ItiCps\Console\Value;
+use ItiCps\Support\Facades\Config;
 use ItiCps\Support\Facades\Log;
 
 class CodeCommand extends IGrammarCommand
@@ -41,6 +42,10 @@ class CodeCommand extends IGrammarCommand
         $langOpt->setValidValues(array_keys($this->langs));
         $options->addOption($langOpt);
 
+        $nsOpt = new Value("ns");
+        $nsOpt->setDescription("Namespace to be used");
+        $options->addOption($nsOpt);
+
         $outputDir = new OutputDirectory("outputdir", "o", false);
         $outputDir->setRequired(true);
         $options->addOption($outputDir);
@@ -57,6 +62,8 @@ class CodeCommand extends IGrammarCommand
         $console = app();
         $console->showInfo();
 
+        Config::load("code");
+
         $args = $this->getActualArguments();
 
         $grammarfile = $args[0];
@@ -69,7 +76,7 @@ class CodeCommand extends IGrammarCommand
         /** @var CodeBuilder $builder */
         $builder = new $builderClass($this->config->get("outputdir"));
 
-        $builder->run($dom);
+        $builder->run($dom, $this->config);
     }
 
 }
