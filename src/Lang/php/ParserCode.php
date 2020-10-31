@@ -9,6 +9,9 @@ use DOMElement;
 
 use IGrammar\EBNF\Type;
 use IGrammar\DOM\DOMVisitor;
+use IGrammar\Grammar\CheckItem;
+use IGrammar\Grammar\CheckList;
+use IGrammar\Grammar\GrammarHelper;
 use ItiCps\Code\C\CSwitch;
 use ItiCps\Code\Core\TextBlock;
 use ItiCps\Code\Facades\CodeFactory;
@@ -34,13 +37,12 @@ class ParserCode
     private $methods;
     private $grammar;
 
-    private $rules = [];
-
     public function __construct(DOMDocument $dom, ParserGrammar $grammar)
     {
         $this->dom = $dom;
         $this->process = new DOMVisitor($this);
         $this->grammar = $grammar;
+        $this->helper = new GrammarHelper($dom);
     }
 
     private function append($str)
@@ -75,10 +77,6 @@ class ParserCode
         $this->methods = CodeFactory::create("text-block");
 
         $rules = $this->dom->getElementsByTagName(Type::RULE);
-        foreach ($rules as $rule) {
-            $ruleName = $rule->getAttribute("name");
-            $this->rules[$ruleName] = $rule;
-        } // endfor
 
         foreach ($rules as $rule) {
             $this->process->visit($rule);
@@ -161,13 +159,8 @@ class ParserCode
 
         $min_repeat = $node->getAttribute("min");
 
-        list($types, $values, $isFinal) = $this->findFirstLeaf($node->firstChild);
-        $params = $this->getTestParams($types, $values);
-        $condition = "\$stream->test($params)";
-
-        if ($isFinal === false) {
-            $condition .= " /* NOT FINAL */";
-        }
+        $checkList = $this->helper->findFirstLeaf($node->firstChild);
+        $condition = $this->getCondition($node, $checkList);;
 
         if ($min_repeat == 0) {
             $repeatCode = $code->addWhile($condition);
@@ -220,22 +213,10 @@ class ParserCode
         /** @var TextBlock $childCode */
         $code = CodeFactory::create("text-block");
 
-        list($types, $values, $extra) = $this->findFirstLeaf($node->firstChild);
-        $params = $this->getTestParams($types, $values);
-        $condition = "\$stream->test($params)";
+        $checkList = $this->helper->findFirstLeaf($node->firstChild);
+        $condition = $this->getCondition($node, $checkList);;
 
-        if ($extra === false) {
-            $condition .= " /* NOT FINAL */";
-        } elseif (is_array($extra)) {
-            list($types, $values, $isFinal, $count) = $extra;
-            if ($isFinal === true) {
-                $params = $this->getTestParams($types, $values);
-                $condition .= " && \$stream->look($count)->test($params)";
-            } else {
-                $condition .= " /* UNIMPLEMENTED */";
-            }
-
-        }
+        // Log::info("IF (" . $this->findNamedNode($node)->getAttribute("name") . "): " . $condition);
 
         $optionCode = $code->addIf($condition);
 
@@ -257,80 +238,46 @@ class ParserCode
         $this->sendToParent($code);
     }
 
-    private function getListOfValues($values)
-    {
-        return implode(", ", $values);
-    }
-
-    private function getListOfTypes($types)
-    {
-        $list = [];
-        foreach ($types as $token) {
-            $list[] = "Token::{$token}";
-        }
-
-        return implode(", ", $list);
-    }
-
-    private function getTestParams($types, $values)
-    {
-        $text = "";
-
-        if (is_array($types)) {
-            $text = "[" . $this->getListOfTypes($types) . "]";
-        } elseif (!is_null($types)) {
-            if (is_array($values)) {
-                $text = "Token::{$types}, [" . $this->getListOfValues($values) . "]";
-            } elseif (!is_null($values)) {
-                $text = "Token::{$types}, {$values}";
-            } else {
-                $text = "Token::{$types}";
-            }
-        } else {
-            $text = "/* TBD */";
-        }
-
-        return $text;
-    }
-
     public function visitChoice(DOMElement $node)
     {
         /** @var TextBlock $childCode */
         $code = CodeFactory::create("text-block");
 
-        list($types, $values, $extra) = $this->findFirstLeaf($node);
+        $childList = $this->helper->findFirstLeaf($node);
 
-        $switchCondition = "\$value";
-        $params = $this->getTestParams($types, $values);
-        $ifCondition = "\$stream->test($params)";
+        $ifCondition = $this->getCondition($node, $childList);
+
         $elseCode = CodeFactory::create("text-block");
-        $elseCode->addText("\$stream->expect($params);");
+        $elseCheck = $this->getCondition($node, $childList, true);
+        $elseCode->addText("$elseCheck;");
 
-        if (is_array($types)) {
-            $caseValues = $types;
-            $switchCondition = "\$stream->current()->type";
-        } elseif (is_array($values)) {
-            $caseValues = $values;
-            $switchCondition = "\$stream->current()->value";
-        }
+        $convert = false;
 
-        if (is_array($extra)) {
-            list($types, $values, $isPossible) = $extra;
+        $index = 0;
+        $look = "->current()";
+        $switchCondition = "\$value";
+        foreach ($childList->getItems() as $item) {
+            if ($item->isTerminal()) {
+                if ($item->hasMultipleTokens()) {
+                    $field = "type";
+                    $convert = true;
+                    $token = "TOKEN";
+                    $values = $item->getTokens();
+                } else {
+                    $field = "value";
+                    $convert = true;
+                    $token = $item->getToken();
+                    $values = $item->getValues();
+                }
 
-            $params = $this->getTestParams($types, $values);
-            $ifCondition .= " && \$stream->look(1)->test($params)";
-            $elseCode->addText("\$stream->expect($params);");
-
-            if (is_array($types)) {
-                $caseValues = $types;
-                $switchCondition = "\$stream->look(1)->type";
-            } elseif (is_array($values)) {
-                $caseValues = $values;
-                $switchCondition = "\$stream->look(1)->value";
+                $switchCondition = "\$stream{$look}->{$field}";
+                break;
             }
+            $index++;
+            $look = "->look({$index})";
         }
 
-        Log::info("IF (" . $node->parentNode->getAttribute("name") . "): " . $ifCondition);
+        // Log::info("SWICTH (" . $this->findNamedNode($node)->getAttribute("name") . "): " . $ifCondition);
 
         $ifCode = $code->addIf($ifCondition, true);
         $ifCode->at("else")->appendContents($elseCode);
@@ -341,7 +288,10 @@ class ParserCode
             $chunks = $this->extractForMe();
             $i = 0;
             foreach ($chunks as $block) {
-                $value = isset($caseValues) ? $caseValues[$i] : "'value_{$i}'";
+                $value = isset($values) ? $values[$i] : "'value_{$i}'";
+                if ($convert) {
+                    $value = $this->convertValue($token, $value);
+                }
                 $i++;
 
                 $case = $switchCode->addCase($value);
@@ -412,141 +362,109 @@ class ParserCode
         $this->sendToParent("{$nameCode}< $text >");
     }
 
-    public function findFirstLeaf(DOMElement $node)
+    private function convertValue($type, $value)
     {
-        $method = "findFirstLeaf" . ucfirst($node->tagName);
-        if (method_exists($this, $method)) {
-            return $this->$method($node);
+        switch ($type) {
+            case "IDENT":
+                return $this->identToKeyword($value);
+            case "SYMBOL":
+                return "'{$value}'";
+            case "TOKEN":
+                return "Token::{$value}";
+            default:
+                return $value;
+        }
+    }
+
+    private function getListOfValues($type, $values)
+    {
+        $list = [];
+        foreach ($values as $token) {
+            $list[] = $this->convertValue($type, $token);
+        }
+
+        return implode(", ", $list);
+    }
+
+    private function getListOfTypes($types)
+    {
+        $this->getListOfValues("TOKEN", $types);
+    }
+
+    private function findParentRule(DOMElement $node)
+    {
+        if ($node->nodeName == "rule") return $node;
+
+        return $this->findParentRule($node->parentNode);
+    }
+
+    private function findNamedNode(DOMElement $node)
+    {
+        if ($node->hasAttribute("name")) return $node;
+
+        return $this->findNamedNode($node->parentNode);
+    }
+
+    private function getTestParams(CheckItem $item)
+    {
+        $text = "";
+        if (!$item->isValid()) {
+            return "/* NOT VALID */";
+        }
+
+
+        if ($item->hasMultipleTokens()) {
+            $text = "[" . $this->getListOfTypes($item->getTokens()) . "]";
         } else {
-            Log::critical("Method '$method' not defined");
-        }
+            $token = $item->getToken();
+            $text = "Token::{$token}, ";
 
-        return null;
-    }
-
-    public function findFirstLeafRule(DOMElement $node)
-    {
-        return $this->findFirstLeaf($node->firstChild);
-    }
-
-    public function findFirstLeafGroup(DOMElement $node)
-    {
-        return $this->findFirstLeaf($node->firstChild);
-    }
-
-    public function findFirstLeafSequence(DOMElement $node)
-    {
-        // TODO Si isFinal es falso hay que construir una lista de opciones
-
-        $index = 0;
-        foreach ($node->childNodes as $child) {
-            switch ($index) {
-                case 0:
-                    list($token, $value, $isFinal) = $this->findFirstLeaf($child);
-                    $result = [$token, $value, $isFinal];
-                    break;
-                case 1:
-                    list($token, $value, $isFinal) = $this->findFirstLeaf($child);
-                    $subResult = [$token, $value, $isFinal, 1];
-                    $result[2] = $subResult;
-                    break;
-            }
-            $index++;
-        }
-
-        return $result;
-    }
-
-    public function findFirstLeafRepeat(DOMElement $node)
-    {
-        $min_repeat = $node->getAttribute("min");
-
-        list($token, $value, $isFinal) = $this->findFirstLeaf($node->firstChild);
-
-        if ($min_repeat == 0) {
-            $isFinal = false;
-        }
-
-        return [$token, $value, $isFinal];
-    }
-
-    public function findFirstLeafOption(DOMElement $node)
-    {
-        list($token, $value) = $this->findFirstLeaf($node->firstChild);
-
-        return [$token, $value, false];
-    }
-
-    public function findFirstLeafChoice(DOMElement $node)
-    {
-        $isPossible = true;
-        $types = [];
-        $tokens = [];
-        $values = [];
-
-        list($token) = $this->findFirstLeaf($node->firstChild);
-
-        foreach ($node->childNodes as $child) {
-            list($childToken, $childValue, $childIsFinal) = $this->findFirstLeaf($child);
-            if ($childToken != $token || $childIsFinal === false) {
-                $isPossible = false;
-            }
-
-            $tokens[$childToken] = (isset($types[$childToken])) ? $types[$childToken] + 1 : 1;
-            $types[] = $childToken;
-            $values[] = $childValue;
-        }
-
-        if ($isPossible) {
-            if (is_null($values[0])) {
-                return [$token, null, true];
+            if ($item->hasMultipleValues()) {
+                $text .= "[" . $this->getListOfValues($token, $item->getValues()) . "]";
             } else {
-                return [$token, $values, true];
+                $value = $item->getValue();
+                if (!is_null($value)) {
+                    $text .= $this->convertValue($token, $value);
+                } else {
+                    $text = "Token::{$token}";
+                }
             }
-        } else {
-            $isPossible = true;
-            foreach ($tokens as $token => $count) {
-                if ($count > 1) {
-                    $isPossible = false;
-                    break;
+        }
+
+        return $text;
+    }
+
+    private function getCondition(DOMElement $node, CheckList $checkList, $expect = false)
+    {
+        $test = ($expect) ? "expect" : "test";
+
+        $condition = "";
+        $items = $checkList->getItems();
+        $index = 0;
+        do {
+            $item = array_shift($items);
+
+            $params = $this->getTestParams($item);
+            if ($index == 0) {
+                $condition .= "\$stream->{$test}({$params})";
+            } else {
+                if (!$expect) {
+                    $condition .= " && \$stream->look({$index})->{$test}({$params})";
+                } else {
+                    $condition .= ";\n\$stream->{$test}({$params})";
                 }
             }
 
-            if ($isPossible) {
-                return [$types, null, true];
-            }
-        }
+            $index++;
+        } while (!$item->isTerminal() && count($items) > 0);
 
-        return [null, null, false];
-    }
+        return $condition;
 
-    public function findFirstLeafIdentifier(DOMElement $node)
-    {
-        $text = $node->getAttribute("value");
-        $rule = $this->rules[$text];
-
-        return $this->findFirstLeafRule($rule);
-    }
-
-    public function findFirstLeafTokenid(DOMElement $node)
-    {
-        $text = $node->getAttribute("value");
-        return [$text, null, true];
-    }
-
-    public function findFirstLeafTerminal(DOMElement $node)
-    {
-        $text = $node->getAttribute("value");
-        if (trim($text, "A..Za..z0..9_") == "") {
-            return ["IDENT", $this->identToKeyword($text), true];
-        } else {
-            return ["SYMBOL", "'{$text}'", true];
-        }
     }
 
     private function identToKeyword($ident)
     {
-        return "Keywords::K_" . strtoupper($ident);
+        return "Keywords::K_" . strtoupper(trim($ident, '"'));
     }
 
 

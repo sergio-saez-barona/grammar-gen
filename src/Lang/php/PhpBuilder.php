@@ -131,7 +131,7 @@ class PhpBuilder extends CodeBuilder
         $method->setVisibility("private");
         $method->addParameter("token", "Token");
         $method->setReturn("string");
-        $method->addText('return "{$this->filename}:{$token->line}:{$token->column}"');
+        $method->addText('return "{$this->filename}:{$token->line}:{$token->column}";');
 
     }
 }
