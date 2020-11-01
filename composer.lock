@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "ecaba3abcef89c9cf638567344435a53",
+    "content-hash": "6256ea204d1c44f6f4a345def2f84f47",
     "packages": [
         {
             "name": "iticps/appsupport",
@@ -12,7 +12,7 @@
             "source": {
                 "type": "git",
                 "url": "git@gitlab.iti.upv.es:cps/repositories/app-support.git",
-                "reference": "332468c113b9f20f4d6692feaa7b7f67593e6caa"
+                "reference": "6400c416eed0259fad9dec9559ddbef79b61c398"
             },
             "require": {
                 "php": "^7.2",
@@ -31,7 +31,28 @@
                     "ItiCps\\Utilities\\": "src/Utilities"
                 }
             },
-            "time": "2020-04-08T10:17:08+00:00"
+            "time": "2020-10-28T08:15:53+00:00"
+        },
+        {
+            "name": "iticps/phpfastcode",
+            "version": "dev-master",
+            "source": {
+                "type": "git",
+                "url": "git@gitlab.iti.upv.es:cps/repositories/php-fast-code.git",
+                "reference": "694ed3c5ff5aaec38b19c6f813440ffbc91e2879"
+            },
+            "require": {
+                "iticps/appsupport": "dev-master"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "ItiCps\\Code\\": "src/Code",
+                    "ItiCps\\Code\\C\\": "src/Code/C",
+                    "ItiCps\\Test\\Code\\": "test/Code"
+                }
+            },
+            "time": "2020-10-30T08:35:25+00:00"
         },
         {
             "name": "psr/log",
@@ -85,11 +106,14 @@
     "aliases": [],
     "minimum-stability": "stable",
     "stability-flags": {
-        "iticps/appsupport": 20
+        "iticps/appsupport": 20,
+        "iticps/phpfastcode": 20
     },
     "prefer-stable": false,
     "prefer-lowest": false,
-    "platform": [],
+    "platform": {
+        "ext-dom": "*"
+    },
     "platform-dev": [],
     "plugin-api-version": "1.1.0"
 }
