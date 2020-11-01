@@ -49,8 +49,6 @@ class GrammarHelper
 
     public function findFirstLeafSequence(DOMElement $node): CheckList
     {
-        // TODO Si isFinal es falso hay que construir una lista de opciones
-
         $list = new CheckList();
 
         foreach ($node->childNodes as $child) {

@@ -386,7 +386,7 @@ class ParserCode
         return implode(", ", $list);
     }
 
-    private function getListOfTypes($types)
+    private function getListOfTokens($types)
     {
         $this->getListOfValues("TOKEN", $types);
     }
@@ -414,7 +414,7 @@ class ParserCode
 
 
         if ($item->hasMultipleTokens()) {
-            $text = "[" . $this->getListOfTypes($item->getTokens()) . "]";
+            $text = "[" . $this->getListOfTokens($item->getTokens()) . "]";
         } else {
             $token = $item->getToken();
             $text = "Token::{$token}, ";
@@ -449,7 +449,7 @@ class ParserCode
                 $condition .= "\$stream->{$test}({$params})";
             } else {
                 if (!$expect) {
-                    $condition .= " && \$stream->look({$index})->{$test}({$params})";
+                    $condition .= " && \$stream->{$test}({$params}, $index)";
                 } else {
                     $condition .= ";\n\$stream->{$test}({$params})";
                 }
