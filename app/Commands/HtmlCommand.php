@@ -52,12 +52,12 @@ class HtmlCommand extends IGrammarCommand
         $args = $this->getActualArguments();
 
         $grammarfile = $args[0];
+        $outputfile = $this->config->get("output");
 
         $dom = $this->parseGrammar($grammarfile);
 
         $html = new HtmlGrammar($dom);
         $text = $html->convert();
-        $outputfile = $this->config->get("output");
 
         $rc = @file_put_contents($outputfile, $text);
 

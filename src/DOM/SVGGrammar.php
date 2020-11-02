@@ -58,24 +58,30 @@ class SVGGrammar
     private $nodeSizes = array();
     private $childNodeSizes = array();
     private $font;
+    private $hreflink = "";
+    private $svglinks = true;
 
-    public function __construct()
+    public function __construct($hreflink = "")
     {
         /** @var Console $console */
         $config = load_config("svg");
 
         $fontfile = $config["font"];
         $this->font = stream_resolve_include_path($fontfile);
+        $this->hreflink = $hreflink;
     }
 
-    public function render(DOMElement $node, $id, $inline = true)
+    public function render(DOMElement $node, $id, $inline = true, $svglinks = true)
     {
         $box = $this->getNodeSize($node, $id);
+
+        $this->svglinks = $svglinks;
 
         // Create SVG graph
         $svg = new Svg();
         $svg->width = $box->getWidth();
         $svg->height = $box->getHeight();
+        $svg->id = $id;
 
         $component = $this->renderNode($node, $id, 0, 0);
         $svg->addComponent($component);
@@ -470,8 +476,6 @@ class SVGGrammar
     private function renderIdentifier(DOMElement $node, $id, $x, $y, $size)
     {
 
-        global $cdt_output;
-
         $nodeView = new Group($id);
 
         if ($node->hasAttribute("name")) {
@@ -495,23 +499,29 @@ class SVGGrammar
         $line->setCoordinates($x, $x + $margin, $y + $baseline, $y + $baseline);
         $nodeView->addComponent($line);
 
-        $link = new Anchor("$id:link");
-        $link->href = "$cdt_output#rule-$label";
-        $link->objClass = "link";
+        if ($this->svglinks) {
+            $container = $link = new Anchor("$id:link");
+            $link->href = "{$this->hreflink}#rule-$label";
+            $link->objClass = "link";
+        } else {
+            $container = $nodeView;
+        }
 
         $rect = new Rect("$id:box");
         $rect->setCoordinates($x + $margin, $y + $baseline - (self::BOX_VPADDING * 2 + self::FONT_SIZE) / 2);
         $rect->setSize($size->getWidth() - $margin * 2, self::BOX_VPADDING * 2 + self::FONT_SIZE);
         $rect->fill = self::IDENTIFIER_COLOR;
         //$rect->rx= $rect->ry= self::RECT_RADIX;
-        $link->addComponent($rect);
+        $container->addComponent($rect);
 
         $text = new Text("$id:text");
         $text->setCoordinates($x + self::BOX_HPADDING + $margin, $y + $baseline - self::BOX_VPADDING + self::FONT_SIZE * 0.95);
         $text->addText($label);
-        $link->addComponent($text);
+        $container->addComponent($text);
 
-        $nodeView->addComponent($link);
+        if ($this->svglinks) {
+            $nodeView->addComponent($link);
+        }
 
         $line = new Line("$id:eline");
         $line->setCoordinates($x + $size->getWidth(), $x + $size->getWidth() - $margin, $y + $baseline, $y + $baseline);
@@ -523,8 +533,6 @@ class SVGGrammar
     private function renderTokenId(DOMElement $node, $id, $x, $y, $size)
     {
 
-        global $cdt_output;
-
         $nodeView = new Group($id);
 
         if ($node->hasAttribute("name")) {
@@ -548,10 +556,14 @@ class SVGGrammar
         $line->setCoordinates($x, $x + $margin, $y + $baseline, $y + $baseline);
         $nodeView->addComponent($line);
 
-        $link = new Anchor("$id:link");
-        $lc_label = strtolower($label);
-        $link->href = "$cdt_output#tokendef-$lc_label";
-        $link->objClass = "link";
+        if ($this->svglinks) {
+            $container = $link = new Anchor("$id:link");
+            $lc_label = strtolower($label);
+            $link->href = "{$this->hreflink}#tokendef-$lc_label";
+            $link->objClass = "link";
+        } else {
+            $container = $nodeView;
+        }
 
         $hh = self::BOX_VPADDING + self::FONT_SIZE / 2;
         $w = $size->getWidth() - $margin * 2;
@@ -568,14 +580,16 @@ class SVGGrammar
         $shape = new Polygon("$id:shape");
         $shape->fill = self::TOKENID_COLOR;
         $shape->setPoints($points);
-        $link->addComponent($shape);
+        $container->addComponent($shape);
 
         $text = new Text("$id:text");
         $text->setCoordinates($x + self::BOX_HPADDING + $margin, $y + $baseline - self::BOX_VPADDING + self::FONT_SIZE);
         $text->addText($label);
-        $link->addComponent($text);
+        $container->addComponent($text);
 
-        $nodeView->addComponent($link);
+        if ($this->svglinks) {
+            $nodeView->addComponent($link);
+        }
 
         $line = new Line("$id:eline");
         $line->setCoordinates($x + $size->getWidth(), $x + $size->getWidth() - $margin, $y + $baseline, $y + $baseline);

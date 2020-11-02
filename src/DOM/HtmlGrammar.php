@@ -9,6 +9,7 @@ use \DOMXPath;
 use IGrammar\EBNF\Type;
 use IGrammar\Support\HtmlHelper;
 use IGrammar\Support\Tags;
+use ItiCps\Support\Facades\Log;
 
 
 /**
@@ -23,13 +24,15 @@ class HtmlGrammar
     private $process; /* DOMVisitor */
     private $svg; /* SVG generator */
     private $tags;
+    private $markdown = false;
 
     private $text = "";
     private $parentStack = array();
 
-    public function __construct(DOMDocument $dom)
+    public function __construct(DOMDocument $dom, $markdown = false, $link = "")
     {
         $this->dom = $dom;
+        $this->markdown = $markdown;
         $this->process = new DOMVisitor($this);
         $this->svg = new SVGGrammar();
         $this->tags = Tags::getInstance();
@@ -75,27 +78,42 @@ class HtmlGrammar
         } // endif
 
         ob_start();
-        if (!$inline)
+        if (!$inline && !$this->markdown) {
             HtmlHelper::header($title);
+        }
 
-        $t->compact_h1($title);
+        if ($this->markdown) {
+            echo "\n# {$title}\n";
+            echo "\n[[_TOC_]]\n";
+        } else {
+            $t->compact_h1($title);
+        }
 
-        $t->compact_h2("Rule definitions");
+        if ($this->markdown) {
+            echo "\n## Rule definitions\n";
+        } else {
+            $t->compact_h2("Rule definitions");
+        }
 
         $rules = $this->dom->getElementsByTagName(Type::RULE);
         foreach ($rules as $rule) {
             $this->process->visit($rule);
         } // endfor
 
-        $t->compact_h2("TokenId definitions");
+        if ($this->markdown) {
+            echo "\n## TokenId definitions\n";
+        } else {
+            $t->compact_h2("TokenId definitions");
+        }
 
         $tokendefs = $this->dom->getElementsByTagName(Type::TOKENDEF);
         foreach ($tokendefs as $tokendef) {
             $this->process->visit($tokendef);
         } // endfor
 
-        if (!$inline)
+        if (!$inline && !$this->markdown) {
             HtmlHelper::footer($title);
+        }
 
         return ob_get_clean();
     }
@@ -140,11 +158,27 @@ class HtmlGrammar
 
         $t->open_div("#rule-$name .rule-box");
 
-        HtmlHelper::tokenHeader($t, "rule", $name);
+        if ($this->markdown) {
+            echo "\n### {$name}\n";
+        } else {
+            HtmlHelper::tokenHeader($t, "rule", $name, false);
+        }
 
         /* Insert SVG raildroad for this rule */
         $t->open_div(".railroad");
-        $t->show($this->svg->render($node, $node->getAttribute("name")));
+        if ($this->markdown) {
+            if (!is_dir("images")) {
+                mkdir("images");
+                Log::info("Directory 'images' has been created");
+            }
+            $filename = "images/{$name}.svg";
+            $svgText = $this->svg->render($node, $node->getAttribute("name"), true, false);
+            file_put_contents($filename, $svgText);
+            Log::info("File '$filename' has been created");
+            $t->show("![Rule {$name}](images/{$name}.svg \"Rule {$name}\")");
+        } else {
+            $t->show($this->svg->render($node, $node->getAttribute("name")));
+        }
         $t->close_div();
 
         /* Inserts HTML rule description */
@@ -176,7 +210,7 @@ class HtmlGrammar
 
         $t->open_div("#tokendef-$lc_name .token-box");
 
-        HtmlHelper::tokenHeader($t, "tokendef", $name);
+        HtmlHelper::tokenHeader($t, "tokendef", $name, false, $this->markdown);
 
         /* Inserts HTML rule description */
         $t->open_table(".rule");

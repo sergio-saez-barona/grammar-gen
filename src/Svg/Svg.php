@@ -28,6 +28,22 @@ class Svg
 
     }
 
+    /**
+     * @return mixed
+     */
+    public function getId()
+    {
+        return $this->id;
+    }
+
+    /**
+     * @param mixed $id
+     */
+    public function setId($id): void
+    {
+        $this->id = $id;
+    }
+
     private function getComponents()
     {
         $componentsRaw = '';
@@ -74,12 +90,19 @@ class Svg
         return $publish;
     }
 
-    public function saveFile()
+    public function saveFile(string $fileNameWoExt)
     {
+        $this->fileName = $fileNameWoExt . ".svg";
         $svgContent = $this->render(false);
-        $openHandler = fopen($this->fileName . ".svg", "w+");
-        fwrite($openHandler, $svgContent);
+        file_put_contents( $this->fileName, $svgContent);
     }
 
+    /**
+     * @return mixed
+     */
+    public function getFileName()
+    {
+        return $this->fileName;
+    }
 
 }
