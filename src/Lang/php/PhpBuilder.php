@@ -5,6 +5,7 @@ namespace IGrammar\Lang\php;
 
 use IGrammar\Lang\CodeBuilder;
 use ItiCps\Code\Core\TextBlock;
+use ItiCps\Code\Facades\Buffer;
 use ItiCps\Code\Facades\Code;
 use DOMDocument;
 use ItiCps\Code\Facades\CodeFactory;
@@ -34,6 +35,7 @@ class PhpBuilder extends CodeBuilder
         }
 
         Code::setCurrentLanguage("php");
+        Buffer::setTabSize(4);
 
         $lexer = new LexerGrammar($dom);
         $lexer->process();
@@ -46,7 +48,6 @@ class PhpBuilder extends CodeBuilder
 
         $root = CodeFactory::create("directory", $this->outputDir);
 
-        /** @var PhpFile $scannerCode */
         $scannerFile = $root->addFile("Scanner");
         $parserFile = $root->addFile("Parser");
         $keywordsFile = $root->addFile("Keywords");
@@ -71,9 +72,9 @@ class PhpBuilder extends CodeBuilder
         $lexer->addKeywords($keywordsCode);
 
         // Parser
+        $parserCode->setSuperclass("BaseParser");
         $this->addParserMainCode($parserCode, $dom->firstChild->firstChild->attributes["name"]->value);
         $parser->addMethods($parserCode->at("methods"));
-        $this->addParserHelperMethods($parserCode->at("methods"));
 
         $root->dump();
     }
@@ -94,44 +95,10 @@ class PhpBuilder extends CodeBuilder
     {
         $firstRule = rule_to_string($firstRule);
 
-        // Main attributes
-        $members = $code->at("members");
-        $members->addMember("filename", "private");
-        $members->addCommentLine('* @var Stream $stream');
-        $members->addMember("stream", "private");
-        $members->addMember("model", "private");
-
         // Main method
-        $method = $code->at("methods")->addMethod("parseFile");
+        $method = $code->at("methods")->addMethod("parseMainRule");
         $method->setVisibility("public");
-        $method->addParameter("filename", "string");
-
-        $method->addText('$this->model = null;');
-        $method->addText('$this->filename = basename($filename);');
-        $method->addNewLine();
-        $method->addText('$scanner = new Scanner();');
-        $method->addText('$this->stream = $scanner->scanFile($filename);');
-        $method->addNewLine();
         $method->addText('$this->parse'.$firstRule.'();');
-        $method->addNewLine();
-        $method->addText('return $this->model;');
-
-        $method = $code->at("methods")->addMethod("getStream");
-        $method->setVisibility("public");
-        $method->addText('return $this->stream;');
-
     }
 
-    public function addParserHelperMethods(TextBlock $code)
-    {
-        $code->addCommentLineSep("Helper methods");
-
-        /** @var PhpMethod $method */
-        $method = $code->addMethod("getLocation");
-        $method->setVisibility("private");
-        $method->addParameter("token", "Token");
-        $method->setReturn("string");
-        $method->addText('return "{$this->filename}:{$token->line}:{$token->column}";');
-
-    }
 }

@@ -387,7 +387,7 @@ class ParserCode
 
     private function getListOfTokens($types)
     {
-        $this->getListOfValues("TOKEN", $types);
+        return $this->getListOfValues("TOKEN", $types);
     }
 
     private function findParentRule(DOMElement $node)
