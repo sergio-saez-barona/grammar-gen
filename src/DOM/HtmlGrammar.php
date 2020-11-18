@@ -285,7 +285,7 @@ class HtmlGrammar
         if ($node->hasAttribute("name"))
             $factorname = "<span class='factor-name'>" . $node->getAttribute("name") . "=" . "</span>";
 
-        $this->sendToParent("{$factorname}<a href='#$text'>$text</a>");
+        $this->sendToParent("{$factorname}<a href='#rule-$text'>$text</a>");
     }
 
     public function visitTokenId(DOMElement $node)
