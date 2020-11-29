@@ -27,6 +27,7 @@ namespace IGrammar\DOM;
 use \DOMDocument;
 use \DOMElement;
 use IGrammar\EBNF\Type;
+use ItiCps\Support\Facades\Log;
 
 /**
  * Converts a DOM EBNF grammar in a simpler DOM grammar (similar to BNF)
@@ -34,18 +35,15 @@ use IGrammar\EBNF\Type;
 class SimplifyGrammar
 {
 
-    public $error = false; /* Indicates if there were some errors during converting process */
-
-    private $src; /* Original DOM */
-    private $dom; /* Generated DOM from the original grammar */
-
-    private $syntax; /* Syntax root node */
-    private $current; /* Current rule */
-    private $counters = array();
-
+    const DEFAULT_META = "xis/bnf v2.0 http://muses.upv.es/ebnf/ gpl3"; /* Indicates if there were some errors during converting process */
+    public $error = false; /* Original DOM */
+    private $src; /* Generated DOM from the original grammar */
+    private $dom; /* Syntax root node */
+    private $syntax; /* Current rule */
+    private $current;
     private $flags = null;
-
-    const DEFAULT_META = "xis/bnf v2.0 http://muses.upv.es/ebnf/ gpl3";
+    private $composedRules = [];
+    private $leafRules = [];
 
     public function __construct(DOMDocument $src)
     {
@@ -58,7 +56,6 @@ class SimplifyGrammar
 
         $this->flags = $FLAGS;
 
-        $this->leafNodes = array();
     }
 
     public function convert($stop_on_error = false)
@@ -76,7 +73,7 @@ class SimplifyGrammar
 
         $this->findLeaves();
 
-        /* Convert rules */
+        /* Simplify rules */
         $rules = $this->src->getElementsByTagName(Type::RULE);
         foreach ($rules as $rule) {
             $this->current = $this->dom->importNode($rule, true);
@@ -100,33 +97,63 @@ class SimplifyGrammar
 
     private function findLeaves()
     {
+        $this->findInternalNodes();
+
         $rules = $this->src->getElementsByTagName(Type::RULE);
         foreach ($rules as $rule) {
-            if ($rule->firstChild->tagName == Type::IDENTIFIER or
-                $rule->firstChild->tagName == Type::TOKENID) {
-                $ruletext = $rule->firstChild->getAttribute("value");
+            if ($this->checkifLeaveRule($rule)) {
                 $rulename = $rule->getAttribute("name");
-                $this->leafNodes[$rulename]["value"] = $ruletext;
-                $this->leafNodes[$rulename]["type"] = $rule->firstChild->tagName;
+                Log::info("LEAF: {$rulename}");
+                $this->leafRules[$rulename] = $rule;
             }
         } // endfor
+    }
+
+    private function findInternalNodes()
+    {
+        $identifiers = $this->src->getElementsByTagName(Type::IDENTIFIER);
+        foreach ($identifiers as $identifier) {
+            $this->markRule($identifier);
+        }
+    }
+
+    private function markRule(DOMElement $element)
+    {
+        $parent = $element->parentNode;
+        if ($parent->tagName == Type::RULE) {
+            $this->composedRules[$parent->getAttribute("name")] = true;
+            return;
+        }
+
+        $this->markRule($parent);
+    }
+
+    private function checkifLeaveRule(DOMElement $rule): bool
+    {
+        return !isset($this->composedRules[$rule->getAttribute("name")]);
     }
 
     public function visitIdentifier(DOMElement $node)
     {
         if (!$node->hasAttribute("name")) {
             $value = $node->getAttribute("value");
-            if (isset($this->leafNodes[$value])) {
+            if (isset($this->leafRules[$value])) {
 
                 $parent = $node->parentNode;
-                $info = $this->leafNodes[$value];
+                /** @var DOMElement $info */
+                $info = $this->leafRules[$value];
 
-                /* Replaces current node by leafNode value */
-                $newnode = $this->dom->createElement($info["type"]);
-                $newnode->setAttribute("value", $info["value"]);
-                $newnode->setAttribute("name", $value);
-                // Copy position info, but the column is not valid any more since refers to the original input file
-                $newnode->setAttribute("position", $node->getAttribute("position"));
+                if (count($info->childNodes) == 1) {
+                    $newnode = $this->dom->importNode($info->firstChild, true);
+                } else {
+                    /* Replaces current node by leafNode value */
+                    $newnode = $this->dom->createElement(Type::GROUP);
+                    // $newnode->setAttribute("name", $info->getAttribute("name"));
+                    // Copy position info, but the column is not valid any more since refers to the original input file
+                    $newnode->setAttribute("position", $node->getAttribute("position"));
+
+                    $newnode->appendChild($this->dom->importNode($info->firstChild, true));
+                }
 
                 $parent->replaceChild($newnode, $node);
             } // endif

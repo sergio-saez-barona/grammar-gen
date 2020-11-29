@@ -34,6 +34,8 @@ class PhpBuilder extends CodeBuilder
             $this->namespace = $config->get("ns");
         }
 
+        $debug = $config->get("debug");
+
         Code::setCurrentLanguage("php");
         Buffer::setTabSize(4);
 
@@ -43,7 +45,7 @@ class PhpBuilder extends CodeBuilder
         $parserGrammar = new ParserGrammar($dom);
         $parserGrammar->process();
 
-        $parser = new ParserCode($dom, $parserGrammar);
+        $parser = new ParserCode($dom, $parserGrammar, $debug);
         $parser->process();
 
         $root = CodeFactory::create("directory", $this->outputDir);
@@ -59,6 +61,11 @@ class PhpBuilder extends CodeBuilder
             $parserFile->addNewLine();
             $keywordsFile->addText("namespace {$this->namespace};");
             $keywordsFile->addNewLine();
+        }
+
+        if ($debug) {
+            $parserFile->addText("use ItiCps\Support\Facades\Log;");
+            $parserFile->addNewLine();
         }
 
         $scannerCode = $scannerFile->addClass("Scanner");
@@ -98,7 +105,14 @@ class PhpBuilder extends CodeBuilder
         // Main method
         $method = $code->at("methods")->addMethod("parseMainRule");
         $method->setVisibility("public");
-        $method->addText('$this->parse'.$firstRule.'();');
+
+        $method->addText("\$stream = \$this->getStream();");
+        $method->addEmptyLine();
+
+        $method->addText('$this->parse' . $firstRule . '();');
+        $method->addEmptyLine();
+
+        $method->addText("\$stream->expect(Token::EOF);");
     }
 
 }

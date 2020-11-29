@@ -30,14 +30,14 @@ class DomCommand extends IGrammarCommand
     public function boot()
     {
         // Options
-        $options = new OptionList();
+        $this->addGrammarOptions();
 
         $output = new Value("output", "o");
         $output->setDescription("Output file");
         $output->setRequired(true);
-        $options->addOption($output);
+        $this->options->addOption($output);
 
-        $this->setOptionList($options);
+        $this->setOptionList($this->options);
 
         // Arguments
         $this->addGrammarArgument();

@@ -108,7 +108,7 @@ class HtmlHelper
                 }
 
                 .rule .factor-name {
-                    color: #888;
+                    color: #48f;
                 }
 
                 .rule .null {

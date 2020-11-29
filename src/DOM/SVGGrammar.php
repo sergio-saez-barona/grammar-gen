@@ -100,7 +100,7 @@ class SVGGrammar
                 $childrenSizes = $this->childNodeSizes[$id];
                 $component = $this->$node_method($node, $id, $x, $y, $size, $childrenSizes);
             } else {
-                $component = $this->$node_method($node, $id, $x, $y, $size);
+                $component = $this->$node_method($node, $id, $x, $y, $size, []);
             } // endif
         }
 
@@ -652,7 +652,7 @@ class SVGGrammar
 
             $size = $this->$node_method($node, $id, $childrenSizes);
         } else {
-            $size = $this->$node_method($node, $id);
+            $size = $this->$node_method($node, $id, []);
         } // endif
 
         $this->nodeSizes[$id] = $size;

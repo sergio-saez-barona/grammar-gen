@@ -114,7 +114,6 @@ class ExpandGrammar
         $this->process->visit($rulenode);
 
         while ((list($rulename, $rulenode) = array_shift($this->pendingrules)) !== null) {
-            cdt_debug("  Processing '$rulename'");
             $this->process->visit($rulenode);
         } // endwhile
 

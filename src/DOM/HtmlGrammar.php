@@ -46,8 +46,10 @@ class HtmlGrammar
     private function sendToParent($text)
     {
         if (count($this->parentStack) == 0) {
-            $trace = debug_backtrace();
-            trigger_error("Empty parentStack. Trace:\n" . print_r($trace, true), E_USER_NOTICE);
+            ob_clean();
+            trigger_error("Empty parentStack.\n", E_USER_NOTICE);
+            debug_print_backtrace();
+            exit(1);
         }
 
         array_push($this->parentStack[count($this->parentStack) - 1], "$text");
@@ -119,7 +121,7 @@ class HtmlGrammar
     }
 
     /**
-     * Renders the HTMl of a node: rule or tokendef
+     * Renders the HTML of a node: rule or tokendef
      */
     public function getNodeId($nodeId)
     {

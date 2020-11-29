@@ -26,12 +26,14 @@ class ParserCode
     private $dom; /* Original DOM */
     private $methods;
     private $grammar;
+    private $debug;
 
-    public function __construct(DOMDocument $dom, ParserGrammar $grammar)
+    public function __construct(DOMDocument $dom, ParserGrammar $grammar, bool $debug)
     {
         $this->dom = $dom;
         $this->grammar = $grammar;
         $this->helper = new GrammarHelper($dom);
+        $this->debug = $debug;
     }
 
     public function process()
@@ -74,6 +76,13 @@ class ParserCode
         /** @var PhpMethod $code */
         $code = $this->methods->addMethod($functionName);
         $code->setVisibility("public");
+
+        if ($this->debug) {
+            $code->addText("Log::debug(\"rule: {$ruleName}\");");
+            $code->addText("Log::incTab();");
+            $code->addEmptyLine();
+        }
+
         $code->addText("\$stream = \$this->getStream();");
         $code->addEmptyLine();
 
@@ -86,6 +95,10 @@ class ParserCode
             }
         } else {
             Log::alert("Rule without child node");
+        }
+
+        if ($this->debug) {
+            $code->addText("Log::decTab();");
         }
     }
 
@@ -171,7 +184,7 @@ class ParserCode
 
         $checkList = $this->helper->findFirstLeaf($node->firstChild);
         $item = $checkList->getItems()[0];
-        $consumeTerminal = $item->isTerminal() && !$item->hasMultipleTokens() && $this->findFirstTerminalChild($node)->nodeName != "identifier";
+        $consumeTerminal = $item->isTerminal() && !$item->hasMultipleTokens() && $this->findFirstTerminalChild($node)->nodeName != "identifier"  && !$item->hasMultipleValues();
         $condition = $this->getCondition($node, $checkList, false, $consumeTerminal);
 
         $optionCode = $code->addIf($condition);

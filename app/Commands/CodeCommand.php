@@ -6,6 +6,7 @@ namespace App\Commands;
 
 use App\Console;
 use IGrammar\Lang\CodeBuilder;
+use ItiCps\Console\Flag;
 use ItiCps\Console\OptionList;
 use ItiCps\Console\OutputDirectory;
 use ItiCps\Console\Value;
@@ -35,22 +36,25 @@ class CodeCommand extends IGrammarCommand
     public function boot()
     {
         // Options
-        $options = new OptionList();
+        $this->addGrammarOptions();
 
         $langOpt = new Value("lang", "L");
         $langOpt->setDescription("Language for the generated code")->setRequired(true);
         $langOpt->setValidValues(array_keys($this->langs));
-        $options->addOption($langOpt);
+        $this->options->addOption($langOpt);
 
         $nsOpt = new Value("ns");
         $nsOpt->setDescription("Namespace to be used");
-        $options->addOption($nsOpt);
+        $this->options->addOption($nsOpt);
+
+        $debugOpt = new Flag("debug", "d");
+        $this->options->addOption($debugOpt);
 
         $outputDir = new OutputDirectory("outputdir", "o", false);
         $outputDir->setRequired(true);
-        $options->addOption($outputDir);
+        $this->options->addOption($outputDir);
 
-        $this->setOptionList($options);
+        $this->setOptionList($this->options);
 
         // Arguments
         $this->addGrammarArgument();
