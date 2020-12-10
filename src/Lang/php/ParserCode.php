@@ -28,6 +28,8 @@ class ParserCode
     private $grammar;
     private $debug;
 
+    private $composedRules = [];
+
     public function __construct(DOMDocument $dom, ParserGrammar $grammar, bool $debug)
     {
         $this->dom = $dom;
@@ -40,11 +42,32 @@ class ParserCode
     {
         $this->methods = CodeFactory::create("text-block");
 
+        $this->findInternalNodes();
+
         $rules = $this->dom->getElementsByTagName(Type::RULE);
 
         foreach ($rules as $rule) {
             $this->visitRule($rule);
         } // endfor
+    }
+
+    private function findInternalNodes()
+    {
+        $identifiers = $this->dom->getElementsByTagName(Type::IDENTIFIER);
+        foreach ($identifiers as $identifier) {
+            $this->markRule($identifier);
+        }
+    }
+
+    private function markRule(DOMElement $element)
+    {
+        $parent = $element->parentNode;
+        if ($parent->tagName == Type::RULE) {
+            $this->composedRules[$parent->getAttribute("name")] = true;
+            return;
+        }
+
+        $this->markRule($parent);
     }
 
     public function addMethods(TextBlock $place)
@@ -78,7 +101,11 @@ class ParserCode
         $code->setVisibility("public");
 
         if ($this->debug) {
-            $code->addText("Log::debug(\"rule: {$ruleName}\");");
+            if (isset($this->composedRules[$ruleName])) {
+                $code->addText("Log::debug(\"BEGIN: {$ruleName}\");");
+            } else {
+                $code->addText("Log::debug(\"RULE: {$ruleName}\");");
+            }
             $code->addText("Log::incTab();");
             $code->addEmptyLine();
         }
@@ -99,6 +126,9 @@ class ParserCode
 
         if ($this->debug) {
             $code->addText("Log::decTab();");
+            if (isset($this->composedRules[$ruleName])) {
+                $code->addText("Log::debug(\"END: {$ruleName}\");");
+            }
         }
     }
 
