@@ -108,7 +108,7 @@ class HtmlHelper
                 }
 
                 .rule .factor-name {
-                    color: #888;
+                    color: #48f;
                 }
 
                 .rule .null {
@@ -156,27 +156,31 @@ class HtmlHelper
 
     } // end footer
 
-    public static function tokenHeader(Tags $t, $type, $name, $showMenu = false)
+    public static function tokenHeader(Tags $t, $type, $name, $showMenu = false, $markdown = false)
     {
 
         $lcname = strtolower($name);
 
-        $t->open_table(".token-header");
-        $t->open_tr();
-        $t->open_td();
-        $t->open_a(array("class" => "token-name", "name" => "$type-$lcname", "href" => "#$type-$lcname"));
-        $t->compact_h3("$name::");
-        $t->close_a();
-        $t->close_td();
-        if ($showMenu) {
-            $t->open_td(".menu");
-//      $t->compact_a("[back]", array("class" => "token-back", "href" => "#$type-$lcname"));
-            $t->compact_a("[undo]", array("class" => "token-undo", "href" => "#$type-$lcname"));
-            $t->compact_a("[hide]", array("class" => "token-hide", "href" => "#$type-$lcname"));
+        if ($markdown) {
+            $t->compact_h3("{$name}");
+        } else {
+            $t->open_table(".token-header");
+            $t->open_tr();
+            $t->open_td();
+            $t->open_a(array("class" => "token-name", "name" => "$type-$lcname", "href" => "#$type-$lcname"));
+            $t->compact_h3("$name::");
+            $t->close_a();
             $t->close_td();
+            if ($showMenu) {
+                $t->open_td(".menu");
+//      $t->compact_a("[back]", array("class" => "token-back", "href" => "#$type-$lcname"));
+                $t->compact_a("[undo]", array("class" => "token-undo", "href" => "#$type-$lcname"));
+                $t->compact_a("[hide]", array("class" => "token-hide", "href" => "#$type-$lcname"));
+                $t->close_td();
+            }
+            $t->close_tr();
+            $t->close_table();
         }
-        $t->close_tr();
-        $t->close_table();
 
     } // end tokenHeader
 

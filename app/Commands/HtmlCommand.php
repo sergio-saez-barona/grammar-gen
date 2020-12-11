@@ -5,6 +5,7 @@ namespace App\Commands;
 
 
 use App\Console;
+use IGrammar\DOM\FilterGrammar;
 use IGrammar\DOM\HtmlGrammar;
 use ItiCps\Console\OptionList;
 use ItiCps\Console\Terminal;
@@ -30,14 +31,14 @@ class HtmlCommand extends IGrammarCommand
     public function boot()
     {
         // Options
-        $options = new OptionList();
+        $this->addGrammarOptions();
 
         $output = new Value("output", "o");
         $output->setDescription("Output file");
         $output->setRequired(true);
-        $options->addOption($output);
+        $this->options->addOption($output);
 
-        $this->setOptionList($options);
+        $this->setOptionList($this->options);
 
         // Arguments
         $this->addGrammarArgument();
@@ -52,12 +53,16 @@ class HtmlCommand extends IGrammarCommand
         $args = $this->getActualArguments();
 
         $grammarfile = $args[0];
+        $outputfile = $this->config->get("output");
 
         $dom = $this->parseGrammar($grammarfile);
 
+        // Do not document not reachable rules
+        $grammarFilter = new FilterGrammar($dom);
+        $dom = $grammarFilter->convert(false);
+
         $html = new HtmlGrammar($dom);
         $text = $html->convert();
-        $outputfile = $this->config->get("output");
 
         $rc = @file_put_contents($outputfile, $text);
 

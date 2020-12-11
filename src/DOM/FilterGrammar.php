@@ -27,6 +27,7 @@ namespace IGrammar\DOM;
 use \DOMDocument;
 use \DOMElement;
 use IGrammar\EBNF\Type;
+use ItiCps\Support\Facades\Log;
 
 /**
  * Converts a DOM EBNF grammar in a simpler DOM grammar (similar to BNF)
@@ -103,11 +104,18 @@ class FilterGrammar
         $this->visited[$this->rootname] = true;
 
         while (($rulename = array_shift($this->pendingrules)) !== null) {
-            cdt_debug("  Processing '$rulename'");
-            $node = $this->dom->importNode($this->rules[$rulename], true);
-            $this->syntax->appendChild($node);
+            $node= $this->rules[$rulename];
             $this->process->visit($node);
         } // endwhile
+
+        /** @var DOMElement $rule */
+        foreach ($this->rules as $rule) {
+            $rulename = $rule->getAttribute("name");
+            if (isset($this->visited[$rulename])) {
+                $node = $this->dom->importNode($this->rules[$rulename], true);
+                $this->syntax->appendChild($node);
+            }
+        }
 
         foreach ($this->tokenids as $lexname) {
             $this->syntax->appendChild($this->dom->importNode($this->tokendefs[$lexname], true));

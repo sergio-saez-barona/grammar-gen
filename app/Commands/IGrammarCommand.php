@@ -3,17 +3,46 @@
 
 namespace App\Commands;
 
+use IGrammar\DOM\ExpandGrammar;
+use IGrammar\DOM\SimplifyGrammar;
 use ItiCps\Console\InputFile;
 
 use ItiCps\Console\Command;
+use ItiCps\Console\OptionList;
 use ItiCps\Console\Terminal;
 use IGrammar\EBNF\Scanner;
 use IGrammar\EBNF\Parser;
 
+use ItiCps\Console\Value;
 use ItiCps\Support\Facades\Log;
 
 abstract class IGrammarCommand extends Command
 {
+    protected $options;
+
+    protected $filters = [
+        "expand" => ExpandGrammar::class,
+        "inline" => SimplifyGrammar::class
+    ];
+
+    /**
+     * IGrammarCommand constructor.
+     */
+    public function __construct()
+    {
+        parent::__construct();
+
+        $this->options = new OptionList();
+    }
+
+    protected function addGrammarOptions()
+    {
+        $filterOpt = new Value("filter", "f");
+        $filterOpt->setDescription("Apply a specific filter to the input grammar");
+        $filterOpt->setValidValues(array_keys($this->filters));
+        // $filterOpt->setMultiple(true);
+        $this->options->addOption($filterOpt);
+    }
 
     protected function addGrammarArgument()
     {
@@ -46,6 +75,18 @@ abstract class IGrammarCommand extends Command
 
         Log::decTab();
         Terminal::println("done.", Terminal::Blue);
+
+        if ($this->config->isset("filter")) {
+            foreach ((array)$this->config->get("filter") as $filter) {
+                Log::info("Applying filter: {$filter}");
+                Log::incTab();
+                $filterClass = $this->filters[$filter];
+
+                $grammarFilter = new $filterClass($dom);
+                $dom = $grammarFilter->convert();
+                Log::decTab();
+            }
+        }
 
         return $dom;
     }

@@ -14,7 +14,7 @@ class Text extends BasicShape
 
     public function addText($text)
     {
-        $this->components[] = $text;
+        $this->components[] = htmlentities($text);
     }
 
     public function setCoordinates($x, $y)
