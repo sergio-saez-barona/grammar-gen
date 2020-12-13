@@ -113,12 +113,11 @@ class GrammarHelper
     {
         $token = $node->getAttribute("value");
 
-        $item = new CheckItem($node, $token);
-
-        return new CheckList($item);
+        $list = new CheckList();
+        $list->addNextNode($node, $token);
     }
 
-    public function findFirstLeafTerminal(DOMElement $node): CheckList
+    public function findFirstLeafTerminal(DOMElement $node): CheckNode
     {
         $value = $node->getAttribute("value");
         if (trim($value, "A..Za..z0..9_") == "") {
@@ -127,9 +126,10 @@ class GrammarHelper
             $token = "SYMBOL";
         }
 
-        $item = new CheckItem($node, $token, $value);
+        $list = new CheckList();
+        $list->addNextNode($node, $token, $value);
 
-        return new CheckList($item);
+        return $list;
     }
 
 }

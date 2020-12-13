@@ -8,40 +8,10 @@ use ItiCps\Support\Facades\Log;
 
 class CheckList
 {
-    /** @var CheckItem[] $items */
-    private $items = [];
+    use NextNode;
+
     private $terminal = false;
     private $valid = true;
-
-    /**
-     * CheckList constructor.
-     */
-    public function __construct(CheckItem $item = null)
-    {
-        if (!is_null($item)) {
-            $this->addItem($item);
-        }
-    }
-
-
-    public function addItem(CheckItem $item)
-    {
-        $this->items[] = $item;
-        if ($item->isTerminal()) {
-            $this->terminal = true;
-        }
-        if (!$item->isValid()) {
-            $this->valid = false;
-        }
-    }
-
-    /**
-     * @return CheckItem[]
-     */
-    public function getItems(): array
-    {
-        return $this->items;
-    }
 
     /**
      * @return bool
@@ -49,14 +19,6 @@ class CheckList
     public function isTerminal(): bool
     {
         return $this->terminal;
-    }
-
-    /**
-     * @return bool
-     */
-    public function isValid(): bool
-    {
-        return $this->valid;
     }
 
     /**
@@ -71,16 +33,27 @@ class CheckList
 
     public function appendList(CheckList $list): CheckList
     {
-        foreach ($list->getItems() as $item) {
-            $this->addItem($item);
+        if ($this->hasMultipleNodes() or $list->hasMultipleNodes()) {
+            Log::critical("It cannot be append already merged lists");
         }
+
+        $last = $this;
+        while ($next = $last->getNextNodes() && !empty($next)) {
+            $last = $next[0];
+            if ($last->hasMultipleNodes()) {
+                Log::critical("It cannot be append a list to an already merged list");
+            }
+        }
+
+        $last->setNextNodes($list->getNextNodes());
 
         return $this;
     }
 
     public function mergeList(CheckList $list): CheckList
     {
-        $items = $list->getItems();
+        // TODO: Esto está por hacer
+        $items = $list->getNextNodes();
 
         $count = min(count($this->items), count($items));
 
