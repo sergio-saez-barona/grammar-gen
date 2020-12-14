@@ -53,10 +53,9 @@ class GrammarHelper
 
         foreach ($node->childNodes as $child) {
             $childList = $this->findFirstLeaf($child);
-            $list->appendList($childList);
-            if (!$childList->isTerminal()) {
-                $list->setTerminal(false);
-            } elseif ($list->isTerminal()) {
+            $terminal = $list->appendList($childList);
+
+            if ($terminal) {
                 break;
             }
         }
@@ -114,10 +113,12 @@ class GrammarHelper
         $token = $node->getAttribute("value");
 
         $list = new CheckList();
-        $list->addNextNode($node, $token);
+        $list->mergeNextNode($node, $token);
+
+        return $list;
     }
 
-    public function findFirstLeafTerminal(DOMElement $node): CheckNode
+    public function findFirstLeafTerminal(DOMElement $node): CheckList
     {
         $value = $node->getAttribute("value");
         if (trim($value, "A..Za..z0..9_") == "") {
@@ -127,7 +128,7 @@ class GrammarHelper
         }
 
         $list = new CheckList();
-        $list->addNextNode($node, $token, $value);
+        $list->mergeNextNode($node, $token, $value);
 
         return $list;
     }

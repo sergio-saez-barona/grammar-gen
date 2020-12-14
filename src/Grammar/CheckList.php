@@ -31,8 +31,18 @@ class CheckList
         return $this;
     }
 
-    public function appendList(CheckList $list): CheckList
+    /**
+     * @param CheckList $list
+     * @return bool true indicates that the list is already terminal.
+     *              No more lists are necessary to be appended.
+     */
+    public function appendList(CheckList $list): bool
     {
+        if ($this->isTerminal()) {
+            // If the list is already terminal you do not need to append more nodes
+            return true;
+        }
+
         if ($this->hasMultipleNodes() or $list->hasMultipleNodes()) {
             Log::critical("It cannot be append already merged lists");
         }
@@ -47,18 +57,28 @@ class CheckList
 
         $last->setNextNodes($list->getNextNodes());
 
-        return $this;
+        if ($list->isTerminal()) {
+            $this->isTerminal();
+        }
+
+        return $this->isTerminal();
+    }
+
+    private function mergeSublists(CheckList $left, CheckList $right)
+    {
+        $l_node = $left->getNextNodes();
+
     }
 
     public function mergeList(CheckList $list): CheckList
     {
-        // TODO: Esto está por hacer
-        $items = $list->getNextNodes();
-
-        $count = min(count($this->items), count($items));
-
-        for ($i = 0; $i < $count; $i++) {
-            $this->items[$i]->addItem($items[$i]);
+        $last = $this;
+        $nodes = $list;
+        while ($next = $nodes->getNextNodes() && !empty($next)) {
+            $last = $next[0];
+            if ($last->hasMultipleNodes()) {
+                Log::critical("It cannot be append a list to an already merged list");
+            }
         }
 
         return $this;

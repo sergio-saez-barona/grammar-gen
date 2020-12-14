@@ -3,7 +3,6 @@
 
 namespace IGrammar\Grammar;
 
-
 use IGrammar\EBNF\Token;
 use DOMElement;
 
@@ -92,9 +91,9 @@ class CheckNode
             if (in_array($value, $this->values)) {
                 // This value already exist. It returns the index to follow that path
                 return array_search($value, $this->values);
-            } else {
-                $this->values[] = $value;
             }
+
+            $this->values[] = $value;
             $this->terminal = true;
         }
 

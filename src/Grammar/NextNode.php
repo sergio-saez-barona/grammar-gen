@@ -15,7 +15,7 @@ trait NextNode
      * @param string|null $value
      * @return CheckNode
      */
-    public function addNextNode(DOMElement $node, int $token, string $value = null): CheckNode
+    public function mergeNextNode(DOMElement $node, int $token, string $value = null): CheckNode
     {
         if (!empty($this->children)) {
             /** @var CheckNode $child */
