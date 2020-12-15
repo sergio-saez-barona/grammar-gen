@@ -8,13 +8,12 @@ use DOMElement;
 
 class CheckNode
 {
-    use NextNode;
-
     // Token type
     private $token = null;
     // Posible values. Empty sets means <any>
     private $values = [];
     private $nodes = [];
+    private $children = [];
 
     private $terminal = false;
 

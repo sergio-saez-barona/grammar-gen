@@ -9,7 +9,7 @@ use DOMElement;
 
 use IGrammar\EBNF\Type;
 use IGrammar\Grammar\CheckItem;
-use IGrammar\Grammar\CheckList;
+use IGrammar\Grammar\CheckTree;
 use IGrammar\Grammar\GrammarHelper;
 use ItiCps\Code\C\CSwitch;
 use ItiCps\Code\Core\TextBlock;
@@ -475,7 +475,7 @@ class ParserCode
         return $text;
     }
 
-    private function getCondition(DOMElement $node, CheckList $checkList, $expect = false, $consumeIfTerminal = false, $testMethod = "check")
+    private function getCondition(DOMElement $node, CheckTree $checkList, $expect = false, $consumeIfTerminal = false, $testMethod = "check")
     {
         $test = ($expect) ? "expect" : "test";
 
