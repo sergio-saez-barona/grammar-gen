@@ -6,19 +6,19 @@ use DOMElement;
 
 trait NextNode
 {
-    /** @var CheckNode $root */
+    /** @var CheckToken $root */
     protected $children = [];
 
     /**
      * @param DOMElement $node
      * @param int $token
      * @param string|null $value
-     * @return CheckNode
+     * @return CheckToken
      */
-    public function mergeNextNode(DOMElement $node, int $token, string $value = null): CheckNode
+    public function mergeNextNode(DOMElement $node, int $token, string $value = null): CheckToken
     {
         if (!empty($this->children)) {
-            /** @var CheckNode $child */
+            /** @var CheckToken $child */
             foreach ($this->children as &$child) {
                 $index = $child->mergeToken($node, $token, $value);
                 if ($index !== false) {
@@ -27,7 +27,7 @@ trait NextNode
             }
         }
 
-        $child = new CheckNode($node, $token, $value);
+        $child = new CheckToken($node, $token, $value);
         $this->children[] = $child;
 
         return $child;
@@ -47,7 +47,7 @@ trait NextNode
     }
 
     /**
-     * @param CheckNode[] $child
+     * @param CheckToken[] $child
      */
     public function setNextNodes(array $child)
     {

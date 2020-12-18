@@ -53,9 +53,10 @@ class GrammarHelper
 
         foreach ($node->childNodes as $child) {
             $childList = $this->findFirstLeaf($child);
-            $terminal = $list->appendTree($childList);
+            $list->appendTree($childList);
 
-            if ($terminal) {
+            if ($childList->isTerminal()) {
+                $list->setTerminal(true);
                 break;
             }
         }
@@ -70,7 +71,7 @@ class GrammarHelper
         $list = $this->findFirstLeaf($node->firstChild);
 
         if ($min_repeat == 0) {
-            $list->setTerminal(false);
+            $list->setOptional(true);
         }
 
         return $list;
@@ -79,23 +80,25 @@ class GrammarHelper
     public function findFirstLeafOption(DOMElement $node): CheckTree
     {
         $list = $this->findFirstLeaf($node->firstChild);
-        $list->setTerminal(false);
+        $list->setOptional(true);
 
         return $list;
     }
 
     public function findFirstLeafChoice(DOMElement $node): CheckTree
     {
-        $list = $this->findFirstLeaf($node->firstChild);
-        $first = true;
+        $list = new CheckTree();
         foreach ($node->childNodes as $child) {
-            if ($first) {
-                $first = false;
-                continue;
-            }
             $childList = $this->findFirstLeaf($child);
-            $list->mergeList($childList);
+            $childList->setReferenceNode($child);
+
+            if ($childList->isOptional()) {
+                Log::critical("Optional choices are not supported yet");
+            }
+            $list->mergeTree($childList);
         }
+
+        $list->setTerminal(true);
 
         return $list;
     }
@@ -113,7 +116,7 @@ class GrammarHelper
         $token = $node->getAttribute("value");
 
         $list = new CheckTree();
-        $list->mergeNextNode($node, $token);
+        $list->addToken($node, $token);
 
         return $list;
     }
@@ -128,7 +131,7 @@ class GrammarHelper
         }
 
         $list = new CheckTree();
-        $list->mergeNextNode($node, $token, $value);
+        $list->addToken($node, $token, $value);
 
         return $list;
     }

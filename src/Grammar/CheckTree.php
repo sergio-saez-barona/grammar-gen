@@ -3,101 +3,106 @@
 
 namespace IGrammar\Grammar;
 
-
 use ItiCps\Support\Facades\Log;
+use DOMElement;
 
 class CheckTree
 {
-    private $terminal = false;
     private $optional = false;
-    private $valid = true;
+    private $terminal = false;
 
-    private $children = [];
+    private $tokens = [];
 
-    public function mergeNode(CheckNode $node)
+    public function addToken(DOMElement $node, string $token, ?string $value = null): ?CheckToken
     {
-        if (!empty($this->children)) {
-            /** @var CheckNode $child */
-            foreach ($this->children as &$child) {
-                $index = $child->mergeToken($node, $token, $value);
-                if ($index !== false) {
-                    return $child;
-                }
-            }
-        }
+        $token = new CheckToken($node, $token, $value);
 
-        $child = new CheckNode($node, $token, $value);
-        $this->children[] = $child;
-
-        return $child;
-
+        return $this->mergeToken($token);
     }
 
-    public function mergeTree(CheckTree $tree): CheckTree
+    public function mergeToken(CheckToken $token)
     {
-        $last = $this;
-
-        $nodes = $list;
-        while ($nodes = $nodes->getNextNodes() && !empty($next)) {
-            $last = $next[0];
-            if ($last->hasMultipleNodes()) {
-                Log::critical("It cannot be append a list to an already merged list");
-            }
-        }
-
-        return $this;
-    }
-
-    private function mergeSublists(NextNode $left, NextNode $right)
-    {
-        /** @var CheckNode[] $r_list */
-        $r_list = $right->getNextNodes();
-
-        if (count($r_list) == 1) {
-            // There is only one node as a root in the right list
-            $r_item = $r_list[0];
-            $r_token = $r_item->getToken();
-            $r_values = $r_item->getValues();
-            $r_nodes = $r_item->getNodes();
-            $r_children = $r_item->getNextNodes();
-
-            if (count($r_values) == 0) {
-                // The right item has no values
-                $left = $left->mergeNextNode($r_nodes[0], $r_token, null);
-
-                // If there are multiple children after the first node them to
-                if (count($r_children) > 0) {
-                    foreach ($r_children as $r_child) {
-                        $this->mergeSublists($left, $r_child);
-                    }
-                }
-            } else {
-                foreach () {
-
-                }
-            }
+        /** @var CheckToken $child */
+        $prevToken = $this->findToken($token->getToken());
+        if (is_null($prevToken)) {
+            $this->insertToken($token);
+            return $token;
         } else {
-            // There are multiple nodes as a root on the right list
-            Log::critical("NOT SUPPORTED YET. It cannot be merged a list with multiple tokens");
+            $prevToken->mergeToken($token);
+            return $prevToken;
+        }
+    }
+
+    private function findToken(string $tokenId)
+    {
+        foreach ($this->tokens as $token) {
+            if ($token->getToken() === $tokenId)
+                return $token;
+        }
+        return null;
+    }
+
+    private function insertToken(CheckToken $token)
+    {
+        $this->tokens[] = $token;
+    }
+
+    public function mergeTree(CheckTree $tree)
+    {
+        foreach ($tree->getTokens() as $newToken) {
+            $this->mergeToken($newToken);
         }
     }
 
     /**
-     * @return bool
+     * @return array
      */
-    public function isTerminal(): bool
+    public function getTokens(): array
     {
-        return $this->terminal;
+        return $this->tokens;
     }
 
-    /**
-     * @param bool $terminal
-     * @return CheckTree
-     */
-    public function setTerminal(bool $terminal): CheckTree
+    public function appendTree(CheckTree $tree): bool
     {
-        $this->terminal = $terminal;
-        return $this;
+        if ($tree->childrenSize() != 1) {
+            return false;
+        }
+
+        $newtoken = $tree->getTokens()[0];
+
+        return $this->appendToken($newtoken);
+    }
+
+    public function childrenSize(): int
+    {
+        return count($this->tokens);
+    }
+
+    public function appendToken(CheckToken $token): bool
+    {
+        switch ($this->childrenSize()) {
+            case 0:
+                $this->insertToken($token);
+                return true;
+            case 1:
+                /** @var CheckToken $currentToken */
+                $currentToken = $this->getTokens()[0];
+                if ($currentToken->hasMultipleValues()) {
+                    return false;
+                }
+
+                /** @var CheckValue $currentValue */
+                $currentValue = $currentToken->getValues()[0];
+                return $currentValue->getChildren()->appendToken($token);
+            default:
+        }
+
+        return false;
+    }
+
+    public function hasMultipleChildren(): bool
+    {
+        return count($this->tokens) > 1;
     }
 
     /**
@@ -119,51 +124,28 @@ class CheckTree
     }
 
     /**
-     * @return array
+     * @return bool
      */
-    public function getChildren(): array
+    public function isTerminal(): bool
     {
-        return $this->children;
+        return $this->terminal;
     }
-
-    public function hasMultipleChildren(): bool
-    {
-        return count($this->children) > 1;
-    }
-
-    // TODO
 
     /**
-     * @param CheckTree $list
-     * @return bool true indicates that the list is already terminal.
-     *              No more lists are necessary to be appended.
+     * @param bool $terminal
+     * @return CheckTree
      */
-    public function appendTree(CheckTree $list): bool
+    public function setTerminal(bool $terminal): CheckTree
     {
-        if ($this->isTerminal()) {
-            // If the list is already terminal you do not need to append more nodes
-            return true;
-        }
-
-        if ($this->hasMultipleNodes() or $list->hasMultipleNodes()) {
-            Log::critical("It cannot be append already merged lists");
-        }
-
-        $last = $this;
-        while ($next = $last->getNextNodes() && !empty($next)) {
-            $last = $next[0];
-            if ($last->hasMultipleNodes()) {
-                Log::critical("It cannot be append a list to an already merged list");
-            }
-        }
-
-        $last->setNextNodes($list->getNextNodes());
-
-        if ($list->isTerminal()) {
-            $this->isTerminal();
-        }
-
-        return $this->isTerminal();
+        $this->terminal = $terminal;
+        return $this;
     }
-    
+
+    public function setReferenceNode(DOMElement $refNode) {
+        foreach ($this->tokens as &$token) {
+            /** @var CheckToken $token */
+            $token->setReferenceNode($refNode);
+        }
+    }
+
 }
