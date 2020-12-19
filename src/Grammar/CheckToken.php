@@ -25,37 +25,6 @@ class CheckToken
         $this->addValue($node, $value);
     }
 
-    private function addValue(DOMElement $node, string $value = null): CheckValue
-    {
-        if (!is_null($this->findValue($value))) {
-            Log::critical("Already defined value '{$value}' in '{$this->token}'");
-        }
-
-        $checkValue = new CheckValue($node, $value);
-        $this->insertValue($checkValue);
-
-        return $checkValue;
-    }
-
-    private function findValue(?string $value = null): ?CheckValue
-    {
-        foreach ($this->values as $tokenValue) {
-            if ($tokenValue->getValue() === $value)
-                return $tokenValue;
-        }
-        return null;
-    }
-
-    private function insertValue(CheckValue $checkValue)
-    {
-        if ($checkValue->isNull()) {
-            // A null value is always the first one
-            array_unshift($this->values, $checkValue);
-        } else {
-            array_push($this->values, $checkValue);
-        }
-    }
-
     public function mergeToken(CheckToken $token): bool
     {
         if ($this->token != $token->getToken()) {
@@ -87,27 +56,6 @@ class CheckToken
         return $this->values;
     }
 
-    private function mergeValue(CheckValue $newValue)
-    {
-        $prevValue = $this->findValue($newValue->getValue());
-        if (is_null($prevValue)) {
-            // If this value does not exist, inserts the new value with all his descendant tokens
-            $this->insertValue($newValue);
-        } else {
-            // If the value already exists, merge each descendant token with the current ones
-            if (!$newValue->hasChildren()) {
-                Log::critical("Adding a value '{$newValue->getValue()}' without descendants into an already existing value");
-            }
-            if (!$prevValue->hasChildren()) {
-                Log::critical("Adding a value '{$newValue->getValue()}' into an already existing value without descendants");
-            }
-
-            foreach ($newValue->getChildren() as $newToken) {
-                $prevValue->addToken($newToken);
-            }
-        }
-    }
-
     public function isTerminal(): bool
     {
         return $this->hasMultipleValues() || !$this->hasValueAny();
@@ -126,10 +74,62 @@ class CheckToken
         return $this->values[0]->isNull();
     }
 
-    public function setReferenceNode(DOMElement $refNode) {
+    public function setReferenceNode(DOMElement $refNode)
+    {
         foreach ($this->values as &$value) {
             /** @var CheckValue $value */
             $value->setReferenceNode($refNode);
+        }
+    }
+
+    private function addValue(DOMElement $node, string $value = null): CheckValue
+    {
+        if (!is_null($this->findValue($value))) {
+            Log::critical("Already defined value '{$value}' in '{$this->token}'");
+        }
+
+        $checkValue = new CheckValue($node, $value);
+        $this->insertValue($checkValue);
+
+        return $checkValue;
+    }
+
+    private function findValue(?string $value = null): ?CheckValue
+    {
+        foreach ($this->values as $tokenValue) {
+            if ($tokenValue->getValue() === $value) {
+                return $tokenValue;
+            }
+        }
+        return null;
+    }
+
+    private function insertValue(CheckValue $checkValue)
+    {
+        if ($checkValue->isNull()) {
+            // A null value is always the first one
+            array_unshift($this->values, $checkValue);
+        } else {
+            array_push($this->values, $checkValue);
+        }
+    }
+
+    private function mergeValue(CheckValue $newValue)
+    {
+        $prevValue = $this->findValue($newValue->getValue());
+        if (is_null($prevValue)) {
+            // If this value does not exist, inserts the new value with all his descendant tokens
+            $this->insertValue($newValue);
+        } else {
+            // If the value already exists, merge each descendant token with the current ones
+            if (!$newValue->hasChildren()) {
+                Log::critical("Adding a value '{$newValue->getValue()}' without descendants into an already existing value");
+            }
+            if (!$prevValue->hasChildren()) {
+                Log::critical("Adding a value '{$newValue->getValue()}' into an already existing value without descendants");
+            }
+
+            $prevValue->getChildren()->mergeTree($newValue->getChildren());
         }
     }
 }
