@@ -127,6 +127,38 @@ trait ParserConditions
         return $condition;
     }
 
+    protected function isFirstTerminalRequired(DOMElement $node, $debug = false): bool
+    {
+        if (in_array($node->nodeName, ["identifier", "choice"])) {
+            return true;
+        } elseif (in_array($node->nodeName, ["terminal", "tokenid"])) {
+            return false;
+        } else {
+            $value = $this->isFirstTerminalRequired($node->firstChild);
+            return $value;
+        }
+    }
+
+    protected function isChoiceDirectDescendant(DOMElement $node): bool
+    {
+        if ($node->nodeName == "group") {
+            return $this->isChoiceDirectDescendant($node->firstChild);
+        } elseif ($node->nodeName == "choice") {
+            return true;
+        } else {
+            return false;
+        }
+    }
+
+    protected function findFirstTerminalChild(DOMElement $node)
+    {
+        if (in_array($node->nodeName, ["identifier", "terminal", "tokenid"])) {
+            return $node;
+        } else {
+            return $this->findFirstTerminalChild($node->firstChild);
+        }
+    }
+
     private function getMultipleTokenTestParams(CheckTree $list)
     {
         $text = "[" . $this->getListOfTokens($list->getTokens()) . "]";
@@ -149,25 +181,6 @@ trait ParserConditions
         }
 
         return $text;
-    }
-
-    protected function isFirstChildIdentifier(DOMElement $node, $debug = false): bool
-    {
-        if (in_array($node->nodeName, ["identifier", "terminal", "tokenid"])) {
-            return ($node->nodeName == "identifier");
-        } else {
-            $value = $this->isFirstChildIdentifier($node->firstChild);
-            return $value;
-        }
-    }
-
-    protected function findFirstTerminalChild(DOMElement $node)
-    {
-        if (in_array($node->nodeName, ["identifier", "terminal", "tokenid"])) {
-            return $node;
-        } else {
-            return $this->findFirstTerminalChild($node->firstChild);
-        }
     }
 
     private function getListOfValues(string $type, array $values)

@@ -12,6 +12,8 @@ use ItiCps\Support\Facades\Log;
 trait ParserChoiceCode
 {
     protected $choiceLevel = 0;
+    protected $choiceTested = false;
+    protected $choiceStack = [];
 
     /**
      * @param CheckTree $childList
@@ -28,17 +30,22 @@ trait ParserChoiceCode
             $code = $this->codeChoiceSingleToken($token);
         }
 
+        if ($this->choiceLevel == 0) {
+            $code->addEmptyLine();
+        }
+
         return $code;
     }
 
     protected function codeChoiceMultipleToken(CheckTree $childList)
     {
+        $this->pushChoice(ChoiceType::MULTIPLE_TOKEN);
+
         /** @var TextBlock $childCode */
         $code = CodeFactory::create("text-block");
 
         $consumeTerminal = false;
-        $switchCondition = $this->getListCondition($childList, $this->choiceLevel, false, $consumeTerminal);
-        $switchCondition .= "->type";
+        $switchCondition = "\$stream->current()->type";
 
         $tokenType = "TOKEN";
 
@@ -52,6 +59,11 @@ trait ParserChoiceCode
             $childCode = $this->codeChoiceSingleToken($token);
             $case->appendContents($childCode);
         }
+
+        $defaultExpression = $this->getListCondition($childList, 0, true, $consumeTerminal);
+        $switchCode->at("default")->addText("{$defaultExpression};");
+
+        $this->popChoice();
 
         return $code;
     }
@@ -81,6 +93,12 @@ trait ParserChoiceCode
      */
     protected function codeChoiceTerminalToken(CheckToken $token)
     {
+        if ($token->hasMultipleValues()) {
+            $this->pushChoice(ChoiceType::MULTIPLE_VALUE_TERMINAL);
+        } else {
+            $this->pushChoice(ChoiceType::SINGLE_VALUE_TERMINAL);
+        }
+
         /** @var TextBlock $childCode */
         $code = CodeFactory::create("text-block");
 
@@ -94,7 +112,7 @@ trait ParserChoiceCode
             $element = $value->getValue();
             $values[] = $element;
             $referenceNode = $value->getReferenceNode();
-            if ($this->isFirstChildIdentifier($referenceNode)) {
+            if ($this->isFirstTerminalRequired($referenceNode)) {
                 $consumeTerminal = false;
             }
             $childNodes[] = $referenceNode;
@@ -106,14 +124,56 @@ trait ParserChoiceCode
             case 0:
                 break;
             case 1:
-                $parentCode = $code->addIf($conditionExpression);
+                if ($consumeTerminal) {
+                    $conditionExpression = $this->getSingleTokenCondition($token, $this->choiceLevel, true, true, "expect");
+                    $code->appendText($conditionExpression . ";");
+                    $parentCode = $code;
+                } else {
+                    $parentCode = $code->addIf($conditionExpression);
+                }
 
                 $childCode = $this->processNode($childNodes[0], $consumeTerminal);
                 $parentCode->appendContents($childCode);
                 break;
             default:
-                $conditionExpression .= "->value";
-                $parentCode = $code->addSwitch($conditionExpression);
+                if ($consumeTerminal) {
+                    if ($this->choiceTested) {
+                        $forward = ($this->choiceLevel == 0) ? "current()" : "look($this->choiceLevel)";
+                        $conditionExpression = "\$stream->{$forward}->value";
+                        $this->choiceTested = false;
+                    } else {
+                        $conditionExpression .= "->value";
+                    }
+                    $parentCode = $code->addSwitch($conditionExpression);
+                } else {
+                    if ($this->choiceTested) {
+                        $this->choiceTested = false;
+
+                        $forward = ($this->choiceLevel == 0) ? "current()" : "look($this->choiceLevel)";
+                        $conditionExpression = "\$stream->{$forward}->value";
+                        $parentCode = $code->addSwitch($conditionExpression);
+                    } else {
+                        if ($this->choiceLevel > 0) {
+                            $ifCode = $code->addIf($conditionExpression, true);
+                            $elseExpression = "";
+                            for ($i = 0; $i < $this->choiceLevel; $i++) {
+                                $elseExpression .= "\$stream->next();\n";
+                            }
+                            $elseExpression .= $this->getSingleTokenCondition($token, 0, true, false);
+                            $ifCode->at("else")->addText("{$elseExpression};");
+
+                            $forward = ($this->choiceLevel == 0) ? "current()" : "look($this->choiceLevel)";
+                            $conditionExpression = "\$stream->{$forward}->value";
+                            $parentCode = $ifCode->addSwitch($conditionExpression);
+                        } else {
+                            $conditionExpression = "\$stream->current()->value";
+                            $parentCode = $code->addSwitch($conditionExpression);
+                            $defaultExpression = $this->getSingleTokenCondition($token, 0, true, false);
+                            $parentCode->at("default")->addText("{$defaultExpression};");
+                        }
+                    }
+
+                }
 
                 $i = 0;
                 foreach ($childNodes as $childNode) {
@@ -129,6 +189,9 @@ trait ParserChoiceCode
                     $case->appendContents($childCode);
                 }
         }
+
+        $this->popChoice();
+
         return $code;
     }
 
@@ -138,6 +201,8 @@ trait ParserChoiceCode
      */
     protected function codeChoiceTerminalTokenWithAny(CheckToken $token)
     {
+        $this->pushChoice(ChoiceType::MULTIPLE_VALUE_ANY);
+
         /** @var TextBlock $childCode */
         $code = CodeFactory::create("text-block");
 
@@ -151,7 +216,7 @@ trait ParserChoiceCode
             $element = $value->getValue();
             $values[] = $element;
             $referenceNode = $value->getReferenceNode();
-            if ($this->isFirstChildIdentifier($referenceNode)) {
+            if ($this->isFirstTerminalRequired($referenceNode)) {
                 $consumeTerminal = false;
             }
             $childNodes[] = $referenceNode;
@@ -186,6 +251,9 @@ trait ParserChoiceCode
                     $case->appendContents($childCode);
                 }
         }
+
+        $this->popChoice();
+
         return $code;
     }
 
@@ -198,21 +266,50 @@ trait ParserChoiceCode
         /** @var TextBlock $childCode */
         $code = CodeFactory::create("text-block");
 
-        $conditionExpression = $this->getSingleTokenCondition($token, $this->choiceLevel, false, false);
+        if ($this->topChoice() != ChoiceType::MULTIPLE_TOKEN) {
+            $this->pushChoice(ChoiceType::SINGLE_VALUE_ANY);
 
-        $parentCode = $code->addIf($conditionExpression, true);
+            $conditionExpression = $this->getSingleTokenCondition($token, $this->choiceLevel, false, false);
 
-        $this->choiceLevel++;
-        $nextList = $token->getValues()[0]->getChildren();
-        $childCode = $this->codeChoiceList($nextList);
-        $this->choiceLevel--;
+            $parentCode = $code->addIf($conditionExpression, true);
 
-        $parentCode->appendContents($childCode);
+            $this->choiceLevel++;
+            $nextList = $token->getValues()[0]->getChildren();
+            $childCode = $this->codeChoiceList($nextList);
+            $this->choiceLevel--;
 
-        $elseExpression = $this->getSingleTokenCondition($token, $this->choiceLevel, true, false);
-        $parentCode->at("else")->addText("{$elseExpression};");
+            $parentCode->appendContents($childCode);
+
+            $elseExpression = $this->getSingleTokenCondition($token, $this->choiceLevel, true, false);
+            $parentCode->at("else")->addText("{$elseExpression};");
+
+            $this->popChoice();
+
+        } else {
+            $this->choiceLevel++;
+            $nextList = $token->getValues()[0]->getChildren();
+            $childCode = $this->codeChoiceList($nextList);
+            $this->choiceLevel--;
+
+            $code->appendContents($childCode);
+        }
 
         return $code;
+    }
+
+    private function pushChoice(int $choiceType)
+    {
+        $this->choiceStack[] = $choiceType;
+    }
+
+    private function popChoice()
+    {
+        array_pop($this->choiceStack);
+    }
+
+    private function topChoice(): int
+    {
+        return end($this->choiceStack);
     }
 
 }

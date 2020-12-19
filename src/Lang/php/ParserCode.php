@@ -164,9 +164,13 @@ class ParserCode
 
         $checkList = $this->helper->findFirstLeaf($node->firstChild);
         $token = $checkList->getTokens()[0];
+
+        $childIsChoice = false;
         if ($min_repeat == 0) {
+            $childIsChoice = $this->isChoiceDirectDescendant($node->firstChild);
+
             $consumeTerminal = !$checkList->hasMultipleChildren() && $token->isTerminal()
-                && !$this->isFirstChildIdentifier($node);
+                && !$this->isFirstTerminalRequired($node);
 
             $condition = $this->getCondition($checkList, false, $consumeTerminal);;
 
@@ -180,7 +184,13 @@ class ParserCode
 
         if ($node->hasChildNodes()) {
             if (count($node->childNodes) == 1) {
+                if ($childIsChoice) {
+                    $this->choiceTested = true;
+                }
                 $childCode = $this->processNode($node->firstChild, $consumeTerminal);
+
+                $this->choiceTested = false;
+
                 $repeatCode->appendContents($childCode);
             } else {
                 Log::alert("Repeat with multiple child nodes");
@@ -204,7 +214,7 @@ class ParserCode
         /** @var CheckToken $token */
         $token = $checkList->getTokens()[0];
         $consumeTerminal = !$checkList->hasMultipleChildren() && $token->isTerminal()
-            && !$this->isFirstChildIdentifier($node);
+            && !$this->isFirstTerminalRequired($node);
 
         $condition = $this->getCondition($checkList, false, $consumeTerminal);
 
@@ -212,7 +222,13 @@ class ParserCode
 
         if ($node->hasChildNodes()) {
             if (count($node->childNodes) == 1) {
+                if ($this->isChoiceDirectDescendant($node->firstChild)) {
+                    $this->choiceTested = true;
+                }
                 $childCode = $this->processNode($node->firstChild, $consumeTerminal);
+
+                $this->choiceTested = false;
+
                 $optionCode->appendContents($childCode);
             } else {
                 Log::alert("Option with multiple child nodes");
