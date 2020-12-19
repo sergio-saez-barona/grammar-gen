@@ -83,7 +83,12 @@ trait ParserConditions
     {
         $test = ($expect) ? "expect" : "test";
 
-        $params = $this->getSingleTokenTestParams($token);
+        if ($token->hasValueAny() && is_null($this->topChoice())) {
+            $params = $this->getListOfTokens([$token]);
+        } else {
+            $params = $this->getSingleTokenTestParams($token);
+        }
+
         if ($index == 0) {
             if ($consumeIfTerminal && $token->isTerminal()) {
                 $condition = "\$stream->{$testMethod}({$params})";
@@ -161,9 +166,7 @@ trait ParserConditions
 
     private function getMultipleTokenTestParams(CheckTree $list)
     {
-        $text = "[" . $this->getListOfTokens($list->getTokens()) . "]";
-
-        return $text;
+        return $this->getListOfTokens($list->getTokens());
     }
 
     private function getSingleTokenTestParams(CheckToken $token)
@@ -171,7 +174,7 @@ trait ParserConditions
         $text = $this->convertValue("TOKEN", $token->getToken());
 
         if ($token->hasMultipleValues()) {
-            $text .= ", [" . $this->getListOfValues($token->getToken(), $token->getValues()) . "]";
+            $text .= ", " . $this->getListOfValues($token->getToken(), $token->getValues());
         } else {
             /** @var CheckValue $value */
             $value = $token->getValues()[0];
@@ -188,10 +191,15 @@ trait ParserConditions
         $list = [];
         foreach ($values as $value) {
             /** @var CheckValue $value */
+            if ($value->isNull()) continue;
+
             $list[] = $this->convertValue($type, $value->getValue());
         }
 
-        return implode(", ", $list);
+        if (count($list) > 1)
+            return "[" . implode(", ", $list) . "]";
+        else
+            return $list[0];
     }
 
     private function getListOfTokens(array $tokens)
@@ -202,7 +210,10 @@ trait ParserConditions
             $list[] = $this->convertValue("TOKEN", $token->getToken());
         }
 
-        return implode(", ", $list);
+        if (count($list) > 1)
+            return "[" . implode(", ", $list) . "]";
+        else
+            return $list[0];
     }
 
 }

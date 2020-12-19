@@ -162,8 +162,7 @@ trait ParserChoiceCode
                             $elseExpression .= $this->getSingleTokenCondition($token, 0, true, false);
                             $ifCode->at("else")->addText("{$elseExpression};");
 
-                            $forward = ($this->choiceLevel == 0) ? "current()" : "look($this->choiceLevel)";
-                            $conditionExpression = "\$stream->{$forward}->value";
+                            $conditionExpression = "\$stream->look({$this->choiceLevel})->value";
                             $parentCode = $ifCode->addSwitch($conditionExpression);
                         } else {
                             $conditionExpression = "\$stream->current()->value";
@@ -212,7 +211,9 @@ trait ParserChoiceCode
 
         $values = [];
         $childNodes = [];
-        foreach ($token->getValues() as $value) {
+        $valueList = $token->getValues();
+        $anyValue = array_shift($valueList);
+        foreach ($valueList as $value) {
             $element = $value->getValue();
             $values[] = $element;
             $referenceNode = $value->getReferenceNode();
@@ -228,14 +229,20 @@ trait ParserChoiceCode
             case 0:
                 break;
             case 1:
-                $parentCode = $code->addIf($conditionExpression);
+                $parentCode = $code->addIf($conditionExpression, true);
 
                 $childCode = $this->processNode($childNodes[0], $consumeTerminal);
                 $parentCode->appendContents($childCode);
+
+                $childCode = $this->processNode($anyValue->getReferenceNode(), $consumeTerminal);
+                $parentCode->at("else")->appendContents($childCode);
                 break;
             default:
                 $conditionExpression .= "->value";
                 $parentCode = $code->addSwitch($conditionExpression);
+
+                $childCode = $this->processNode($anyValue->getReferenceNode(), $consumeTerminal);
+                $parentCode->at("default")->appendContents($childCode);
 
                 $i = 0;
                 foreach ($childNodes as $childNode) {
@@ -307,9 +314,12 @@ trait ParserChoiceCode
         array_pop($this->choiceStack);
     }
 
-    private function topChoice(): int
+    private function topChoice(): ?int
     {
-        return end($this->choiceStack);
+        if (empty($this->choiceStack))
+            return null;
+        else
+            return end($this->choiceStack);
     }
 
 }
