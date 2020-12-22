@@ -138,9 +138,15 @@ trait ParserChoiceCode
             default:
                 if ($consumeTerminal) {
                     if ($this->choiceTested) {
-                        $forward = ($this->choiceLevel == 0) ? "current()" : "look($this->choiceLevel)";
+                        if ($this->choiceLevel == 0) {
+                            $forward = "next()";
+                        } else {
+                            $forward = "look($this->choiceLevel)";
+                            $consumeTerminal = false;
+                        }
                         $conditionExpression = "\$stream->{$forward}->value";
                         $this->choiceTested = false;
+
                     } else {
                         $conditionExpression .= "->value";
                     }
@@ -165,10 +171,20 @@ trait ParserChoiceCode
                             $conditionExpression = "\$stream->look({$this->choiceLevel})->value";
                             $parentCode = $ifCode->addSwitch($conditionExpression);
                         } else {
-                            $conditionExpression = "\$stream->current()->value";
-                            $parentCode = $code->addSwitch($conditionExpression);
-                            $defaultExpression = $this->getSingleTokenCondition($token, 0, true, false);
-                            $parentCode->at("default")->addText("{$defaultExpression};");
+                            if ($this->prevChoice() != ChoiceType::MULTIPLE_TOKEN) {
+                                $ifCode = $code->addIf($conditionExpression, true);
+                                $elseExpression = $this->getSingleTokenCondition($token, 0, true, false);
+                                $ifCode->at("else")->addText("{$elseExpression};");
+
+                                $conditionExpression = "\$stream->current()->value";
+                                $parentCode = $ifCode->addSwitch($conditionExpression);
+                            } else {
+                                $conditionExpression = "\$stream->current()->value";
+                                $parentCode = $code->addSwitch($conditionExpression);
+
+                                $defaultExpression = $this->getSingleTokenCondition($token, 0, true, false);
+                                $parentCode->at("default")->addText("{$defaultExpression};");
+                            }
                         }
                     }
 
@@ -316,10 +332,23 @@ trait ParserChoiceCode
 
     private function topChoice(): ?int
     {
-        if (empty($this->choiceStack))
+        if (empty($this->choiceStack)) {
             return null;
-        else
-            return end($this->choiceStack);
+        }
+
+        return end($this->choiceStack);
+
+    }
+
+    private function prevChoice(): ?int
+    {
+        if (count($this->choiceStack) <= 1) {
+            return null;
+        }
+
+        end($this->choiceStack);
+        return prev($this->choiceStack);
+
     }
 
 }
