@@ -4,14 +4,14 @@ namespace IGrammar\Lang\php;
 
 require_once "code-helpers.php";
 
-use DOMDocument;
-use DOMElement;
+use \DOMDocument;
+use \DOMElement;
 
 use IGrammar\EBNF\Type;
-use IGrammar\Grammar\CheckItem;
-use IGrammar\Grammar\CheckList;
+use IGrammar\Grammar\CheckToken;
+use IGrammar\Grammar\CheckTree;
+use IGrammar\Grammar\CheckValue;
 use IGrammar\Grammar\GrammarHelper;
-use ItiCps\Code\C\CSwitch;
 use ItiCps\Code\Core\TextBlock;
 use ItiCps\Code\Facades\CodeFactory;
 use ItiCps\Code\Php\PhpMethod;
@@ -22,11 +22,15 @@ use ItiCps\Support\Facades\Log;
  */
 class ParserCode
 {
+    use ParserConditions;
+    use ParserChoiceCode;
+
     /** @var DOMDocument $dom */
     private $dom; /* Original DOM */
     private $methods;
     private $grammar;
     private $debug;
+    private $helper;
 
     private $composedRules = [];
 
@@ -49,42 +53,6 @@ class ParserCode
         foreach ($rules as $rule) {
             $this->visitRule($rule);
         } // endfor
-    }
-
-    private function findInternalNodes()
-    {
-        $identifiers = $this->dom->getElementsByTagName(Type::IDENTIFIER);
-        foreach ($identifiers as $identifier) {
-            $this->markRule($identifier);
-        }
-    }
-
-    private function markRule(DOMElement $element)
-    {
-        $parent = $element->parentNode;
-        if ($parent->tagName == Type::RULE) {
-            $this->composedRules[$parent->getAttribute("name")] = true;
-            return;
-        }
-
-        $this->markRule($parent);
-    }
-
-    public function addMethods(TextBlock $place)
-    {
-        $place->addCommentLineSep("PARSER RULES", 40);
-        $place->appendContents($this->methods);
-    }
-
-    public function processNode(DOMElement $node, ...$args)
-    {
-        $method = "visit" . ucfirst($node->tagName);
-        if (method_exists($this, $method)) {
-            return $this->$method($node, ...$args);
-        } else {
-            Log::critical("Method " . __CLASS__ . ".{$method} not implemented");
-            return null;
-        } // endif
     }
 
     public function visitRule(DOMElement $node)
@@ -130,6 +98,23 @@ class ParserCode
                 $code->addText("Log::debug(\"END: {$ruleName}\");");
             }
         }
+    }
+
+    public function processNode(DOMElement $node, ...$args)
+    {
+        $method = "visit" . ucfirst($node->tagName);
+        if (method_exists($this, $method)) {
+            return $this->$method($node, ...$args);
+        } else {
+            Log::critical("Method " . __CLASS__ . ".{$method} not implemented");
+            return null;
+        } // endif
+    }
+
+    public function addMethods(TextBlock $place)
+    {
+        $place->addCommentLineSep("PARSER RULES", 40);
+        $place->appendContents($this->methods);
     }
 
     public function visitGroup(DOMElement $node, $consumeIfTerminal = false)
@@ -178,22 +163,34 @@ class ParserCode
         $min_repeat = $node->getAttribute("min");
 
         $checkList = $this->helper->findFirstLeaf($node->firstChild);
-        $item = $checkList->getItems()[0];
+        $token = $checkList->getTokens()[0];
+
+        $childIsChoice = false;
         if ($min_repeat == 0) {
-            $consumeTerminal = $item->isTerminal() && !$item->hasMultipleTokens() && $this->findFirstTerminalChild($node)->nodeName != "identifier";
-            $condition = $this->getCondition($node, $checkList, false, $consumeTerminal);;
+            $childIsChoice = $this->isChoiceDirectDescendant($node->firstChild);
+
+            $consumeTerminal = !$checkList->hasMultipleChildren() && $token->isTerminal()
+                && !$this->isFirstTerminalRequired($node);
+
+            $condition = $this->getCondition($checkList, false, $consumeTerminal);;
 
             $repeatCode = $code->addWhile($condition);
         } else {
             $consumeTerminal = false;
-            $condition = $this->getCondition($node, $checkList, false, $consumeTerminal);;
+            $condition = $this->getCondition($checkList, false, $consumeTerminal);;
 
             $repeatCode = $code->addDo($condition);
         }
 
         if ($node->hasChildNodes()) {
             if (count($node->childNodes) == 1) {
+                if ($childIsChoice) {
+                    $this->choiceTested = true;
+                }
                 $childCode = $this->processNode($node->firstChild, $consumeTerminal);
+
+                $this->choiceTested = false;
+
                 $repeatCode->appendContents($childCode);
             } else {
                 Log::alert("Repeat with multiple child nodes");
@@ -213,15 +210,25 @@ class ParserCode
         $code = CodeFactory::create("text-block");
 
         $checkList = $this->helper->findFirstLeaf($node->firstChild);
-        $item = $checkList->getItems()[0];
-        $consumeTerminal = $item->isTerminal() && !$item->hasMultipleTokens() && $this->findFirstTerminalChild($node)->nodeName != "identifier"  && !$item->hasMultipleValues();
-        $condition = $this->getCondition($node, $checkList, false, $consumeTerminal);
+
+        /** @var CheckToken $token */
+        $token = $checkList->getTokens()[0];
+        $consumeTerminal = !$checkList->hasMultipleChildren() && $token->isTerminal()
+            && !$this->isFirstTerminalRequired($node);
+
+        $condition = $this->getCondition($checkList, false, $consumeTerminal);
 
         $optionCode = $code->addIf($condition);
 
         if ($node->hasChildNodes()) {
             if (count($node->childNodes) == 1) {
+                if ($this->isChoiceDirectDescendant($node->firstChild)) {
+                    $this->choiceTested = true;
+                }
                 $childCode = $this->processNode($node->firstChild, $consumeTerminal);
+
+                $this->choiceTested = false;
+
                 $optionCode->appendContents($childCode);
             } else {
                 Log::alert("Option with multiple child nodes");
@@ -237,99 +244,9 @@ class ParserCode
 
     public function visitChoice(DOMElement $node)
     {
-        /** @var TextBlock $childCode */
-        $code = CodeFactory::create("text-block");
-
         $childList = $this->helper->findFirstLeaf($node);
 
-        $item = $childList->getItems()[0];
-        $consumeTerminal = $item->isTerminal() && !$item->hasMultipleTokens() && $this->findFirstTerminalChild($node)->nodeName != "identifier";
-
-        if ($consumeTerminal && $node->hasChildNodes()) {
-            foreach ($node->childNodes as $childNode) {
-                if ($childNode->nodeName == "identifier") {
-                    $consumeTerminal = false;
-                }
-            }
-        }
-
-        $convert = false;
-
-        if ($consumeTerminal) {
-            $item = $childList->getItems()[0];
-
-            $switchCondition = $this->getCondition($node, $childList, false, true, "expect");
-
-            if ($item->hasMultipleTokens()) {
-                $field = "type";
-                $convert = true;
-                $token = "TOKEN";
-                $values = $item->getTokens();
-            } else {
-                $field = "value";
-                $convert = true;
-                $token = $item->getToken();
-                $values = $item->getValues();
-            }
-
-            $switchCondition .= "->{$field}";
-
-            $switchCode = $code->addSwitch($switchCondition);
-
-        } else {
-            $ifCondition = $this->getCondition($node, $childList, false);
-
-            $elseCode = CodeFactory::create("text-block");
-            $elseCheck = $this->getCondition($node, $childList, true);
-            $elseCode->addText("$elseCheck;");
-
-            $index = 0;
-            $look = "->current()";
-            $switchCondition = "\$value";
-            foreach ($childList->getItems() as $item) {
-                if ($item->isTerminal()) {
-                    if ($item->hasMultipleTokens()) {
-                        $field = "type";
-                        $convert = true;
-                        $token = "TOKEN";
-                        $values = $item->getTokens();
-                    } else {
-                        $field = "value";
-                        $convert = true;
-                        $token = $item->getToken();
-                        $values = $item->getValues();
-                    }
-
-                    $switchCondition = "\$stream{$look}->{$field}";
-                    break;
-                }
-                $index++;
-                $look = "->look({$index})";
-            }
-
-            $ifCode = $code->addIf($ifCondition, true);
-            $ifCode->at("else")->appendContents($elseCode);
-
-            $switchCode = $ifCode->addSwitch($switchCondition);
-        }
-
-        $i = 0;
-        if ($node->hasChildNodes()) {
-            foreach ($node->childNodes as $childNode) {
-                $value = isset($values) ? $values[$i] : "'value_{$i}'";
-                if ($convert) {
-                    $value = $this->convertValue($token, $value);
-                }
-                $i++;
-
-                $case = $switchCode->addCase($value);
-
-                $childCode = $this->processNode($childNode, $consumeTerminal);
-                $case->appendContents($childCode);
-            }
-        } else {
-            Log::alert("Choice without child node");
-        }
+        $code = $this->codeChoiceList($childList);
 
         return $code;
     }
@@ -396,15 +313,27 @@ class ParserCode
         return new TextBlock();
     }
 
-    private function findFirstTerminalChild(DOMElement $node) {
-        if (in_array($node->nodeName, ["identifier", "terminal", "tokenid"])) {
-            return $node;
-        } else {
-            return $this->findFirstTerminalChild($node->firstChild);
+
+    private function findInternalNodes()
+    {
+        $identifiers = $this->dom->getElementsByTagName(Type::IDENTIFIER);
+        foreach ($identifiers as $identifier) {
+            $this->markRule($identifier);
         }
     }
 
-    private function convertValue($type, $value)
+    private function markRule(DOMElement $element)
+    {
+        $parent = $element->parentNode;
+        if ($parent->tagName == Type::RULE) {
+            $this->composedRules[$parent->getAttribute("name")] = true;
+            return;
+        }
+
+        $this->markRule($parent);
+    }
+
+    private function convertValue(string $type, string $value)
     {
         switch ($type) {
             case "IDENT":
@@ -416,95 +345,6 @@ class ParserCode
             default:
                 return $value;
         }
-    }
-
-    private function getListOfValues($type, $values)
-    {
-        $list = [];
-        foreach ($values as $token) {
-            $list[] = $this->convertValue($type, $token);
-        }
-
-        return implode(", ", $list);
-    }
-
-    private function getListOfTokens($types)
-    {
-        return $this->getListOfValues("TOKEN", $types);
-    }
-
-    private function findParentRule(DOMElement $node)
-    {
-        if ($node->nodeName == "rule") return $node;
-
-        return $this->findParentRule($node->parentNode);
-    }
-
-    private function findNamedNode(DOMElement $node)
-    {
-        if ($node->hasAttribute("name")) return $node;
-
-        return $this->findNamedNode($node->parentNode);
-    }
-
-    private function getTestParams(CheckItem $item)
-    {
-        $text = "";
-        if (!$item->isValid()) {
-            return "/* NOT VALID */";
-        }
-
-        if ($item->hasMultipleTokens()) {
-            $text = "[" . $this->getListOfTokens($item->getTokens()) . "]";
-        } else {
-            $token = $item->getToken();
-            $text = "Token::{$token}, ";
-
-            if ($item->hasMultipleValues()) {
-                $text .= "[" . $this->getListOfValues($token, $item->getValues()) . "]";
-            } else {
-                $value = $item->getValue();
-                if (!is_null($value)) {
-                    $text .= $this->convertValue($token, $value);
-                } else {
-                    $text = "Token::{$token}";
-                }
-            }
-        }
-
-        return $text;
-    }
-
-    private function getCondition(DOMElement $node, CheckList $checkList, $expect = false, $consumeIfTerminal = false, $testMethod = "check")
-    {
-        $test = ($expect) ? "expect" : "test";
-
-        $condition = "";
-        $items = $checkList->getItems();
-        $index = 0;
-        do {
-            $item = array_shift($items);
-
-            $params = $this->getTestParams($item);
-            if ($index == 0) {
-                if ($consumeIfTerminal && $item->isTerminal()) {
-                    $condition .= "\$stream->{$testMethod}({$params})";
-                } else {
-                    $condition .= "\$stream->{$test}({$params})";
-                }
-            } else {
-                if (!$expect) {
-                    $condition .= " && \$stream->{$test}({$params}, $index)";
-                } else {
-                    $condition .= ";\n\$stream->{$test}({$params})";
-                }
-            }
-
-            $index++;
-        } while (!$item->isTerminal() && count($items) > 0);
-
-        return $condition;
-
     }
 
     private function identToKeyword($ident)
@@ -520,6 +360,5 @@ class ParserCode
 
         return $codeText;
     }
-
 
 }

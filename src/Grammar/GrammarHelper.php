@@ -25,7 +25,7 @@ class GrammarHelper
         } // endfor
     }
 
-    public function findFirstLeaf(DOMElement $node): ?CheckList
+    public function findFirstLeaf(DOMElement $node): ?CheckTree
     {
         $method = "findFirstLeaf" . ucfirst($node->tagName);
         if (method_exists($this, $method)) {
@@ -37,26 +37,26 @@ class GrammarHelper
         return null;
     }
 
-    public function findFirstLeafRule(DOMElement $node): CheckList
+    public function findFirstLeafRule(DOMElement $node): CheckTree
     {
         return $this->findFirstLeaf($node->firstChild);
     }
 
-    public function findFirstLeafGroup(DOMElement $node): CheckList
+    public function findFirstLeafGroup(DOMElement $node): CheckTree
     {
         return $this->findFirstLeaf($node->firstChild);
     }
 
-    public function findFirstLeafSequence(DOMElement $node): CheckList
+    public function findFirstLeafSequence(DOMElement $node): CheckTree
     {
-        $list = new CheckList();
+        $list = new CheckTree();
 
         foreach ($node->childNodes as $child) {
             $childList = $this->findFirstLeaf($child);
-            $list->appendList($childList);
-            if (!$childList->isTerminal()) {
-                $list->setTerminal(false);
-            } elseif ($list->isTerminal()) {
+            $list->appendTree($childList);
+
+            if ($childList->isTerminal()) {
+                $list->setTerminal(true);
                 break;
             }
         }
@@ -64,44 +64,46 @@ class GrammarHelper
         return $list;
     }
 
-    public function findFirstLeafRepeat(DOMElement $node): CheckList
+    public function findFirstLeafRepeat(DOMElement $node): CheckTree
     {
         $min_repeat = $node->getAttribute("min");
 
         $list = $this->findFirstLeaf($node->firstChild);
 
         if ($min_repeat == 0) {
-            $list->setTerminal(false);
+            $list->setOptional(true);
         }
 
         return $list;
     }
 
-    public function findFirstLeafOption(DOMElement $node): CheckList
+    public function findFirstLeafOption(DOMElement $node): CheckTree
     {
         $list = $this->findFirstLeaf($node->firstChild);
-        $list->setTerminal(false);
+        $list->setOptional(true);
 
         return $list;
     }
 
-    public function findFirstLeafChoice(DOMElement $node): CheckList
+    public function findFirstLeafChoice(DOMElement $node): CheckTree
     {
-        $list = $this->findFirstLeaf($node->firstChild);
-        $first = true;
+        $list = new CheckTree();
         foreach ($node->childNodes as $child) {
-            if ($first) {
-                $first = false;
-                continue;
-            }
             $childList = $this->findFirstLeaf($child);
-            $list->mergeList($childList);
+            $childList->setReferenceNode($child);
+
+            if ($childList->isOptional()) {
+                Log::critical("Optional choices are not supported yet");
+            }
+            $list->mergeTree($childList);
         }
+
+        $list->setTerminal(true);
 
         return $list;
     }
 
-    public function findFirstLeafIdentifier(DOMElement $node): CheckList
+    public function findFirstLeafIdentifier(DOMElement $node): CheckTree
     {
         $value = $node->getAttribute("value");
         $rule = $this->rules[$value];
@@ -109,16 +111,17 @@ class GrammarHelper
         return $this->findFirstLeafRule($rule);
     }
 
-    public function findFirstLeafTokenid(DOMElement $node): CheckList
+    public function findFirstLeafTokenid(DOMElement $node): CheckTree
     {
         $token = $node->getAttribute("value");
 
-        $item = new CheckItem($node, $token);
+        $list = new CheckTree();
+        $list->addToken($node, $token);
 
-        return new CheckList($item);
+        return $list;
     }
 
-    public function findFirstLeafTerminal(DOMElement $node): CheckList
+    public function findFirstLeafTerminal(DOMElement $node): CheckTree
     {
         $value = $node->getAttribute("value");
         if (trim($value, "A..Za..z0..9_") == "") {
@@ -127,9 +130,10 @@ class GrammarHelper
             $token = "SYMBOL";
         }
 
-        $item = new CheckItem($node, $token, $value);
+        $list = new CheckTree();
+        $list->addToken($node, $token, $value);
 
-        return new CheckList($item);
+        return $list;
     }
 
 }

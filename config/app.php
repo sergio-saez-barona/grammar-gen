@@ -17,13 +17,13 @@ return [
         'name' => 'iti-grammar-tool',
 
         // Version
-        'version' => '0.1',
+        'version' => '0.2',
 
         // Date
-        'date' => '2020-10-25',
+        'date' => '2020-12-23',
 
         // Short description
-        'brief' => 'A tool to document and generate code from EBNF grammars.',
+        'brief' => 'A tool to document and generate parser code from EBNF grammars.',
 
         // List authors
         'authors' => [
