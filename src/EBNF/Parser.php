@@ -49,7 +49,6 @@ class Parser
     /**
      * Abstract syntax tree in XML.
      *
-     * @deprecated
      * @var DOMDocument
      */
     private $dom;
@@ -57,6 +56,7 @@ class Parser
     private $debugIndex = 0;
 
     private $commentText = "";
+    private bool $hasComment;
 
     /**
      * Initialized with a scanner which produced the token stream.
@@ -115,7 +115,7 @@ class Parser
     }
 
     /**
-     * Checks wheter a token is of a type and is equalt to a string literal or not.
+     * Checks wheter a token is of a type and is equal to a string literal or not.
      *
      * @param Token $token Token to assert.
      * @param int $type Token type to assert against.
@@ -129,7 +129,7 @@ class Parser
     }
 
     /**
-     * Checks wheter a token is of a type and is equalt to a array of string literasl or not.
+     * Checks wheter a token is of a type and is equal to an array of string literals or not.
      *
      * @param Token $token Token to assert.
      * @param int $type type to assert against.
@@ -148,13 +148,13 @@ class Parser
         return false;
     }
 
-        /**
+    /**
      * Helper to raise syntax errors.
      *
      * If no position is passed the one of the current token is used.
      *
      * @param string $msg The error message.
-     * @param Postion $pos The ptional position of the error.
+     * @param Position $pos The ptional position of the error.
      *
      * @return void
      */
@@ -164,16 +164,13 @@ class Parser
             $pos = $this->scanner->currentToken()->getPosition();
         }
 
-        //~ throw new Exception("$pos: Syntax error: {$msg}.\n" .
-
-        throw new Exception("$pos: Syntax error: {$msg}." .
-            "\n\tToken '{$this->scanner->currentToken()->getValue()}' found!" .
-            "\n\tCurrent rule: '{$this->scanner->getTokenAt($this->debugIndex)->getValue()}'."
-        //. "\n\tProcessed tokens:\n\t" . $this->scanner->dumpTokensFrom($this->debugIndex)
+        throw new SyntaxException($msg, $pos,
+            $this->scanner->currentToken()->getValue(),
+            $this->scanner->getTokenAt($this->debugIndex)->getValue()
         );
-    } // end getComment
+    } // end raiseError
 
-        /**
+    /**
      * Parses an EBNF production: rule = identifier ( ":" | "::" | "::=" | ":==" ) expression ( "." | ";" ) .
      *
      * @return DOMElement
@@ -244,10 +241,10 @@ class Parser
         return $production;
     }
 
-private function getComment()
+    private function getComment()
     {
         while ($this->scanner->currentToken()->isType(Token::COMMENT)) {
-            if (!$hasComment)
+            if (!$this->hasComment)
                 $this->commentText = trim($this->scanner->currentToken()->getValue(), "(*) -");
             else
                 $this->commentText .= "\n" . trim($this->scanner->currentToken()->getValue(), "(*) -");
@@ -257,7 +254,7 @@ private function getComment()
 
     }
 
-private function setComment($node, $commentText)
+    private function setComment($node, $commentText)
     {
 
         if ($commentText !== false) {
@@ -267,10 +264,11 @@ private function setComment($node, $commentText)
     }
 
     /**
-     * Parses an EBNF expression: expression = term { "|" term } .
+     * Parses an EBNF expression:
+     *      expression = term { "|" term } .
      *
      * @return DOMElement
-     * @throws SyntaxtException
+     * @throws SyntaxException
      */
     private function parseExpression()
     {
@@ -308,10 +306,11 @@ private function setComment($node, $commentText)
     }
 
     /**
-     * Parses an EBNF lex expression: lexexpr = literal { "|" literal } .
+     * Parses an EBNF lex expression:
+     *      lexexpr = literal { "|" literal } .
      *
      * @return DOMElement
-     * @throws SyntaxtException
+     * @throws SyntaxException
      */
     private function parseLexexpr()
     {
@@ -338,10 +337,11 @@ private function setComment($node, $commentText)
     }
 
     /**
-     * Parses an EBNF term: term = factor { factor } .
+     * Parses an EBNF term:
+     *      term = factor { factor } .
      *
      * @return DOMElement
-     * @throws SyntaxtException
+     * @throws SyntaxException
      */
     private function parseTerm()
     {
@@ -415,7 +415,7 @@ private function setComment($node, $commentText)
      *        | "{" expression "}('+'|'*')" .
      *
      * @return DOMElement
-     * @throws SyntaxtException
+     * @throws SyntaxException
      */
     private function parseFactor()
     {
@@ -544,7 +544,7 @@ private function setComment($node, $commentText)
      * lexterm = literal
      *
      * @return DOMElement
-     * @throws SyntaxtException
+     * @throws SyntaxException
      */
     private function parseLexterm()
     {
