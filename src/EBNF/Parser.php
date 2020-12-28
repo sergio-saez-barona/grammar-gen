@@ -35,7 +35,8 @@ use \DOMElement;
  * @package ebnf
  * @version 1.2.0
  */
-class Parser {
+class Parser
+{
 
     const DEFAULT_META = "xis/ebnf v2.0 http://wiki.karmin.ch/ebnf/ gpl3";
 
@@ -52,19 +53,20 @@ class Parser {
      * @var DOMDocument
      */
     private $dom;
-    
-    private $debugIndex= 0;
-    
-    private $commentText= "";
+
+    private $debugIndex = 0;
+
+    private $commentText = "";
 
     /**
      * Initialized with a scanner which produced the token stream.
      *
      * @param Scanner $scanner Provides the token stream.
      */
-    public function __construct(Scanner $scanner) {
+    public function __construct(Scanner $scanner)
+    {
         $this->scanner = $scanner;
-        $this->dom     = new DOMDocument();
+        $this->dom = new DOMDocument();
     }
 
     /**
@@ -72,17 +74,18 @@ class Parser {
      *
      * @return DOMDocument
      */
-    public function parse() {
+    public function parse()
+    {
         $syntax = $this->dom->createElement(Type::SYNTAX);
         $this->scanner->nextToken();
 
         $syntax->setAttribute('type', "ebnf");
         $syntax->setAttribute('meta', self::DEFAULT_META);
-  
-        $commentText= false;
+
+        $commentText = false;
         while ($this->scanner->hasNextToken()) {
-         $commentText= $this->scanner->getComment();
-	    
+            $commentText = $this->scanner->getComment();
+
             if ($this->scanner->currentToken()->isType(Token::IDENTIFIER)) {
                 $rules = $this->parseRule();
                 if ($commentText !== false) {
@@ -112,18 +115,78 @@ class Parser {
     }
 
     /**
+     * Checks wheter a token is of a type and is equalt to a string literal or not.
+     *
+     * @param Token $token Token to assert.
+     * @param int $type Token type to assert against.
+     * @param string $value Token value to assert against.
+     *
+     * @return bool
+     */
+    protected function assertToken(Token $token, $type, $value)
+    {
+        return $token->isType($type) && $token->isEqual($value);
+    }
+
+    /**
+     * Checks wheter a token is of a type and is equalt to a array of string literasl or not.
+     *
+     * @param Token $token Token to assert.
+     * @param int $type type to assert against.
+     * @param array $values Array of strings.
+     *
+     * @return bool
+     */
+    protected function assertTokens(Token $token, $type, array $values)
+    {
+        foreach ($values as $value) {
+            if ($this->assertToken($token, $type, $value)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+        /**
+     * Helper to raise syntax errors.
+     *
+     * If no position is passed the one of the current token is used.
+     *
+     * @param string $msg The error message.
+     * @param Postion $pos The ptional position of the error.
+     *
+     * @return void
+     */
+    protected function raiseError($msg, Position $pos = null)
+    {
+        if (null === $pos) {
+            $pos = $this->scanner->currentToken()->getPosition();
+        }
+
+        //~ throw new Exception("$pos: Syntax error: {$msg}.\n" .
+
+        throw new Exception("$pos: Syntax error: {$msg}." .
+            "\n\tToken '{$this->scanner->currentToken()->getValue()}' found!" .
+            "\n\tCurrent rule: '{$this->scanner->getTokenAt($this->debugIndex)->getValue()}'."
+        //. "\n\tProcessed tokens:\n\t" . $this->scanner->dumpTokensFrom($this->debugIndex)
+        );
+    } // end getComment
+
+        /**
      * Parses an EBNF production: rule = identifier ( ":" | "::" | "::=" | ":==" ) expression ( "." | ";" ) .
      *
      * @return DOMElement
      */
-    private function parseRule() {
+    private function parseRule()
+    {
         if (!$this->scanner->currentToken()->isType(Token::IDENTIFIER)) {
             $this->raiseError("Production must start with an identifier");
         }
 
 //	echo "RULE: " . $this->scanner->currentToken()->__toString() . "\n";
 
-        $this->debugIndex= $this->scanner->currentIndex();
+        $this->debugIndex = $this->scanner->currentIndex();
 
         $production = $this->dom->createElement(Type::RULE);
         $production->setAttribute('id', $this->scanner->currentToken()->getValue());
@@ -145,14 +208,15 @@ class Parser {
         }
 
         return $production;
-    }
+    } // end getComment
 
     /**
      * Parses an EBNF tokenid definition: tokendef = tokenid ( "=" | ":==" | ":" ) lexexpr ( "." | ";" ) .
      *
      * @return DOMElement
      */
-    private function parseTokenDef() {
+    private function parseTokenDef()
+    {
         if (!$this->scanner->currentToken()->isType(Token::TOKENID)) {
             $this->raiseError("Production must start with a tokenid");
         }
@@ -173,48 +237,50 @@ class Parser {
         $production->appendChild($expressions);
 
         if (!$this->assertTokens($this->scanner->currentToken(), Token::OPERATOR, array(".", ";"))) {
-            $msg= "TokenDef must end with '.' or ';' ('". $this->scanner->currentToken()->getValue() ."' found)";
+            $msg = "TokenDef must end with '.' or ';' ('" . $this->scanner->currentToken()->getValue() . "' found)";
             $this->raiseError($msg, $this->scanner->backtrackToken(2)->getPosition(true));
         }
 
         return $production;
     }
 
-    private function getComment() {        
+private function getComment()
+    {
         while ($this->scanner->currentToken()->isType(Token::COMMENT)) {
-           if (!$hasComment)
-              $this->commentText = trim($this->scanner->currentToken()->getValue(), "(*) -");
-           else
-              $this->commentText .= "\n" . trim($this->scanner->currentToken()->getValue(), "(*) -");
-           $this->scanner->nextToken();
-           $this->hasComment= true;
+            if (!$hasComment)
+                $this->commentText = trim($this->scanner->currentToken()->getValue(), "(*) -");
+            else
+                $this->commentText .= "\n" . trim($this->scanner->currentToken()->getValue(), "(*) -");
+            $this->scanner->nextToken();
+            $this->hasComment = true;
         } // endwhile
 
-    } // end getComment
-       
-    private function setComment($node, $commentText) {
-        
+    }
+
+private function setComment($node, $commentText)
+    {
+
         if ($commentText !== false) {
-           $node->setAttribute('comment', $commentText);
+            $node->setAttribute('comment', $commentText);
         } // endif
-        
-    } // end getComment
-       
+
+    }
 
     /**
      * Parses an EBNF expression: expression = term { "|" term } .
      *
-     * @throws SyntaxtException
      * @return DOMElement
+     * @throws SyntaxtException
      */
-    private function parseExpression() {
+    private function parseExpression()
+    {
         $choice = $this->dom->createElement(Type::CHOICE);
 
-	$commentText= $this->scanner->getComment();
-        
+        $commentText = $this->scanner->getComment();
+
         // Check for comments
-        $term  = $this->parseTerm();
-        $this->setComment($term, $commentText);  
+        $term = $this->parseTerm();
+        $this->setComment($term, $commentText);
         $choice->appendChild($term);
         $mul = false;
 
@@ -225,13 +291,13 @@ class Parser {
             $this->scanner->nextToken();
 
             // Comment for next element, after |
-	    $commentText= $this->scanner->getComment();
+            $commentText = $this->scanner->getComment();
 
-            $term  = $this->parseTerm();
-            $this->setComment($term, $commentText);  
+            $term = $this->parseTerm();
+            $this->setComment($term, $commentText);
 
             $choice->appendChild($term);
-            $mul = true;            
+            $mul = true;
         }
 
         if ($mul) {
@@ -244,22 +310,23 @@ class Parser {
     /**
      * Parses an EBNF lex expression: lexexpr = literal { "|" literal } .
      *
-     * @throws SyntaxtException
      * @return DOMElement
+     * @throws SyntaxtException
      */
-    private function parseLexexpr() {
+    private function parseLexexpr()
+    {
         $choice = $this->dom->createElement(Type::CHOICE);
 
-        $term  = $this->parseLexterm();
+        $term = $this->parseLexterm();
         $choice->appendChild($term);
         $this->scanner->nextToken();
         $mul = false;
-        
+
         while ($this->assertToken($this->scanner->currentToken(), Token::OPERATOR, '|')) {
             $this->scanner->nextToken();
-            $term  = $this->parseLexterm();
+            $term = $this->parseLexterm();
             $choice->appendChild($term);
-            $this->scanner->nextToken();        
+            $this->scanner->nextToken();
             $mul = true;
         }
 
@@ -273,19 +340,20 @@ class Parser {
     /**
      * Parses an EBNF term: term = factor { factor } .
      *
-     * @throws SyntaxtException
      * @return DOMElement
+     * @throws SyntaxtException
      */
-    private function parseTerm() {
+    private function parseTerm()
+    {
         $sequence = $this->dom->createElement(Type::SEQUENCE);
-        $factor   = $this->parseFactor();
+        $factor = $this->parseFactor();
         $sequence->appendChild($factor);
         $this->scanner->nextToken();
         $mul = false;
 
         while ($this->scanner->currentToken()->isNotEquals(array(';', '.', '=', '|', ')', ']', '}')) and
-               !$this->scanner->currentToken()->isType(Token::COMMENT)) {
-            $factor   = $this->parseFactor();
+            !$this->scanner->currentToken()->isType(Token::COMMENT)) {
+            $factor = $this->parseFactor();
             $sequence->appendChild($factor);
             $this->scanner->nextToken();
             $mul = true;
@@ -298,42 +366,44 @@ class Parser {
         return $sequence->removeChild($sequence->firstChild);
     }
 
-   private function create_factor_group($expression, $namedFactor=false, $factorName="") {
-      /* GROUP */
-      $factor = $this->dom->createElement(Type::GROUP);
-      $factor->appendChild($expression);
-      if ($namedFactor) {
-         $factor->setAttribute('name', $factorName);
-      } // endif
+    private function create_factor_group($expression, $namedFactor = false, $factorName = "")
+    {
+        /* GROUP */
+        $factor = $this->dom->createElement(Type::GROUP);
+        $factor->appendChild($expression);
+        if ($namedFactor) {
+            $factor->setAttribute('name', $factorName);
+        } // endif
 
-      return $factor;
+        return $factor;
 
-   }
+    }
 
-   private function create_factor_option($expression, $namedFactor=false, $factorName="") {
-      /* OPTION */
-      $option = $this->dom->createElement(Type::OPTION);
-      $option->appendChild($expression);
-      if ($namedFactor) {
-         $option->setAttribute('name', $factorName);
-      }
+    private function create_factor_option($expression, $namedFactor = false, $factorName = "")
+    {
+        /* OPTION */
+        $option = $this->dom->createElement(Type::OPTION);
+        $option->appendChild($expression);
+        if ($namedFactor) {
+            $option->setAttribute('name', $factorName);
+        }
 
-      return $option;
-   }
+        return $option;
+    }
 
-   private function create_factor_repeat($expression, $min_repeat, $namedFactor=false, $factorName="") {
-      /* REPEAT */
-      $repeat = $this->dom->createElement(Type::REPEAT);
-      $repeat->appendChild($expression);
-      if ($namedFactor) {
-         $repeat->setAttribute('name', $factorName);
-      }
+    private function create_factor_repeat($expression, $min_repeat, $namedFactor = false, $factorName = "")
+    {
+        /* REPEAT */
+        $repeat = $this->dom->createElement(Type::REPEAT);
+        $repeat->appendChild($expression);
+        if ($namedFactor) {
+            $repeat->setAttribute('name', $factorName);
+        }
 
-      $repeat->setAttribute('min', $min_repeat);
+        $repeat->setAttribute('min', $min_repeat);
 
-      return $repeat;
-   }
-
+        return $repeat;
+    }
 
     /**
      * Parses an EBNF factor:
@@ -344,35 +414,36 @@ class Parser {
      *        | "(" expression ")"
      *        | "{" expression "}('+'|'*')" .
      *
-     * @throws SyntaxtException
      * @return DOMElement
+     * @throws SyntaxtException
      */
-    private function parseFactor() {
-        $factor= null;
-        $namedFactor= false;
-        $factorName="";
-        $peakToken= $this->scanner->peekToken();
- 
+    private function parseFactor()
+    {
+        $factor = null;
+        $namedFactor = false;
+        $factorName = "";
+        $peakToken = $this->scanner->peekToken();
+
         if ($factor == null and $this->scanner->currentToken()->isType(Token::IDENTIFIER)) {
             if ($this->assertToken($peakToken, Token::OPERATOR, '=')) {
                 /* NAMED FACTOR */
-                $factorName= $this->scanner->currentToken()->getValue();
+                $factorName = $this->scanner->currentToken()->getValue();
                 $this->scanner->nextToken(); /* Consumes identifier */
                 $this->scanner->nextToken(); /* Consumes = operator */
-                $namedFactor= true;
+                $namedFactor = true;
             }
         }
 
         if ($factor == null and $this->scanner->currentToken()->isType(Token::IDENTIFIER)) {
-	    /* IDENTIFIER */
-	    $factor = $this->dom->createElement(Type::IDENTIFIER);
-	    $factor->setAttribute('value', $this->scanner->currentToken()->getValue());
-	    $factor->setAttribute('position', $this->scanner->currentToken()->getPosition());
-	    if ($namedFactor) {
-		$factor->setAttribute('name', $factorName);
-	    }
-        } 
-        
+            /* IDENTIFIER */
+            $factor = $this->dom->createElement(Type::IDENTIFIER);
+            $factor->setAttribute('value', $this->scanner->currentToken()->getValue());
+            $factor->setAttribute('position', $this->scanner->currentToken()->getPosition());
+            if ($namedFactor) {
+                $factor->setAttribute('name', $factorName);
+            }
+        }
+
         if ($factor == null and $this->scanner->currentToken()->isType(Token::TOKENID)) {
             /* TOKENID */
             $factor = $this->dom->createElement(Type::TOKENID);
@@ -403,23 +474,23 @@ class Parser {
             } // end if
 
             /* Adding support to lists and options that uses parenthesis instead of its own delimiters */
-            $afterGroup= $this->scanner->peekToken()->getValue();
+            $afterGroup = $this->scanner->peekToken()->getValue();
 
-            switch($afterGroup) {
-            case '?':
-               $this->scanner->nextToken();
-               $factor= $this->create_factor_option($expression, $namedFactor, $factorName);
-               break;
-            case '+':
-               $this->scanner->nextToken();
-               $factor= $this->create_factor_repeat($expression, 1, $namedFactor, $factorName);
-               break;
-            case '*':
-               $this->scanner->nextToken();
-               $factor= $this->create_factor_repeat($expression, 0, $namedFactor, $factorName);
-               break;
-            default:
-               $factor= $this->create_factor_group($expression, $namedFactor, $factorName);
+            switch ($afterGroup) {
+                case '?':
+                    $this->scanner->nextToken();
+                    $factor = $this->create_factor_option($expression, $namedFactor, $factorName);
+                    break;
+                case '+':
+                    $this->scanner->nextToken();
+                    $factor = $this->create_factor_repeat($expression, 1, $namedFactor, $factorName);
+                    break;
+                case '*':
+                    $this->scanner->nextToken();
+                    $factor = $this->create_factor_repeat($expression, 0, $namedFactor, $factorName);
+                    break;
+                default:
+                    $factor = $this->create_factor_group($expression, $namedFactor, $factorName);
             } // end switch
 
         } // end if
@@ -433,7 +504,7 @@ class Parser {
                 $this->raiseError("Option must end with ']'");
             } // end if
 
-            $factor= $this->create_factor_option($expression, $namedFactor, $factorName);
+            $factor = $this->create_factor_option($expression, $namedFactor, $factorName);
         } // end if
 
         if ($factor == null and $this->assertToken($this->scanner->currentToken(), Token::OPERATOR, '{')) {
@@ -446,25 +517,25 @@ class Parser {
             } // end if
 
             $this->scanner->nextToken();
-            $tokenValue= $this->scanner->currentToken()->getValue();
+            $tokenValue = $this->scanner->currentToken()->getValue();
             switch ($tokenValue) {
-            case "*":
-                $min_repeat= 0;
-                break;
-            case "+":
-                $min_repeat= 1;
-                break;
-            default:
-                $this->raiseError("Repeat must indicate cardinality with '*' or '+' (Found '$tokenValue')");
+                case "*":
+                    $min_repeat = 0;
+                    break;
+                case "+":
+                    $min_repeat = 1;
+                    break;
+                default:
+                    $this->raiseError("Repeat must indicate cardinality with '*' or '+' (Found '$tokenValue')");
             } // end switch
 
-            $factor= $this->create_factor_repeat($expression, $min_repeat, $namedFactor, $factorName);
+            $factor = $this->create_factor_repeat($expression, $min_repeat, $namedFactor, $factorName);
         } // end if
-        
+
         if ($factor == null) {
             $this->raiseError("Factor expected");
         } // end if
-        
+
         return $factor;
     }
 
@@ -472,11 +543,12 @@ class Parser {
      * Parses an EBNF lex term:
      * lexterm = literal
      *
-     * @throws SyntaxtException
      * @return DOMElement
+     * @throws SyntaxtException
      */
-    private function parseLexterm() {
-        $literal= null;
+    private function parseLexterm()
+    {
+        $literal = null;
 
         if ($this->scanner->currentToken()->isType(Token::LITERAL)) {
             $literal = $this->dom->createElement(Type::TERMINAL);
@@ -497,61 +569,5 @@ class Parser {
         } // endif
 
         $this->raiseError("Lex Term expected");
-    }
-
-    /**
-     * Checks wheter a token is of a type and is equalt to a string literal or not.
-     *
-     * @param Token  $token Token to assert.
-     * @param int    $type  Token type to assert against.
-     * @param string $value Token value to assert against.
-     *
-     * @return bool
-     */
-    protected function assertToken(Token $token, $type, $value) {
-        return $token->isType($type) && $token->isEqual($value);
-    }
-
-    /**
-     * Checks wheter a token is of a type and is equalt to a array of string literasl or not.
-     *
-     * @param Token $token  Token to assert.
-     * @param int   $type   type to assert against.
-     * @param array $values Array of strings.
-     *
-     * @return bool
-     */
-    protected  function assertTokens(Token $token, $type, array $values) {
-        foreach ($values as $value) {
-            if ($this->assertToken($token, $type, $value)) {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    /**
-     * Helper to raise syntax errors.
-     *
-     * If no position is passed the one of the current token is used.
-     *
-     * @param string  $msg The error message.
-     * @param Postion $pos The ptional position of the error.
-     *
-     * @return void
-     */
-    protected function raiseError($msg, Position $pos = null) {
-        if (null === $pos) {
-            $pos = $this->scanner->currentToken()->getPosition();
-        }
-
-        //~ throw new Exception("$pos: Syntax error: {$msg}.\n" . 
-			    
-        throw new Exception("$pos: Syntax error: {$msg}.". 
-            "\n\tToken '{$this->scanner->currentToken()->getValue()}' found!".
-            "\n\tCurrent rule: '{$this->scanner->getTokenAt($this->debugIndex)->getValue()}'."
-            //. "\n\tProcessed tokens:\n\t" . $this->scanner->dumpTokensFrom($this->debugIndex)
-            );
     }
 }
