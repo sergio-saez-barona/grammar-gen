@@ -101,6 +101,7 @@ class CheckToken
                 return $tokenValue;
             }
         }
+
         return null;
     }
 
