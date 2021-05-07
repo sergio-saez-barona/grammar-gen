@@ -10,8 +10,10 @@ use ItiCps\Console\InputFile;
 use ItiCps\Console\Command;
 use ItiCps\Console\OptionList;
 use ItiCps\Console\Terminal;
-use IGrammar\EBNF\Scanner;
-use IGrammar\EBNF\Parser;
+
+// use IGrammar\EBNF\Scanner;
+// use IGrammar\EBNF\Parser;
+use IGrammar\Input\Parser;
 
 use ItiCps\Console\Value;
 use ItiCps\Support\Facades\Log;
@@ -56,19 +58,27 @@ abstract class IGrammarCommand extends Command
         Terminal::println("Parsing EBNF grammar from '{$filename}' ...", Terminal::Blue);
         Log::incTab();
 
-        /* Read input file */
-        $input = file_get_contents($filename);
+//        /* Read input file */
+//        $input = file_get_contents($filename);
+//
+//        if (false === $input || empty($input)) {
+//            Log::critical("Content from EBNF file '{$filename}' cannot be read!");
+//        } /* endif */
+//
+//        /* Parse EBNF grammar */
+//        $dom = null;
+//        $scanner = new Scanner($input, $filename);
+//        $parser = new Parser($scanner);
+//        try {
+//            $dom = $parser->parse();
+//        } catch (\Exception $e) {
+//            Log::critical($e->getMessage());
+//        }
 
-        if (false === $input || empty($input)) {
-            Log::critical("Content from EBNF file '{$filename}' cannot be read!");
-        } /* endif */
-
-        /* Parse EBNF grammar */
         $dom = null;
-        $scanner = new Scanner($input, $filename);
-        $parser = new Parser($scanner);
+        $parser = new Parser();
         try {
-            $dom = $parser->parse();
+            $dom = $parser->parseFile($filename);
         } catch (\Exception $e) {
             Log::critical($e->getMessage());
         }

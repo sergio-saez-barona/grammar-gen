@@ -6,6 +6,10 @@ use ItiCps\Support\Facades\Log;
 
 class BaseScanner
 {
+    private $tokenAlias = array(
+        Token::RSTRING => Token::STRING
+    );
+
     private $tokenTypes = array(
         Token::IDENT => array(
             "regex" => '/^[a-zA-Z_][a-zA-Z0-9_]*/',
@@ -124,8 +128,12 @@ class BaseScanner
                     $token->line = $line;
                     $token->column = $column;
 
-                    if (in_array($token->type,  [Token::STRING, Token::LONG_STRING])) {
-                        $token->value = trim($token->value, '"');
+                    if (isset($this->tokenAlias[$token->type])) {
+                        $token->type = $this->tokenAlias[$token->type];
+                    }
+
+                    if ($token->type == Token::STRING) {
+                        $token->value = substr($token->value, 1, -1);
                     }
 
                     $store = $property['store'];
@@ -155,7 +163,6 @@ class BaseScanner
                 $token->line = $line;
                 $token->column = $column;
 
-                var_dump($tokens);
                 $this->lexicalError($token, "Illegal symbol '{$token->value}' (3)");
             }
 

@@ -148,7 +148,7 @@ class Parser extends BaseParser
         $factor = $this->parseFactor();
         $sequence->appendChild($factor);
 
-        while ($stream->test(Token::IDENT) || $stream->test(Token::SYMBOL, ['"', "'", '/', '#', '%', '[', '(', '{'])) {
+        while ($stream->test(Token::IDENT) || $stream->test(Token::SYMBOL, ['[', '(', '{'])) {
             $factor = $this->parseFactor();
 
         }
@@ -193,7 +193,6 @@ class Parser extends BaseParser
 
                     break;
                 case Token::STRING:
-                case Token::RSTRING:
                     $factor = $this->dom->createElement(Type::TERMINAL);
 
                     $value = $stream->next()->value;
@@ -250,7 +249,7 @@ class Parser extends BaseParser
                     break;
             }
         } else {
-            $stream->expect([Token::IDENT, Token::STRING, Token::RSTRING, Token::SYMBOL]);
+            $stream->expect([Token::IDENT, Token::STRING, Token::SYMBOL]);
         }
 
         if ($factorName) {
@@ -262,7 +261,7 @@ class Parser extends BaseParser
 
         return $factor;
     }
-    
+
     protected function init()
     {
         $this->dom = new DOMDocument();
