@@ -127,7 +127,6 @@ class Parser extends BaseParser
         }
 
         return $choice->removeChild($choice->firstChild);
-
     }
 
     /*
@@ -148,9 +147,12 @@ class Parser extends BaseParser
         $factor = $this->parseFactor();
         $sequence->appendChild($factor);
 
-        while ($stream->test(Token::IDENT) || $stream->test(Token::SYMBOL, ['[', '(', '{'])) {
+        while ($stream->test(Token::IDENT) || $stream->test(Token::STRING) ||
+            $stream->test(Token::SYMBOL, ['[', '(', '{'])) {
             $factor = $this->parseFactor();
+            $sequence->appendChild($factor);
 
+            $multiple = true;
         }
 
         Log::decTab();
