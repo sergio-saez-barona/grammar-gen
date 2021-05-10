@@ -52,10 +52,11 @@ class Parser extends BaseParser
         $syntax->setAttribute('type', "ebnf");
         $syntax->setAttribute('meta', self::DEFAULT_META);
 
-        while ($stream->test(Token::IDENT) && $stream->test(Token::SYMBOL, ['::=', '='], 1)) {
+        while ($stream->test(Token::IDENT) && $stream->test(Token::SYMBOL, ['::=', '<', '='], 1)) {
 
             switch ($stream->look(1)->value) {
                 case '::=':
+                case '<':
                     $rule = $this->parseRule();
                     $syntax->appendChild($rule);
                     break;
@@ -93,6 +94,28 @@ class Parser extends BaseParser
         $rule->setAttribute('id', $ruleName);
         $rule->setAttribute('name', $ruleName);
         $rule->setAttribute('position', $location);
+
+        if ($stream->check(Token::SYMBOL, '<')) {
+
+            if ($stream->check(Token::SYMBOL, '$')) {
+                $ruleVar = $stream->expect(Token::IDENT)->value;
+                $rule->setAttribute('varname', $ruleVar);
+            } else {
+                if ($stream->check(Token::SYMBOL, '&')) {
+                    $rule->setAttribute('reference', true);
+                } elseif ($stream->check(Token::SYMBOL, '!')) {
+                    $rule->setAttribute('implicit', true);
+                }
+
+                $ruleType = $ruleName;
+                if ($stream->test(Token::IDENT)) {
+                    $ruleType = $stream->expect(Token::IDENT)->value;
+                }
+                $rule->setAttribute('type', $ruleType);
+            }
+
+            $stream->expect(Token::SYMBOL, '>');
+        }
 
         $stream->expect(Token::SYMBOL, '::=');
 
@@ -197,10 +220,15 @@ class Parser extends BaseParser
         $factor = null;
 
         $factorName = "";
+        $isMultiple = false;
         if ($stream->test(Token::IDENT) && $stream->test(Token::SYMBOL, '=', 1)) {
             $factorName = $stream->expect(Token::IDENT)->value;
 
             $stream->expect(Token::SYMBOL, '=');
+
+            if ($stream->check(Token::SYMBOL, '+')) {
+                $isMultiple = true;
+            }
         }
 
         $location = $this->getLocation($stream->current());
@@ -285,6 +313,9 @@ class Parser extends BaseParser
 
         if ($factorName) {
             $factor->setAttribute('name', $factorName);
+            if ($isMultiple) {
+                $factor->setAttribute('multiple', true);
+            }
         }
 
         Log::decTab();

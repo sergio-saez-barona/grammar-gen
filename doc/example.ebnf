@@ -1,8 +1,11 @@
-syntax     : type=("ebnf" | "bnf") title=[ title ] "{" rules={rule}* "}" comment=[ comment ] .
-rule       : IDENTIFIER assign=( ":" | "::" | "::=" | ":==" ) expression eor=( "." | ";" ) .
+rule       : IDENTIFIER type assign=( ":" | "::" | "::=" | ":==" ) expression eor=( "." | ";" ) .
+
+type      : "<" IDENTIFIER kind=[ "&" ] ">"
+
 expression : term { "|" term }* .
 term       : factors={ [IDENTIFIER "="] factor }+ .
-factor     : IDENTIFIER               | lexeme
+factor     : IDENTIFIER
+           | lexeme
            | literal
            | "[" expression "]"
            | "(" expression ")"
@@ -11,10 +14,8 @@ factor     : IDENTIFIER               | lexeme
 IDENTIFIER : /[a-z][a-z0-9_]*/ .
 lexeme     : literal
            | regexp .
-title      : literal .
-comment    : literal .
-literal    : "'" CHARS1 "'"
-           | '"' CHARS2 '"' .
+literal    : STRING .
+
 (* start and begin delimiter of a regexp has to match *)
 regexp     : DELIMITER CHARS3 DELIMITER . 
 

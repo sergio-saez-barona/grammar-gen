@@ -1,9 +1,12 @@
 
 syntax ::= { rule | token_def }* .
 
-rule        ::= IDENT '::=' expression '.' .
+rule        ::= IDENT type '::=' expression '.' .
+
+type        ::= [ '<' IDENT [ '&' ] '>' ] .
+
 expression  ::= term { '|' term }* .
-term        ::= { [ IDENT '=' ] factor }+ .
+term        ::= { [ IDENT '=' [ '+' ] factor }+ .
 factor      ::=
     literal |
     '[' expression2 ']' |

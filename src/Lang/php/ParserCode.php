@@ -33,6 +33,11 @@ class ParserCode
     private $helper;
 
     private $composedRules = [];
+    private $ruleType = [];
+    private $ruleIsReference = [];
+
+    private $currentVar = "";
+    private $basicTypes = ["bool", "int", "float", "string"];
 
     public function __construct(DOMDocument $dom, ParserGrammar $grammar, bool $debug)
     {
@@ -47,6 +52,7 @@ class ParserCode
         $this->methods = CodeFactory::create("text-block");
 
         $this->findInternalNodes();
+        $this->findRuleTypes();
 
         $rules = $this->dom->getElementsByTagName(Type::RULE);
 
@@ -80,6 +86,45 @@ class ParserCode
 
         $code->addText("\$stream = \$this->getStream();");
         $code->addEmptyLine();
+
+        if (isset($this->ruleType[$ruleName])) {
+            $type = $this->ruleType[$ruleName];
+
+            $varName = ident_to_varname($ruleName);
+
+            $basicType = in_array($type, $this->basicTypes);
+            $this->currentVar = "";
+            if ($basicType) {
+                $typeName = $type;
+            } else {
+                $typeName = ident_to_type($type);
+                if (!$node->hasAttribute("implicit")) {
+                    $this->currentVar = $varName;
+                }
+            }
+
+            if (!$this->ruleIsReference[$ruleName]) {
+                // Method return type
+                $code->setReturn($typeName);
+
+                $code->getFooter()->prepend("text", "\nreturn \${$varName};");
+
+                if (!$basicType && !$node->hasAttribute("implicit")) {
+                    $code->addText("\${$varName} = new {$typeName}();");
+                    // $code->addText("\$this->setLocation(\${$varName});");
+                    $code->addEmptyLine();
+                }
+            } else {
+                $varName = ident_to_varname($type);
+                $this->currentVar = $varName;
+                $code->addParameter($varName, $typeName);
+            }
+        } else {
+            $this->currentVar = "";
+            if ($node->hasAttribute('varname')) {
+                $this->currentVar = "this->" . ident_to_varname($node->getAttribute('varname'));
+            }
+        }
 
         if ($node->hasChildNodes()) {
             if (count($node->childNodes) == 1) {
@@ -261,7 +306,12 @@ class ParserCode
         $ruleName = $node->getAttribute("value");
         $functionName = "parse" . rule_to_string($ruleName);
 
-        $code->addText("{$nameCode}\$this->{$functionName}();");
+        if ($this->ruleIsReference[$ruleName] ?? false) {
+            $code->addText("\$this->{$functionName}(\${$this->currentVar});");
+        } else {
+            $code->addText("{$nameCode}\$this->{$functionName}();");
+            $this->addAssignCode($node, $code);
+        }
         $code->addEmptyLine();
 
         return $code;
@@ -278,6 +328,7 @@ class ParserCode
 
         if (!$consumeIfTerminal) {
             $code->addText("{$nameCode}\$stream->expect(Token::{$token})->value;");
+            $this->addAssignCode($node, $code);
         }
         $code->addEmptyLine();
 
@@ -298,6 +349,7 @@ class ParserCode
             } else {
                 $code->addText("{$nameCode}\$stream->expect(Token::SYMBOL, '{$text}');");
             }
+            $this->addAssignCode($node, $code);
         }
         $code->addEmptyLine();
 
@@ -313,12 +365,24 @@ class ParserCode
         return new TextBlock();
     }
 
-
     private function findInternalNodes()
     {
         $identifiers = $this->dom->getElementsByTagName(Type::IDENTIFIER);
         foreach ($identifiers as $identifier) {
             $this->markRule($identifier);
+        }
+    }
+
+    private function findRuleTypes()
+    {
+        $rules = $this->dom->getElementsByTagName(Type::RULE);
+        foreach ($rules as $rule) {
+            /** @var DOMElement $rule */
+            if ($rule->hasAttribute("type")) {
+                $this->ruleType[$rule->getAttribute("name")] = $rule->getAttribute("type");
+                $this->ruleIsReference[$rule->getAttribute("name")] =
+                    $rule->hasAttribute("reference");
+            }
         }
     }
 
@@ -356,9 +420,23 @@ class ParserCode
     {
         $codeText = "";
         if ($node->hasAttribute("name"))
-            $codeText = "\$" . $node->getAttribute("name") . " = ";
+            $codeText = "\$" . ident_to_varname($node->getAttribute("name")) . " = ";
 
         return $codeText;
     }
 
+    private function addAssignCode(DOMElement $node, TextBlock $code)
+    {
+        if ($node->hasAttribute("name") && $this->currentVar) {
+            $varName = $node->getAttribute("name");
+            if ($node->hasAttribute("multiple")) {
+                $methodName = "addTo" . ident_to_uc_member(name_to_plural($varName));
+            } else {
+                $methodName = "set" . ident_to_uc_member($varName);
+            }
+
+            $codeText = "\${$this->currentVar}->{$methodName}(\${$varName});";
+            $code->addText($codeText);
+        }
+    }
 }
