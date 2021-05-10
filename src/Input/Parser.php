@@ -20,7 +20,12 @@ class Parser extends BaseParser
 {
     const DEFAULT_META = "xis/ebnf v2.0 http://wiki.karmin.ch/ebnf/ gpl3";
 
-    public function parseMainRule()
+    protected function init()
+    {
+        $this->dom = new DOMDocument();
+    }
+
+    protected function parseMainRule()
     {
         $stream = $this->getStream();
 
@@ -30,14 +35,12 @@ class Parser extends BaseParser
         $stream->expect(Token::EOF);
     }
 
-    /**** PARSER RULES ************************/
-
-    /*
+    /**
      * @rule:
      * syntax ::=
      *     { rule }* .
      */
-    public function parseSyntax(): DOMNode
+    private function parseSyntax(): DOMNode
     {
         Log::debug("BEGIN: syntax");
         Log::incTab();
@@ -49,9 +52,18 @@ class Parser extends BaseParser
         $syntax->setAttribute('type', "ebnf");
         $syntax->setAttribute('meta', self::DEFAULT_META);
 
-        while ($stream->test(Token::IDENT) && $stream->test(Token::SYMBOL, '::=', 1)) {
-            $rule = $this->parseRule();
-            $syntax->appendChild($rule);
+        while ($stream->test(Token::IDENT) && $stream->test(Token::SYMBOL, ['::=', '='], 1)) {
+
+            switch ($stream->look(1)->value) {
+                case '::=':
+                    $rule = $this->parseRule();
+                    $syntax->appendChild($rule);
+                    break;
+                case '=':
+                    $tokenDef = $this->parseTokenDef();
+                    $syntax->appendChild($tokenDef);
+                    break;
+            }
         }
 
         Log::decTab();
@@ -60,12 +72,12 @@ class Parser extends BaseParser
         return $syntax;
     }
 
-    /*
+    /**
      * @rule:
      * rule ::=
      *     IDENT '::=' expression '.' .
      */
-    public function parseRule(): DOMNode
+    private function parseRule(): DOMNode
     {
         Log::debug("BEGIN: rule");
         Log::incTab();
@@ -95,12 +107,12 @@ class Parser extends BaseParser
         return $rule;
     }
 
-    /*
+    /**
      * @rule:
      * expression ::=
      *     term { '|' term }* .
      */
-    public function parseExpression(): DOMNode
+    private function parseExpression(): DOMNode
     {
         Log::debug("BEGIN: expression");
         Log::incTab();
@@ -129,12 +141,12 @@ class Parser extends BaseParser
         return $choice->removeChild($choice->firstChild);
     }
 
-    /*
+    /**
      * @rule:
      * term ::=
      *     { [ IDENT '=' ] factor }+ .
      */
-    public function parseTerm(): DOMNode
+    private function parseTerm(): DOMNode
     {
         Log::debug("BEGIN: term");
         Log::incTab();
@@ -148,7 +160,7 @@ class Parser extends BaseParser
         $sequence->appendChild($factor);
 
         while ($stream->test(Token::IDENT) || $stream->test(Token::STRING) ||
-            $stream->test(Token::SYMBOL, ['[', '(', '{'])) {
+            $stream->test(Token::TOKENID) || $stream->test(Token::SYMBOL, ['[', '(', '{'])) {
             $factor = $this->parseFactor();
             $sequence->appendChild($factor);
 
@@ -165,8 +177,17 @@ class Parser extends BaseParser
         return $sequence->removeChild($sequence->firstChild);
     }
 
-
-    public function parseFactor(): DOMNode
+    /**
+     * @rule:
+     *  factor ::=
+     *      IDENT |
+     *      STRING |
+     *      TOKENID |
+     *      [ expression ] |
+     *      ( expression ) |
+     *      { expression }(+|*) .
+     */
+    private function parseFactor(): DOMNode
     {
         Log::debug("BEGIN: factor");
         Log::incTab();
@@ -184,10 +205,18 @@ class Parser extends BaseParser
 
         $location = $this->getLocation($stream->current());
 
-        if ($stream->test([Token::IDENT, Token::STRING, Token::RSTRING, Token::SYMBOL])) {
+        if ($stream->test([Token::IDENT, Token::TOKENID, Token::STRING, Token::SYMBOL])) {
             switch ($stream->current()->type) {
                 case Token::IDENT:
                     $factor = $this->dom->createElement(Type::IDENTIFIER);
+
+                    $value = $stream->next()->value;
+                    $factor->setAttribute('value', $value);
+                    $factor->setAttribute('position', $location);
+
+                    break;
+                case Token::TOKENID:
+                    $factor = $this->dom->createElement(Type::TOKENID);
 
                     $value = $stream->next()->value;
                     $factor->setAttribute('value', $value);
@@ -251,7 +280,7 @@ class Parser extends BaseParser
                     break;
             }
         } else {
-            $stream->expect([Token::IDENT, Token::STRING, Token::SYMBOL]);
+            $stream->expect([Token::IDENT, Token::TOKENID, Token::STRING, Token::SYMBOL]);
         }
 
         if ($factorName) {
@@ -264,9 +293,33 @@ class Parser extends BaseParser
         return $factor;
     }
 
-    protected function init()
+    private function parseTokenDef(): DOMNode
     {
-        $this->dom = new DOMDocument();
+        Log::debug("BEGIN: tokenDef");
+        Log::incTab();
+
+        $stream = $this->getStream();
+
+        $location = $this->getLocation($stream->current());
+
+        $tokenName = $stream->expect(Token::IDENT)->value;
+
+        $tokenDef = $this->dom->createElement(Type::TOKENDEF);
+        $tokenDef->setAttribute('id', $tokenName);
+        $tokenDef->setAttribute('name', $tokenName);
+        $tokenDef->setAttribute('position', $location);
+
+        $stream->expect(Token::SYMBOL, '=');
+
+        $tokenValue = $stream->expect(Token::STRING)->value;
+
+        // TODO: Crear el nodo hijo oportuno
+        $tokenDef->setAttribute('value', addslashes($tokenValue));
+
+        Log::decTab();
+        Log::debug("END: tokenDef");
+
+        return $tokenDef;
     }
 
 }

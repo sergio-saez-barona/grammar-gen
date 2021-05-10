@@ -51,9 +51,7 @@ class Stream
         if (!$this->test($type, $value)) {
             $valueStr = "(" . (is_array($value) ? implode(" | ", $value) : (!is_null($value) ? $value : "")) . ")";
             if (is_array($type)) {
-                var_dump($type);
-                debug_print_backtrace();
-                $expected = implode(" | ", array_map("\a2k\Asdl\Input\Token::getName", $type)) . " is expected.";
+                $expected = implode(" | ", array_map("\IGrammar\Input\Token::getName", $type)) . " is expected.";
             } else {
                 $expected = "";
                 if ($type != Token::EOF) {

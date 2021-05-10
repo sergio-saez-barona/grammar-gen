@@ -11,6 +11,10 @@ class BaseScanner
     );
 
     private $tokenTypes = array(
+        Token::TOKENID => array(
+            "regex" => '/^[A-Z_][A-Z0-9_]*/',
+            "store" => true
+        ),
         Token::IDENT => array(
             "regex" => '/^[a-zA-Z_][a-zA-Z0-9_]*/',
             "store" => true
