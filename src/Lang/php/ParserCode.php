@@ -100,17 +100,22 @@ class ParserCode
                 $typeName = ident_to_type($type);
                 if (!$node->hasAttribute("implicit")) {
                     $this->currentVar = $varName;
+                    if ($node->hasAttribute('varname')) {
+                        $this->currentVar = "this->" . ident_to_varname($node->getAttribute('varname'));
+                    }
                 }
             }
 
             if (!$this->ruleIsReference[$ruleName]) {
                 // Method return type
-                $code->setReturn($typeName);
+                if (!$node->hasAttribute('varname')) {
+                    $code->setReturn($typeName);
 
-                $code->getFooter()->prepend("text", "\nreturn \${$varName};");
+                    $code->getFooter()->prepend("text", "\nreturn \${$varName};");
+                }
 
                 if (!$basicType && !$node->hasAttribute("implicit")) {
-                    $code->addText("\${$varName} = new {$typeName}();");
+                    $code->addText("\${$this->currentVar} = new {$typeName}();");
                     // $code->addText("\$this->setLocation(\${$varName});");
                     $code->addEmptyLine();
                 }
