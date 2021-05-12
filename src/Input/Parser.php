@@ -95,17 +95,46 @@ class Parser extends BaseParser
         $rule->setAttribute('name', $ruleName);
         $rule->setAttribute('position', $location);
 
+        $this->parseRuleType($rule);
+
+        $stream->expect(Token::SYMBOL, '::=');
+
+        $expression = $this->parseExpression();
+        $rule->appendChild($expression);
+
+        $stream->expect(Token::SYMBOL, '.');
+
+        Log::decTab();
+        Log::debug("END: rule");
+
+        return $rule;
+    }
+
+    /**
+     * @rule:
+     * rule_type ::=
+     *     [ '<' [ '$' varname=IDENT | reference='&' | implicit='!' ]
+     *       [ type=IDENT ] [ '|' alias=IDENT ] [ '=' default=IDENT ] '>' ] .
+     */
+    private function parseRuleType(DOMElement $rule)
+    {
+        Log::debug("BEGIN: rule_type");
+        Log::incTab();
+
+        /** @var Stream $stream */
+        $stream = $this->getStream();
+
+        $ruleName = $rule->getAttribute('name');
+
         if ($stream->check(Token::SYMBOL, '<')) {
 
             if ($stream->check(Token::SYMBOL, '$')) {
                 $ruleVar = $stream->expect(Token::IDENT)->value;
                 $rule->setAttribute('varname', $ruleVar);
-            } else {
-                if ($stream->check(Token::SYMBOL, '&')) {
-                    $rule->setAttribute('reference', true);
-                } elseif ($stream->check(Token::SYMBOL, '!')) {
-                    $rule->setAttribute('implicit', true);
-                }
+            } elseif ($stream->check(Token::SYMBOL, '&')) {
+                $rule->setAttribute('reference', true);
+            } elseif ($stream->check(Token::SYMBOL, '!')) {
+                $rule->setAttribute('implicit', true);
             }
 
             if ($stream->test(Token::IDENT)) {
@@ -121,10 +150,9 @@ class Parser extends BaseParser
                     $rule->setAttribute('alias', $typeAlias);
                 }
 
-                if ($stream->check(Token::SYMBOL, '(')) {
+                if ($stream->check(Token::SYMBOL, '=')) {
                     $defaultValue = $stream->expect(Token::IDENT)->value;
                     $rule->setAttribute('default', $defaultValue);
-                    $stream->expect(Token::SYMBOL, ')')->value;
                 }
 
             } else {
@@ -136,17 +164,8 @@ class Parser extends BaseParser
             $stream->expect(Token::SYMBOL, '>');
         }
 
-        $stream->expect(Token::SYMBOL, '::=');
-
-        $expression = $this->parseExpression();
-        $rule->appendChild($expression);
-
-        $stream->expect(Token::SYMBOL, '.');
-
         Log::decTab();
-        Log::debug("END: rule");
-
-        return $rule;
+        Log::debug("END: rule_type");
     }
 
     /**

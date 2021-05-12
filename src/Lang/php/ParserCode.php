@@ -39,6 +39,8 @@ class ParserCode
     private $imports = [];
 
     private $currentVar = "";
+    private $currentType = "";
+    private $ruleTypeIsBasic = false;
     private $aliasType = "";
     private $basicTypes = ["bool", "int", "float", "string"];
 
@@ -90,9 +92,26 @@ class ParserCode
         $code->addText("\$stream = \$this->getStream();");
         $code->addEmptyLine();
 
+        $this->currentType = "";
         $this->aliasType = "";
+        $this->ruleTypeIsBasic = false;
+
         if (isset($this->ruleType[$ruleName])) {
             $type = $this->ruleType[$ruleName];
+            $this->currentType = $type;
+
+            $debug = "'{$this->currentType}'";
+            if ($node->hasAttribute("varname"))
+                $debug .= " var=" . $node->getAttribute("varname");
+            if ($node->hasAttribute("default"))
+                $debug .= " default=" . $node->getAttribute("default");
+            if ($node->hasAttribute("reference"))
+                $debug .= " reference";
+            if ($node->hasAttribute("implicit"))
+                $debug .= " implicit";
+
+            // $code->addText("// Type: {$debug}");
+            // $code->addEmptyLine();
 
             $varName = ident_to_varname($ruleName);
 
@@ -101,6 +120,7 @@ class ParserCode
             if ($basicType) {
                 $typeName = $type;
                 $this->currentVar = $varName;
+                $this->ruleTypeIsBasic = true;
             } else {
                 $typeName = ident_to_type($type);
                 $this->imports[$typeName] = true;
@@ -113,27 +133,47 @@ class ParserCode
                 }
             }
 
-            if (!$this->ruleIsReference[$ruleName]) {
+            if (!$node->hasAttribute("reference")) {
                 // Method return type
                 if (!$node->hasAttribute('varname')) {
                     $code->setReturn($typeName);
-
                     $code->getFooter()->prepend("text", "\nreturn \${$varName};");
                 }
 
-                if ($basicType) {
-                    if ($node->hasAttribute("alias")) {
-                        $this->aliasType = ident_to_type($node->getAttribute("alias"));
+                if ($node->hasAttribute("alias")) {
+                    $this->aliasType = ident_to_type($node->getAttribute("alias"));
+                }
+
+                switch ($type) {
+                    case "int":
                         if ($node->hasAttribute("default")) {
                             $defaultValue = ident_to_type($node->getAttribute("default"));
                             $code->addText("\${$this->currentVar} = {$this->aliasType}::{$defaultValue};");
                             $code->addEmptyLine();
                         }
-                    }
-                } elseif (!$node->hasAttribute("implicit")) {
-                    $code->addText("\${$this->currentVar} = new {$typeName}();");
-                    // $code->addText("\$this->setLocation(\${$varName});");
-                    $code->addEmptyLine();
+                        break;
+                    case "bool":
+                        if ($node->hasAttribute("default")) {
+                            $defaultValue = $node->getAttribute("default");
+                            if ($this->aliasType) {
+                                $defaultValue = ident_to_type($defaultValue);
+                                $code->addText("\${$this->currentVar} = {$this->aliasType}::{$defaultValue};");
+                            } elseif (in_array($defaultValue, ["true", "false"])) {
+                                $code->addText("\${$this->currentVar} = $defaultValue;");
+                            }
+                            $code->addEmptyLine();
+                        }
+                        break;
+                    case "string":
+                    case "float":
+                        break;
+                    default:
+                        if (!$node->hasAttribute("implicit")) {
+                            $code->addText("\${$this->currentVar} = new {$typeName}();");
+                            // $code->addText("\$this->setLocation(\${$varName});");
+                            $code->addEmptyLine();
+                        }
+                        break;
                 }
             } else {
                 $varName = ident_to_varname($type);
@@ -164,9 +204,11 @@ class ParserCode
                 $code->addText("Log::debug(\"END: {$ruleName}\");");
             }
         }
+
     }
 
-    public function processNode(DOMElement $node, ...$args)
+    public
+    function processNode(DOMElement $node, ...$args)
     {
         $method = "visit" . ucfirst($node->tagName);
         if (method_exists($this, $method)) {
@@ -177,13 +219,15 @@ class ParserCode
         } // endif
     }
 
-    public function addMethods(TextBlock $place)
+    public
+    function addMethods(TextBlock $place)
     {
         $place->addCommentLineSep("PARSER RULES", 40);
         $place->appendContents($this->methods);
     }
 
-    public function addImports(TextBlock $place, string $modelNs)
+    public
+    function addImports(TextBlock $place, string $modelNs)
     {
         $classes = array_keys($this->imports);
         sort($classes);
@@ -195,7 +239,8 @@ class ParserCode
         $place->addEmptyLine();
     }
 
-    public function visitGroup(DOMElement $node, $consumeIfTerminal = false)
+    public
+    function visitGroup(DOMElement $node, $consumeIfTerminal = false)
     {
         /** @var TextBlock $groupCode */
         $groupCode = CodeFactory::create("text-block");
@@ -214,7 +259,8 @@ class ParserCode
         return $groupCode;
     }
 
-    public function visitSequence(DOMElement $node, $consumeIfTerminal = false)
+    public
+    function visitSequence(DOMElement $node, $consumeIfTerminal = false)
     {
         /** @var TextBlock $childCode */
         $code = CodeFactory::create("text-block");
@@ -233,7 +279,8 @@ class ParserCode
         return $code;
     }
 
-    public function visitRepeat(DOMElement $node)
+    public
+    function visitRepeat(DOMElement $node)
     {
         /** @var TextBlock $childCode */
         $code = CodeFactory::create("text-block");
@@ -282,7 +329,8 @@ class ParserCode
         return $code;
     }
 
-    public function visitOption(DOMElement $node)
+    public
+    function visitOption(DOMElement $node)
     {
         /** @var TextBlock $childCode */
         $code = CodeFactory::create("text-block");
@@ -320,7 +368,8 @@ class ParserCode
         return $code;
     }
 
-    public function visitChoice(DOMElement $node)
+    public
+    function visitChoice(DOMElement $node)
     {
         $childList = $this->helper->findFirstLeaf($node);
 
@@ -329,7 +378,8 @@ class ParserCode
         return $code;
     }
 
-    public function visitIdentifier(DOMElement $node)
+    public
+    function visitIdentifier(DOMElement $node)
     {
         $nameCode = $this->getNameCode($node);
 
@@ -350,7 +400,8 @@ class ParserCode
         return $code;
     }
 
-    public function visitTokenid(DOMElement $node, $consumeIfTerminal = false)
+    public
+    function visitTokenid(DOMElement $node, $consumeIfTerminal = false)
     {
         $nameCode = $this->getNameCode($node);
 
@@ -368,7 +419,8 @@ class ParserCode
         return $code;
     }
 
-    public function visitTerminal(DOMElement $node, $consumeIfTerminal = false)
+    public
+    function visitTerminal(DOMElement $node, $consumeIfTerminal = false)
     {
         /** @var TextBlock $code */
         $code = CodeFactory::create("text-block");
@@ -382,21 +434,38 @@ class ParserCode
             } else {
                 $code->addText("{$nameCode}\$stream->expect(Token::SYMBOL, '{$text}');");
             }
-            if (!$this->aliasType) {
-                $this->addAssignCode($node, $code);
+            $this->addAssignCode($node, $code);
+        }
+
+        if ($node->hasAttribute("name") && $this->currentType) {
+            switch ($this->currentType) {
+                case "int":
+                    if ($this->aliasType) {
+                        $defaultValue = ident_to_type($node->getAttribute("name"));
+                        $code->addText("\${$this->currentVar} = {$this->aliasType}::{$defaultValue};");
+                    }
+                    break;
+                case "bool":
+                    $defaultValue = $node->getAttribute("name");
+                    if ($this->aliasType) {
+                        $defaultValue = ident_to_type($defaultValue);
+                        $code->addText("\${$this->currentVar} = {$this->aliasType}::{$defaultValue};");
+                    } elseif (in_array($defaultValue, ["true", "false"])) {
+                        $code->addText("\${$this->currentVar} = {$defaultValue};");
+                    }
+                    break;
+                default:
+                    $code->addText("// {$this->currentType}");
             }
         }
 
-        if ($node->hasAttribute("name") && $this->aliasType) {
-            $defaultValue = ident_to_type($node->getAttribute("name"));
-            $code->addText("\${$this->currentVar} = {$this->aliasType}::{$defaultValue};");
-        }
         $code->addEmptyLine();
 
         return $code;
     }
 
-    public function visitUserdef(DOMElement $node)
+    public
+    function visitUserdef(DOMElement $node)
     {
         $nameCode = $this->getNameCode($node);
 
@@ -405,7 +474,8 @@ class ParserCode
         return new TextBlock();
     }
 
-    private function findInternalNodes()
+    private
+    function findInternalNodes()
     {
         $identifiers = $this->dom->getElementsByTagName(Type::IDENTIFIER);
         foreach ($identifiers as $identifier) {
@@ -413,7 +483,8 @@ class ParserCode
         }
     }
 
-    private function findRuleTypes()
+    private
+    function findRuleTypes()
     {
         $rules = $this->dom->getElementsByTagName(Type::RULE);
         foreach ($rules as $rule) {
@@ -426,7 +497,8 @@ class ParserCode
         }
     }
 
-    private function markRule(DOMElement $element)
+    private
+    function markRule(DOMElement $element)
     {
         $parent = $element->parentNode;
         if ($parent->tagName == Type::RULE) {
@@ -437,7 +509,8 @@ class ParserCode
         $this->markRule($parent);
     }
 
-    private function convertValue(string $type, string $value)
+    private
+    function convertValue(string $type, string $value)
     {
         switch ($type) {
             case "IDENT":
@@ -451,24 +524,27 @@ class ParserCode
         }
     }
 
-    private function identToKeyword($ident)
+    private
+    function identToKeyword($ident)
     {
         return "Keywords::K_" . strtoupper(trim($ident, '"'));
     }
 
-    private function getNameCode(DOMElement $node)
+    private
+    function getNameCode(DOMElement $node)
     {
         $codeText = "";
-        if ($node->hasAttribute("name") && !$this->aliasType) {
+        if ($node->hasAttribute("name") && !$this->aliasType && $this->currentType != "bool") {
             $codeText = "\$" . ident_to_varname($node->getAttribute("name")) . " = ";
         }
 
         return $codeText;
     }
 
-    private function addAssignCode(DOMElement $node, TextBlock $code)
+    private
+    function addAssignCode(DOMElement $node, TextBlock $code)
     {
-        if ($node->hasAttribute("name") && $this->currentVar) {
+        if ($node->hasAttribute("name") && $this->currentVar && !$this->ruleTypeIsBasic) {
             $varName = ident_to_varname($node->getAttribute("name"));
             if ($node->hasAttribute("multiple")) {
                 $methodName = "addTo" . ident_to_uc_member(name_to_plural($varName));
