@@ -7,6 +7,7 @@ namespace App\Commands;
 use App\Console;
 use IGrammar\Lang\CodeBuilder;
 use ItiCps\Console\Flag;
+use ItiCps\Console\Option;
 use ItiCps\Console\OptionList;
 use ItiCps\Console\OutputDirectory;
 use ItiCps\Console\Value;
@@ -44,8 +45,14 @@ class CodeCommand extends IGrammarCommand
         $this->options->addOption($langOpt);
 
         $nsOpt = new Value("ns");
-        $nsOpt->setDescription("Namespace to be used");
+        $nsOpt->setDescription("Parser namespace");
+        $nsOpt->setRequired(true);
         $this->options->addOption($nsOpt);
+
+        $modelOpt = new Value("model");
+        $modelOpt->setDescription("Model namespace");
+        $modelOpt->setRequired(true);
+        $this->options->addOption($modelOpt);
 
         $debugOpt = new Flag("debug", "d");
         $this->options->addOption($debugOpt);

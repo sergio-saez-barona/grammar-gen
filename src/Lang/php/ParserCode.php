@@ -36,7 +36,10 @@ class ParserCode
     private $ruleType = [];
     private $ruleIsReference = [];
 
+    private $imports = [];
+
     private $currentVar = "";
+    private $aliasType = "";
     private $basicTypes = ["bool", "int", "float", "string"];
 
     public function __construct(DOMDocument $dom, ParserGrammar $grammar, bool $debug)
@@ -87,6 +90,7 @@ class ParserCode
         $code->addText("\$stream = \$this->getStream();");
         $code->addEmptyLine();
 
+        $this->aliasType = "";
         if (isset($this->ruleType[$ruleName])) {
             $type = $this->ruleType[$ruleName];
 
@@ -96,8 +100,11 @@ class ParserCode
             $this->currentVar = "";
             if ($basicType) {
                 $typeName = $type;
+                $this->currentVar = $varName;
             } else {
                 $typeName = ident_to_type($type);
+                $this->imports[$typeName] = true;
+
                 if (!$node->hasAttribute("implicit")) {
                     $this->currentVar = $varName;
                     if ($node->hasAttribute('varname')) {
@@ -114,7 +121,16 @@ class ParserCode
                     $code->getFooter()->prepend("text", "\nreturn \${$varName};");
                 }
 
-                if (!$basicType && !$node->hasAttribute("implicit")) {
+                if ($basicType) {
+                    if ($node->hasAttribute("alias")) {
+                        $this->aliasType = ident_to_type($node->getAttribute("alias"));
+                        if ($node->hasAttribute("default")) {
+                            $defaultValue = ident_to_type($node->getAttribute("default"));
+                            $code->addText("\${$this->currentVar} = {$this->aliasType}::{$defaultValue};");
+                            $code->addEmptyLine();
+                        }
+                    }
+                } elseif (!$node->hasAttribute("implicit")) {
                     $code->addText("\${$this->currentVar} = new {$typeName}();");
                     // $code->addText("\$this->setLocation(\${$varName});");
                     $code->addEmptyLine();
@@ -165,6 +181,18 @@ class ParserCode
     {
         $place->addCommentLineSep("PARSER RULES", 40);
         $place->appendContents($this->methods);
+    }
+
+    public function addImports(TextBlock $place, string $modelNs)
+    {
+        $classes = array_keys($this->imports);
+        sort($classes);
+
+        foreach ($classes as $import) {
+            $place->addText("use {$modelNs}\\$import;");
+        }
+
+        $place->addEmptyLine();
     }
 
     public function visitGroup(DOMElement $node, $consumeIfTerminal = false)
@@ -354,7 +382,14 @@ class ParserCode
             } else {
                 $code->addText("{$nameCode}\$stream->expect(Token::SYMBOL, '{$text}');");
             }
-            $this->addAssignCode($node, $code);
+            if (!$this->aliasType) {
+                $this->addAssignCode($node, $code);
+            }
+        }
+
+        if ($node->hasAttribute("name") && $this->aliasType) {
+            $defaultValue = ident_to_type($node->getAttribute("name"));
+            $code->addText("\${$this->currentVar} = {$this->aliasType}::{$defaultValue};");
         }
         $code->addEmptyLine();
 
@@ -424,8 +459,9 @@ class ParserCode
     private function getNameCode(DOMElement $node)
     {
         $codeText = "";
-        if ($node->hasAttribute("name"))
+        if ($node->hasAttribute("name") && !$this->aliasType) {
             $codeText = "\$" . ident_to_varname($node->getAttribute("name")) . " = ";
+        }
 
         return $codeText;
     }
@@ -433,7 +469,7 @@ class ParserCode
     private function addAssignCode(DOMElement $node, TextBlock $code)
     {
         if ($node->hasAttribute("name") && $this->currentVar) {
-            $varName = $node->getAttribute("name");
+            $varName = ident_to_varname($node->getAttribute("name"));
             if ($node->hasAttribute("multiple")) {
                 $methodName = "addTo" . ident_to_uc_member(name_to_plural($varName));
             } else {

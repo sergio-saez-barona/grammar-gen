@@ -111,6 +111,22 @@ class Parser extends BaseParser
             if ($stream->test(Token::IDENT)) {
                 $ruleType = $stream->expect(Token::IDENT)->value;
                 $rule->setAttribute('type', $ruleType);
+
+                if ($stream->check(Token::SYMBOL, '|')) {
+                    if ($stream->test(Token::IDENT)) {
+                        $typeAlias = $stream->expect(Token::IDENT)->value;
+                    } else {
+                        $typeAlias = $ruleName;
+                    }
+                    $rule->setAttribute('alias', $typeAlias);
+                }
+
+                if ($stream->check(Token::SYMBOL, '(')) {
+                    $defaultValue = $stream->expect(Token::IDENT)->value;
+                    $rule->setAttribute('default', $defaultValue);
+                    $stream->expect(Token::SYMBOL, ')')->value;
+                }
+
             } else {
                 if (!$rule->hasAttribute("varname")) {
                     $rule->setAttribute('type', $ruleName);

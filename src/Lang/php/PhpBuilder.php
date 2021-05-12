@@ -17,7 +17,6 @@ use ItiCps\Support\Facades\Log;
 class PhpBuilder extends CodeBuilder
 {
     private $outputDir = "";
-    private $namespace = null;
 
     /**
      * PhpBuilder constructor.
@@ -30,11 +29,9 @@ class PhpBuilder extends CodeBuilder
 
     public function run(DOMDocument $dom, Config $config)
     {
-        if ($config->isset("ns")) {
-            $this->namespace = $config->get("ns");
-        }
-
         $debug = $config->get("debug");
+        $namespace = $config->get("ns");
+        $modelNs = $config->get("model");
 
         Code::setCurrentLanguage("php");
         Buffer::setTabSize(4);
@@ -50,22 +47,14 @@ class PhpBuilder extends CodeBuilder
 
         $root = CodeFactory::create("directory", $this->outputDir);
 
-        $scannerFile = $root->addFile("Scanner");
-        $parserFile = $root->addFile("Parser");
-        $keywordsFile = $root->addFile("Keywords");
+        $scannerFile = $root->addFile("Scanner", $namespace);
+        $parserFile = $root->addFile("Parser", $namespace);
+        $keywordsFile = $root->addFile("Keywords", $namespace);
 
-        if (!is_null($this->namespace)) {
-            $scannerFile->addText("namespace {$this->namespace};");
-            $scannerFile->addNewLine();
-            $parserFile->addText("namespace {$this->namespace};");
-            $parserFile->addNewLine();
-            $keywordsFile->addText("namespace {$this->namespace};");
-            $keywordsFile->addNewLine();
-        }
-
+        $parserFile->addTextBlock()->as("imports");
         if ($debug) {
-            $parserFile->addText("use ItiCps\Support\Facades\Log;");
-            $parserFile->addNewLine();
+            $parserFile->at("imports")->addText("use ItiCps\Support\Facades\Log;");
+            $parserFile->at("imports")->addEmptyLine();
         }
 
         $scannerCode = $scannerFile->addClass("Scanner");
@@ -82,6 +71,7 @@ class PhpBuilder extends CodeBuilder
         $parserCode->setSuperclass("BaseParser");
         $this->addParserMainCode($parserCode, $dom->firstChild->firstChild->attributes["name"]->value);
         $parser->addMethods($parserCode->at("methods"));
+        $parser->addImports($parserFile->at("imports"), $modelNs);
 
         $root->dump();
     }
