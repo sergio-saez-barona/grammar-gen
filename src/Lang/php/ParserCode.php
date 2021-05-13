@@ -16,6 +16,7 @@ use ItiCps\Code\Core\TextBlock;
 use ItiCps\Code\Facades\CodeFactory;
 use ItiCps\Code\Php\PhpMethod;
 use ItiCps\Support\Facades\Log;
+use ItiCps\Support\Facades\Config;
 
 /**
  * Converts a DOM EBNF grammar back to ebnf format.
@@ -39,6 +40,7 @@ class ParserCode
     private $imports = [];
 
     private $currentVar = "";
+    private $implicitVar = "";
     private $currentType = "";
     private $ruleTypeIsBasic = false;
     private $aliasType = "";
@@ -130,6 +132,8 @@ class ParserCode
                     if ($node->hasAttribute('varname')) {
                         $this->currentVar = "this->" . ident_to_varname($node->getAttribute('varname'));
                     }
+                } else {
+                    $this->implicitVar = $varName;
                 }
             }
 
@@ -137,11 +141,18 @@ class ParserCode
                 // Method return type
                 if (!$node->hasAttribute('varname')) {
                     $code->setReturn($typeName);
-                    $code->getFooter()->prepend("text", "\nreturn \${$varName};");
+
+                    /** @var TextBlock $footer */
+                    $footer = CodeFactory::createTextBlock();
+                    $footer->addEmptyLine();
+                    $footer->addText("return \${$varName};");
+
+                    $code->getFooter()->prependContents($footer);
                 }
 
                 if ($node->hasAttribute("alias")) {
                     $this->aliasType = ident_to_type($node->getAttribute("alias"));
+                    $this->imports[$this->aliasType] = true;
                 }
 
                 switch ($type) {
@@ -170,7 +181,22 @@ class ParserCode
                     default:
                         if (!$node->hasAttribute("implicit")) {
                             $code->addText("\${$this->currentVar} = new {$typeName}();");
-                            // $code->addText("\$this->setLocation(\${$varName});");
+                            if (Config::get("code.options.pre-process", false)) {
+                                $code->addEmptyLine();
+                                $code->addText("\$this->preProcess(\${$this->currentVar});");
+                            }
+                            $code->addEmptyLine();
+
+                            if (Config::get("code.options.post-process", false)) {
+                                /** @var TextBlock $footer */
+                                $footer = CodeFactory::createTextBlock();
+                                $footer->addEmptyLine();
+                                $footer->addText("\$this->postProcess(\${$this->currentVar});");
+
+                                $code->getFooter()->prependContents($footer);
+                            }
+                        } else {
+                            $code->addText("\${$this->implicitVar} = null;");
                             $code->addEmptyLine();
                         }
                         break;
