@@ -54,6 +54,7 @@ class PhpBuilder extends CodeBuilder
         $parserFile->addTextBlock()->as("imports");
         if ($debug) {
             $parserFile->at("imports")->addText("use ItiCps\Support\Facades\Log;");
+            $parserFile->at("imports")->addText("use Psr\Log\LogLevel;");
             $parserFile->at("imports")->addEmptyLine();
         }
 

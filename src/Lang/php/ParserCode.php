@@ -87,7 +87,7 @@ class ParserCode
             } else {
                 $code->addText("Log::debug(\"RULE: {$ruleName}\");");
             }
-            $code->addText("Log::incTab();");
+            $code->addText("Log::incTab(LogLevel::DEBUG);");
             $code->addEmptyLine();
         }
 
@@ -225,7 +225,7 @@ class ParserCode
         }
 
         if ($this->debug) {
-            $code->addText("Log::decTab();");
+            $code->addText("Log::decTab(LogLevel::DEBUG);");
             if (isset($this->composedRules[$ruleName])) {
                 $code->addText("Log::debug(\"END: {$ruleName}\");");
             }
