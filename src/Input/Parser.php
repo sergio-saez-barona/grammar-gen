@@ -258,11 +258,16 @@ class Parser extends BaseParser
         $factor = null;
 
         $factorName = "";
+        $checkItem = "";
         $isMultiple = false;
         if ($stream->test(Token::IDENT) && $stream->test(Token::SYMBOL, '=', 1)) {
             $factorName = $stream->expect(Token::IDENT)->value;
 
             $stream->expect(Token::SYMBOL, '=');
+
+            if ($stream->check(Token::SYMBOL, '?')) {
+                $checkItem = $stream->expect(Token::IDENT)->value;
+            }
 
             if ($stream->check(Token::SYMBOL, '+')) {
                 $isMultiple = true;
@@ -353,6 +358,9 @@ class Parser extends BaseParser
             $factor->setAttribute('name', $factorName);
             if ($isMultiple) {
                 $factor->setAttribute('multiple', true);
+            }
+            if ($checkItem) {
+                $factor->setAttribute('check', $checkItem);
             }
         }
 

@@ -11,7 +11,7 @@ namespace IGrammar\Input;
 
 class Scanner extends BaseScanner
 {
-    protected $symbols = ['::=', '.', '|', '=', '[', ']', '(', ')', '{', '}', '<', '>', '&', '+', '*', '$', '!'];
+    protected $symbols = ['::=', '.', '|', '=', '[', ']', '(', ')', '{', '}', '<', '>', '&', '+', '*', '$', '!', '?'];
 
     public function __construct()
     {
