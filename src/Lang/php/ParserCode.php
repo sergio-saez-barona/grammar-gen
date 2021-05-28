@@ -17,6 +17,7 @@ use ItiCps\Code\Facades\CodeFactory;
 use ItiCps\Code\Php\PhpMethod;
 use ItiCps\Support\Facades\Log;
 use ItiCps\Support\Facades\Config;
+use ItiCps\Utilities\Str;
 
 /**
  * Converts a DOM EBNF grammar back to ebnf format.
@@ -30,7 +31,6 @@ class ParserCode
     private $dom; /* Original DOM */
     private $methods;
     private $grammar;
-    private $debug;
     private $helper;
 
     private $composedRules = [];
@@ -46,12 +46,11 @@ class ParserCode
     private $aliasType = "";
     private $basicTypes = ["bool", "int", "float", "string"];
 
-    public function __construct(DOMDocument $dom, ParserGrammar $grammar, bool $debug)
+    public function __construct(DOMDocument $dom, ParserGrammar $grammar)
     {
         $this->dom = $dom;
         $this->grammar = $grammar;
         $this->helper = new GrammarHelper($dom);
-        $this->debug = $debug;
     }
 
     public function process()
@@ -81,14 +80,17 @@ class ParserCode
         $code = $this->methods->addMethod($functionName);
         $code->setVisibility("public");
 
-        if ($this->debug) {
-            if (isset($this->composedRules[$ruleName])) {
-                $code->addText("Log::debug(\"BEGIN: {$ruleName}\");");
-            } else {
-                $code->addText("Log::debug(\"RULE: {$ruleName}\");");
-            }
-            $code->addText("Log::incTab(LogLevel::DEBUG);");
+        if (Config::get("code.options.rule-process", false)) {
+            $ruleId = str_replace("_", "-", $ruleName);
+            $code->addText("\$this->beginRule(\"$ruleId\");");
             $code->addEmptyLine();
+
+            /** @var TextBlock $footer */
+            $footer = CodeFactory::createTextBlock();
+            $footer->addText("\$this->endRule(\"$ruleId\");");
+
+            $code->getFooter()->prependContents($footer);
+
         }
 
         $code->addText("\$stream = \$this->getStream();");
@@ -101,19 +103,6 @@ class ParserCode
         if (isset($this->ruleType[$ruleName])) {
             $type = $this->ruleType[$ruleName];
             $this->currentType = $type;
-
-            $debug = "'{$this->currentType}'";
-            if ($node->hasAttribute("varname"))
-                $debug .= " var=" . $node->getAttribute("varname");
-            if ($node->hasAttribute("default"))
-                $debug .= " default=" . $node->getAttribute("default");
-            if ($node->hasAttribute("reference"))
-                $debug .= " reference";
-            if ($node->hasAttribute("implicit"))
-                $debug .= " implicit";
-
-            // $code->addText("// Type: {$debug}");
-            // $code->addEmptyLine();
 
             $varName = ident_to_varname($ruleName);
 
@@ -147,7 +136,7 @@ class ParserCode
                     $footer->addEmptyLine();
                     $footer->addText("return \${$varName};");
 
-                    $code->getFooter()->prependContents($footer);
+                    $code->getFooter()->appendContents($footer);
                 }
 
                 if ($node->hasAttribute("alias")) {
@@ -181,20 +170,20 @@ class ParserCode
                     default:
                         if (!$node->hasAttribute("implicit")) {
                             $code->addText("\${$this->currentVar} = new {$typeName}();");
-                            if (Config::get("code.options.pre-process", false)) {
-                                $code->addEmptyLine();
-                                $code->addText("\$this->preProcess(\${$this->currentVar});");
-                            }
-                            $code->addEmptyLine();
 
-                            if (Config::get("code.options.post-process", false)) {
+                            if (Config::get("code.options.object-process", false)) {
+                                $code->addEmptyLine();
+                                $code->addText("\$this->preProcessObject(\${$this->currentVar});");
+
                                 /** @var TextBlock $footer */
                                 $footer = CodeFactory::createTextBlock();
+                                $footer->addText("\$this->postProcessObject(\${$this->currentVar});");
                                 $footer->addEmptyLine();
-                                $footer->addText("\$this->postProcess(\${$this->currentVar});");
 
                                 $code->getFooter()->prependContents($footer);
                             }
+
+                            $code->addEmptyLine();
                         } else {
                             $code->addText("\${$this->implicitVar} = null;");
                             $code->addEmptyLine();
@@ -222,13 +211,6 @@ class ParserCode
             }
         } else {
             Log::alert("Rule without child node");
-        }
-
-        if ($this->debug) {
-            $code->addText("Log::decTab(LogLevel::DEBUG);");
-            if (isset($this->composedRules[$ruleName])) {
-                $code->addText("Log::debug(\"END: {$ruleName}\");");
-            }
         }
 
     }
@@ -578,7 +560,7 @@ class ParserCode
                     $cond = "!is_null(\${$this->currentVar}->findIn" .
                         ident_to_uc_member(name_to_plural($varName)) . "(\${$varName}->get{$index}()))";
                     $then = $code->addIf($cond);
-                    $then->addText("throw new \Exception(\$this->getLocationString(\${$varName}) . \": An entry '{\${$varName}->get{$index}()}' already exists in the '" .
+                    $then->addText("\$this->semanticError(\${$varName}, \"An entry '{\${$varName}->get{$index}()}' already exists in the '" .
                         name_to_plural($varName) . "' list\");");
                 }
                 $methodName = "addTo" . ident_to_uc_member(name_to_plural($varName));

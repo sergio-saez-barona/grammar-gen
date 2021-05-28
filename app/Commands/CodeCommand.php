@@ -54,9 +54,6 @@ class CodeCommand extends IGrammarCommand
         $modelOpt->setRequired(true);
         $this->options->addOption($modelOpt);
 
-        $debugOpt = new Flag("debug", "d");
-        $this->options->addOption($debugOpt);
-
         $outputDir = new OutputDirectory("outputdir", "o", false);
         $outputDir->setRequired(true);
         $this->options->addOption($outputDir);

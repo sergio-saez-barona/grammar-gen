@@ -29,7 +29,6 @@ class PhpBuilder extends CodeBuilder
 
     public function run(DOMDocument $dom, Config $config)
     {
-        $debug = $config->get("debug");
         $namespace = $config->get("ns");
         $modelNs = $config->get("model");
 
@@ -42,7 +41,7 @@ class PhpBuilder extends CodeBuilder
         $parserGrammar = new ParserGrammar($dom);
         $parserGrammar->process();
 
-        $parser = new ParserCode($dom, $parserGrammar, $debug);
+        $parser = new ParserCode($dom, $parserGrammar);
         $parser->process();
 
         $root = CodeFactory::create("directory", $this->outputDir);
@@ -52,24 +51,19 @@ class PhpBuilder extends CodeBuilder
         $keywordsFile = $root->addFile("Keywords", $namespace);
 
         $parserFile->addTextBlock()->as("imports");
-        if ($debug) {
-            $parserFile->at("imports")->addText("use ItiCps\Support\Facades\Log;");
-            $parserFile->at("imports")->addText("use Psr\Log\LogLevel;");
-            $parserFile->at("imports")->addEmptyLine();
-        }
 
         $scannerCode = $scannerFile->addClass("Scanner");
         $parserCode = $parserFile->addClass("Parser");
         $keywordsCode = $keywordsFile->addClass("Keywords");
 
         // Scanner
-        $scannerCode->setSuperclass("BaseScanner");
+        $scannerCode->setSuperclass("ScannerBase");
         $this->addScannerMainCode($scannerCode);
         $lexer->addSymbols($scannerCode);
         $lexer->addKeywords($keywordsCode);
 
         // Parser
-        $parserCode->setSuperclass("BaseParser");
+        $parserCode->setSuperclass("ParserBase");
         $this->addParserMainCode($parserCode, $dom->firstChild->firstChild->attributes["name"]->value);
         $parser->addMethods($parserCode->at("methods"));
         $parser->addImports($parserFile->at("imports"), $modelNs);
@@ -79,18 +73,23 @@ class PhpBuilder extends CodeBuilder
 
     public function addScannerMainCode(TextBlock $code)
     {
+        $traits = $code->at("prolog");
+        $traits->addText("use ScannerCode;");
+        $traits->addEmptyLine();
+
         /** @var PhpMethod $method */
         $method = $code->addMethod("__construct");
         $method->setVisibility("public");
         $method->addText('parent::__construct($this->symbols);');
         $method->addNewLine();
-        $method->addCommentLine('Set the type of line and block comments. Defaults to ANSI C');
-        $method->addCommentLine('$this->setLineComment("//");');
-        $method->addCommentLine('$this->setBlockComment("/*", "*/");');
+        $method->addText('$this->init();');
     }
 
     public function addParserMainCode(TextBlock $code, $firstRule)
     {
+        $traits = $code->at("prolog");
+        $traits->addText("use ParserCode;");
+
         $firstRule = rule_to_string($firstRule);
 
         // Main method
