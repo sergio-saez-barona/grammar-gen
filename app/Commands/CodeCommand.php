@@ -54,6 +54,21 @@ class CodeCommand extends IGrammarCommand
         $modelOpt->setRequired(true);
         $this->options->addOption($modelOpt);
 
+        $objectOpt = new Flag("object-process");
+        $objectOpt->setDescription("Add code to call the pre/postProcess method just after the creation\n of a given object and before it is returned");
+        $objectOpt->setDefault(Config::get("code.options.object-process", true));
+        $this->options->addOption($objectOpt);
+
+        $ruleOpt = new Flag("rule-process");
+        $ruleOpt->setDescription("Add code to call the beginRule/endRule method before/after each rule");
+        $ruleOpt->setDefault(Config::get("code.options.rule-process", true));
+        $this->options->addOption($ruleOpt);
+
+        $factoryOpt = new Flag("model-factory");
+        $factoryOpt->setDescription("Use a factory method to create model objects");
+        $factoryOpt->setDefault(Config::get("code.options.model-factory", false));
+        $this->options->addOption($factoryOpt);
+
         $outputDir = new OutputDirectory("outputdir", "o", false);
         $outputDir->setRequired(true);
         $this->options->addOption($outputDir);

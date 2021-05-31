@@ -11,5 +11,7 @@ return [
         "object-process" => true,
         // Invokes the beginRule/endRule method before/after each rule
         "rule-process" => true,
+        // Use a factory for the model classes
+        "model-factory" => false,
     ],
 ];

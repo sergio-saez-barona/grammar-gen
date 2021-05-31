@@ -11,7 +11,7 @@ use DOMDocument;
 use ItiCps\Code\Facades\CodeFactory;
 use ItiCps\Code\Php\PhpClass;
 use ItiCps\Code\Php\PhpMethod;
-use ItiCps\Contracts\Config;
+use ItiCps\Support\Facades\Config;
 use ItiCps\Support\Facades\Log;
 
 class PhpBuilder extends CodeBuilder
@@ -27,10 +27,14 @@ class PhpBuilder extends CodeBuilder
         $this->outputDir = $outputDir;
     }
 
-    public function run(DOMDocument $dom, Config $config)
+    public function run(DOMDocument $dom, \ItiCps\Contracts\Config $config)
     {
         $namespace = $config->get("ns");
         $modelNs = $config->get("model");
+
+        Config::set("code.options.model-factory", $config->get("model-factory", false));
+        Config::set("code.options.rule-process", $config->get("rule-process", false));
+        Config::set("code.options.object-process", $config->get("object-process", false));
 
         Code::setCurrentLanguage("php");
         Buffer::setTabSize(4);
@@ -66,7 +70,10 @@ class PhpBuilder extends CodeBuilder
         $parserCode->setSuperclass("ParserBase");
         $this->addParserMainCode($parserCode, $dom->firstChild->firstChild->attributes["name"]->value);
         $parser->addMethods($parserCode->at("methods"));
-        $parser->addImports($parserFile->at("imports"), $modelNs);
+
+        if (!$config->get("model-factory", false)) {
+            $parser->addImports($parserFile->at("imports"), $modelNs);
+        }
 
         $root->dump();
     }

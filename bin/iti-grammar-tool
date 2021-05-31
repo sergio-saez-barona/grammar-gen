@@ -34,6 +34,6 @@ $app = require_once __DIR__.'/../bootstrap/app.php';
 | execute it.
 |
 */
-$command = $app->parseCommand($argv);
+$command = $app->parseCommand($argv, true);
 
 $command->execute();

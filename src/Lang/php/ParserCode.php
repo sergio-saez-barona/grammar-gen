@@ -169,7 +169,8 @@ class ParserCode
                         break;
                     default:
                         if (!$node->hasAttribute("implicit")) {
-                            $code->addText("\${$this->currentVar} = new {$typeName}();");
+                            $creationCode = $this->createObjectCode($typeName);
+                            $code->addText("\${$this->currentVar} = {$creationCode};");
 
                             if (Config::get("code.options.object-process", false)) {
                                 $code->addEmptyLine();
@@ -571,5 +572,17 @@ class ParserCode
             $codeText = "\${$this->currentVar}->{$methodName}(\${$varName});";
             $code->addText($codeText);
         }
+    }
+
+    private function createObjectCode (string $typeName) {
+
+        $code = "new {$typeName}()";
+
+        if (Config::get("code.options.model-factory", false)) {
+            $typeId = Str::capsCase2Slug($typeName);
+            $code = "\$this->modelCreate(\"{$typeId}\")";
+        }
+
+        return $code;
     }
 }
