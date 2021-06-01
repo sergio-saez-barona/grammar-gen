@@ -80,25 +80,15 @@ class ParserCode
         $code = $this->methods->addMethod($functionName);
         $code->setVisibility("public");
 
-        if (Config::get("code.options.rule-process", false)) {
-            $ruleId = str_replace("_", "-", $ruleName);
-            $code->addText("\$this->beginRule(\"$ruleId\");");
-            $code->addEmptyLine();
-
-            /** @var TextBlock $footer */
-            $footer = CodeFactory::createTextBlock();
-            $footer->addText("\$this->endRule(\"$ruleId\");");
-
-            $code->getFooter()->prependContents($footer);
-
-        }
-
         $code->addText("\$stream = \$this->getStream();");
         $code->addEmptyLine();
 
         $this->currentType = "";
         $this->aliasType = "";
         $this->ruleTypeIsBasic = false;
+
+        $objectStr = "null";
+        $objectNew = false;
 
         if (isset($this->ruleType[$ruleName])) {
             $type = $this->ruleType[$ruleName];
@@ -172,17 +162,8 @@ class ParserCode
                             $creationCode = $this->createObjectCode($typeName);
                             $code->addText("\${$this->currentVar} = {$creationCode};");
 
-                            if (Config::get("code.options.object-process", false)) {
-                                $code->addEmptyLine();
-                                $code->addText("\$this->preProcessObject(\${$this->currentVar});");
-
-                                /** @var TextBlock $footer */
-                                $footer = CodeFactory::createTextBlock();
-                                $footer->addText("\$this->postProcessObject(\${$this->currentVar});");
-                                $footer->addEmptyLine();
-
-                                $code->getFooter()->prependContents($footer);
-                            }
+                            $objectStr = "\${$this->currentVar}";
+                            $objectNew = true;
 
                             $code->addEmptyLine();
                         } else {
@@ -195,12 +176,27 @@ class ParserCode
                 $varName = ident_to_varname($type);
                 $this->currentVar = $varName;
                 $code->addParameter($varName, $typeName);
+                $objectStr = "\${$this->currentVar}";
             }
         } else {
             $this->currentVar = "";
             if ($node->hasAttribute('varname')) {
                 $this->currentVar = "this->" . ident_to_varname($node->getAttribute('varname'));
             }
+            $objectStr = "\${$this->currentVar}";
+        }
+
+        if (Config::get("code.options.rule-process", false)) {
+            $freshObject = ($objectNew) ? "true" : "false";
+            $ruleId = str_replace("_", "-", $ruleName);
+            $code->addText("\$this->beginRule(\"$ruleId\", {$objectStr}, {$freshObject});");
+            $code->addEmptyLine();
+
+            /** @var TextBlock $footer */
+            $footer = CodeFactory::createTextBlock();
+            $footer->addText("\$this->endRule(\"$ruleId\", {$objectStr}, {$freshObject});");
+
+            $code->getFooter()->prependContents($footer);
         }
 
         if ($node->hasChildNodes()) {

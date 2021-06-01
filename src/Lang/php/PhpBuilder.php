@@ -34,7 +34,6 @@ class PhpBuilder extends CodeBuilder
 
         Config::set("code.options.model-factory", $config->get("model-factory", false));
         Config::set("code.options.rule-process", $config->get("rule-process", false));
-        Config::set("code.options.object-process", $config->get("object-process", false));
 
         Code::setCurrentLanguage("php");
         Buffer::setTabSize(4);
