@@ -52,18 +52,21 @@ class PhpBuilder extends CodeBuilder
         $scannerFile = $root->addFile("Scanner", $namespace);
         $parserFile = $root->addFile("Parser", $namespace);
         $keywordsFile = $root->addFile("Keywords", $namespace);
+        $rulesFile = $root->addFile("Rules", $namespace);
 
         $parserFile->addTextBlock()->as("imports");
 
         $scannerCode = $scannerFile->addClass("Scanner");
         $parserCode = $parserFile->addClass("Parser");
         $keywordsCode = $keywordsFile->addClass("Keywords");
+        $rulesCode = $rulesFile->addClass("Rules");
 
         // Scanner
         $scannerCode->setSuperclass("ScannerBase");
         $this->addScannerMainCode($scannerCode);
         $lexer->addSymbols($scannerCode);
         $lexer->addKeywords($keywordsCode);
+        $parser->addRules($rulesCode);
 
         // Parser
         $parserCode->setSuperclass("ParserBase");

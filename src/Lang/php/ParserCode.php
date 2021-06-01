@@ -33,6 +33,7 @@ class ParserCode
     private $grammar;
     private $helper;
 
+    private $rules = [];
     private $composedRules = [];
     private $ruleType = [];
     private $ruleIsReference = [];
@@ -67,9 +68,20 @@ class ParserCode
         } // endfor
     }
 
+    public function addRules(TextBlock $place)
+    {
+        asort($this->rules);
+        foreach ($this->rules as $id => $rule) {
+            $place->at("constants")->addConst($id)->setValue("\"{$rule}\"");
+        }
+    }
+
     public function visitRule(DOMElement $node)
     {
         $ruleName = $node->getAttribute("name");
+        $ruleId = str_replace("_", "-", $ruleName);
+
+        $this->rules[$ruleName] = $ruleId;
 
         $functionName = "parse" . rule_to_string($ruleName);
 
@@ -188,13 +200,13 @@ class ParserCode
 
         if (Config::get("code.options.rule-process", false)) {
             $freshObject = ($objectNew) ? "true" : "false";
-            $ruleId = str_replace("_", "-", $ruleName);
-            $code->addText("\$this->beginRule(\"$ruleId\", {$objectStr}, {$freshObject});");
+            $ruleConst = $this->identToRule($ruleName);
+            $code->addText("\$this->beginRule({$ruleConst}, {$objectStr}, {$freshObject});");
             $code->addEmptyLine();
 
             /** @var TextBlock $footer */
             $footer = CodeFactory::createTextBlock();
-            $footer->addText("\$this->endRule(\"$ruleId\", {$objectStr}, {$freshObject});");
+            $footer->addText("\$this->endRule({$ruleConst}, {$objectStr}, {$freshObject});");
 
             $code->getFooter()->prependContents($footer);
         }
@@ -529,8 +541,12 @@ class ParserCode
         }
     }
 
-    private
-    function identToKeyword($ident)
+    private function identToRule($ident)
+    {
+        return "Rules::" . strtoupper($ident);
+    }
+
+    private function identToKeyword($ident)
     {
         return "Keywords::K_" . strtoupper(trim($ident, '"'));
     }
@@ -570,7 +586,8 @@ class ParserCode
         }
     }
 
-    private function createObjectCode (string $typeName) {
+    private function createObjectCode(string $typeName)
+    {
 
         $code = "new {$typeName}()";
 
