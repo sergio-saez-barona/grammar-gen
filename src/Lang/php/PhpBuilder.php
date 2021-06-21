@@ -27,7 +27,7 @@ class PhpBuilder extends CodeBuilder
         $this->outputDir = $outputDir;
     }
 
-    public function run(DOMDocument $dom, \ItiCps\Contracts\Config $config)
+    public function run(DOMDocument $dom, \ItiCps\Contracts\Config $config, array $catalog)
     {
         $namespace = $config->get("ns");
         $modelNs = $config->get("model");

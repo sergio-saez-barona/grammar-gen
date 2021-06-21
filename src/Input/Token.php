@@ -14,9 +14,10 @@ class Token
     const WHITESPACE = 7;
     const EOL = 8;
     const EOF = 9;
+    const EMPTY = 10;
 
     // Other application specific tokens
-    const TOKENID = 10;
+    const TOKENID = 11;
 
     static private $name = [
         Token::IDENT => "IDENT",
@@ -29,6 +30,7 @@ class Token
         Token::WHITESPACE => "WHITESPACE",
         Token::EOL => "EOL",
         Token::EOF => "EOF",
+        Token::EMPTY => "EMPTY",
         Token::TOKENID => "TOKENID",
     ];
 

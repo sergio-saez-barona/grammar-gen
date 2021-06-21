@@ -10,6 +10,7 @@ class CheckTree
 {
     private $optional = false;
     private $terminal = false;
+    private $incomplete = false;
 
     private $tokens = [];
 
@@ -139,6 +140,22 @@ class CheckTree
     {
         $this->terminal = $terminal;
         return $this;
+    }
+
+    /**
+     * @return bool
+     */
+    public function isIncomplete(): bool
+    {
+        return $this->incomplete;
+    }
+
+    /**
+     * @param bool $incomplete
+     */
+    public function setIncomplete(bool $incomplete): void
+    {
+        $this->incomplete = $incomplete;
     }
 
     public function setReferenceNode(DOMElement $refNode) {

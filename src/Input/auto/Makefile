@@ -1,12 +1,14 @@
 
 IGRAMMAR_TOOL = iti-grammar-tool
-IGRAMMAR_OPTS = --debug
+IGRAMMAR_OPTS =
 GRAMMAR_FILE = grammar.ebnf
 
-NAMESPACE = 'IGrammar\Input'
+PARSER_NS = 'IGrammar\Input'
+
+MODEL_NS = 'IGrammar\Input'
 
 default:
-	${IGRAMMAR_TOOL} code --lang php --ns ${NAMESPACE} ${IGRAMMAR_OPTS} -o code ${GRAMMAR_FILE}
+	${IGRAMMAR_TOOL} code --lang php --ns ${PARSER_NS} --model ${MODEL_NS} ${IGRAMMAR_OPTS} -o code ${GRAMMAR_FILE}
 
 check:
 	${IGRAMMAR_TOOL} check ${GRAMMAR_FILE}

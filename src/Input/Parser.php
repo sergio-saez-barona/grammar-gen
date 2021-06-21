@@ -18,12 +18,7 @@ use ItiCps\Support\Facades\Log;
 
 class Parser extends BaseParser
 {
-    const DEFAULT_META = "xis/ebnf v2.0 http://wiki.karmin.ch/ebnf/ gpl3";
-
-    protected function init()
-    {
-        $this->dom = new DOMDocument();
-    }
+    use ParserCode;
 
     protected function parseMainRule()
     {
@@ -50,7 +45,7 @@ class Parser extends BaseParser
         /** @var \DOMNode $syntax */
         $syntax = $this->dom->createElement(Type::SYNTAX);
         $syntax->setAttribute('type', "ebnf");
-        $syntax->setAttribute('meta', self::DEFAULT_META);
+        $syntax->setAttribute('meta', self::$DEFAULT_META);
 
         while ($stream->test(Token::IDENT) && $stream->test(Token::SYMBOL, ['::=', '<', '='], 1)) {
 
@@ -86,7 +81,7 @@ class Parser extends BaseParser
         /** @var Stream $stream */
         $stream = $this->getStream();
 
-        $rule = $this->dom->createElement(Type::RULE);
+        $rule = $this->createNode(Type::RULE);
 
         $location = $this->getLocation($stream->current());
 
@@ -180,7 +175,7 @@ class Parser extends BaseParser
 
         $stream = $this->getStream();
 
-        $choice = $this->dom->createElement(Type::CHOICE);
+        $choice = $this->createNode(Type::CHOICE);
         $multiple = false;
 
         $term = $this->parseTerm();
@@ -214,7 +209,7 @@ class Parser extends BaseParser
 
         $stream = $this->getStream();
 
-        $sequence = $this->dom->createElement(Type::SEQUENCE);
+        $sequence = $this->createNode(Type::SEQUENCE);
         $multiple = false;
 
         $factor = $this->parseFactor();
@@ -279,7 +274,7 @@ class Parser extends BaseParser
         if ($stream->test([Token::IDENT, Token::TOKENID, Token::STRING, Token::SYMBOL])) {
             switch ($stream->current()->type) {
                 case Token::IDENT:
-                    $factor = $this->dom->createElement(Type::IDENTIFIER);
+                    $factor = $this->createNode(Type::IDENTIFIER);
 
                     $value = $stream->next()->value;
                     $factor->setAttribute('value', $value);
@@ -287,7 +282,7 @@ class Parser extends BaseParser
 
                     break;
                 case Token::TOKENID:
-                    $factor = $this->dom->createElement(Type::TOKENID);
+                    $factor = $this->createNode(Type::TOKENID);
 
                     $value = $stream->next()->value;
                     $factor->setAttribute('value', $value);
@@ -295,7 +290,7 @@ class Parser extends BaseParser
 
                     break;
                 case Token::STRING:
-                    $factor = $this->dom->createElement(Type::TERMINAL);
+                    $factor = $this->createNode(Type::TERMINAL);
 
                     $value = $stream->next()->value;
                     $factor->setAttribute('value', $value);
@@ -305,7 +300,7 @@ class Parser extends BaseParser
                 case Token::SYMBOL:
                     switch ($stream->current()->value) {
                         case '[':
-                            $factor = $this->dom->createElement(Type::OPTION);
+                            $factor = $this->createNode(Type::OPTION);
 
                             $stream->expect(Token::SYMBOL, '[');
 
@@ -316,7 +311,7 @@ class Parser extends BaseParser
 
                             break;
                         case '(':
-                            $factor = $this->dom->createElement(Type::GROUP);
+                            $factor = $this->createNode(Type::GROUP);
 
                             $stream->expect(Token::SYMBOL, '(');
 
@@ -327,7 +322,7 @@ class Parser extends BaseParser
 
                             break;
                         case '{':
-                            $factor = $this->dom->createElement(Type::REPEAT);
+                            $factor = $this->createNode(Type::REPEAT);
 
                             $stream->expect(Token::SYMBOL, '{');
 
@@ -381,7 +376,7 @@ class Parser extends BaseParser
 
         $tokenName = $stream->expect(Token::IDENT)->value;
 
-        $tokenDef = $this->dom->createElement(Type::TOKENDEF);
+        $tokenDef = $this->createNode(Type::TOKENDEF);
         $tokenDef->setAttribute('id', $tokenName);
         $tokenDef->setAttribute('name', $tokenName);
         $tokenDef->setAttribute('position', $location);

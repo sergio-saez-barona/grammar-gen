@@ -94,7 +94,7 @@ class CodeCommand extends IGrammarCommand
         /** @var CodeBuilder $builder */
         $builder = new $builderClass($this->config->get("outputdir"));
 
-        $builder->run($dom, $this->config);
+        $builder->run($dom, $this->config, $this->getCatalog());
     }
 
 }

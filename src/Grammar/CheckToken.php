@@ -34,7 +34,12 @@ class CheckToken
 
         /** @var CheckValue $tokenValue */
         foreach ($token->getValues() as $tokenValue) {
-            $this->mergeValue($tokenValue);
+            try {
+                $this->mergeValue($tokenValue);
+            } catch (\Exception $exception) {
+                Log::debug("Merging token '{$this->token}'");
+                throw $exception;
+            }
         }
 
         return true;
@@ -124,13 +129,18 @@ class CheckToken
         } else {
             // If the value already exists, merge each descendant token with the current ones
             if (!$newValue->hasChildren()) {
-                Log::critical("Adding a value '{$newValue->getValue()}' without descendants into an already existing value");
+                // debug_print_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS);
+                throw new \Exception("Adding a value '{$newValue->getValue()}' without descendants into an already existing value");
             }
             if (!$prevValue->hasChildren()) {
-                Log::critical("Adding a value '{$newValue->getValue()}' into an already existing value without descendants");
+                throw new \Exception("Adding a value '{$newValue->getValue()}' into an already existing value without descendants");
             }
 
             $prevValue->getChildren()->mergeTree($newValue->getChildren());
         }
+    }
+
+    private function dump() {
+
     }
 }

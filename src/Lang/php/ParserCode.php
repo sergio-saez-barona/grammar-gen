@@ -76,7 +76,36 @@ class ParserCode
         }
     }
 
-    public function visitRule(DOMElement $node)
+    public function addMethods(TextBlock $place)
+    {
+        $place->addCommentLineSep("PARSER RULES", 40);
+        $place->appendContents($this->methods);
+    }
+
+    public function addImports(TextBlock $place, string $modelNs)
+    {
+        $classes = array_keys($this->imports);
+        sort($classes);
+
+        foreach ($classes as $import) {
+            $place->addText("use {$modelNs}\\$import;");
+        }
+
+        $place->addEmptyLine();
+    }
+
+    protected function processNode(DOMElement $node, ...$args)
+    {
+        $method = "visit" . ucfirst($node->tagName);
+        if (method_exists($this, $method)) {
+            return $this->$method($node, ...$args);
+        } else {
+            Log::critical("Method " . __CLASS__ . ".{$method} not implemented");
+            return null;
+        } // endif
+    }
+
+    protected function visitRule(DOMElement $node)
     {
         $ruleName = $node->getAttribute("name");
         $ruleId = str_replace("_", "-", $ruleName);
@@ -213,7 +242,11 @@ class ParserCode
 
         if ($node->hasChildNodes()) {
             if (count($node->childNodes) == 1) {
-                $childCode = $this->processNode($node->firstChild);
+                try {
+                    $childCode = $this->processNode($node->firstChild);
+                } catch (\Exception $exception) {
+                    Log::critical("In rule '{$ruleName}'\n\t" . $exception->getMessage());
+                }
                 $code->appendContents($childCode);
             } else {
                 Log::alert("Rule with multiple child nodes");
@@ -224,40 +257,7 @@ class ParserCode
 
     }
 
-    public
-    function processNode(DOMElement $node, ...$args)
-    {
-        $method = "visit" . ucfirst($node->tagName);
-        if (method_exists($this, $method)) {
-            return $this->$method($node, ...$args);
-        } else {
-            Log::critical("Method " . __CLASS__ . ".{$method} not implemented");
-            return null;
-        } // endif
-    }
-
-    public
-    function addMethods(TextBlock $place)
-    {
-        $place->addCommentLineSep("PARSER RULES", 40);
-        $place->appendContents($this->methods);
-    }
-
-    public
-    function addImports(TextBlock $place, string $modelNs)
-    {
-        $classes = array_keys($this->imports);
-        sort($classes);
-
-        foreach ($classes as $import) {
-            $place->addText("use {$modelNs}\\$import;");
-        }
-
-        $place->addEmptyLine();
-    }
-
-    public
-    function visitGroup(DOMElement $node, $consumeIfTerminal = false)
+    protected function visitGroup(DOMElement $node, $consumeIfTerminal = false)
     {
         /** @var TextBlock $groupCode */
         $groupCode = CodeFactory::create("text-block");
@@ -276,8 +276,7 @@ class ParserCode
         return $groupCode;
     }
 
-    public
-    function visitSequence(DOMElement $node, $consumeIfTerminal = false)
+    protected function visitSequence(DOMElement $node, $consumeIfTerminal = false)
     {
         /** @var TextBlock $childCode */
         $code = CodeFactory::create("text-block");
@@ -296,8 +295,7 @@ class ParserCode
         return $code;
     }
 
-    public
-    function visitRepeat(DOMElement $node)
+    protected function visitRepeat(DOMElement $node)
     {
         /** @var TextBlock $childCode */
         $code = CodeFactory::create("text-block");
@@ -346,8 +344,7 @@ class ParserCode
         return $code;
     }
 
-    public
-    function visitOption(DOMElement $node)
+    protected function visitOption(DOMElement $node)
     {
         /** @var TextBlock $childCode */
         $code = CodeFactory::create("text-block");
@@ -385,8 +382,7 @@ class ParserCode
         return $code;
     }
 
-    public
-    function visitChoice(DOMElement $node)
+    protected function visitChoice(DOMElement $node)
     {
         $childList = $this->helper->findFirstLeaf($node);
 
@@ -395,8 +391,7 @@ class ParserCode
         return $code;
     }
 
-    public
-    function visitIdentifier(DOMElement $node)
+    protected function visitIdentifier(DOMElement $node)
     {
         $nameCode = $this->getNameCode($node);
 
@@ -417,8 +412,7 @@ class ParserCode
         return $code;
     }
 
-    public
-    function visitTokenid(DOMElement $node, $consumeIfTerminal = false)
+    protected function visitTokenid(DOMElement $node, $consumeIfTerminal = false)
     {
         $nameCode = $this->getNameCode($node);
 
@@ -436,8 +430,7 @@ class ParserCode
         return $code;
     }
 
-    public
-    function visitTerminal(DOMElement $node, $consumeIfTerminal = false)
+    protected function visitTerminal(DOMElement $node, $consumeIfTerminal = false)
     {
         /** @var TextBlock $code */
         $code = CodeFactory::create("text-block");
@@ -481,8 +474,7 @@ class ParserCode
         return $code;
     }
 
-    public
-    function visitUserdef(DOMElement $node)
+    protected function visitUserdef(DOMElement $node)
     {
         $nameCode = $this->getNameCode($node);
 
@@ -491,17 +483,7 @@ class ParserCode
         return new TextBlock();
     }
 
-    private
-    function findInternalNodes()
-    {
-        $identifiers = $this->dom->getElementsByTagName(Type::IDENTIFIER);
-        foreach ($identifiers as $identifier) {
-            $this->markRule($identifier);
-        }
-    }
-
-    private
-    function findRuleTypes()
+    private function findRuleTypes()
     {
         $rules = $this->dom->getElementsByTagName(Type::RULE);
         foreach ($rules as $rule) {
@@ -514,8 +496,15 @@ class ParserCode
         }
     }
 
-    private
-    function markRule(DOMElement $element)
+    private function findInternalNodes()
+    {
+        $identifiers = $this->dom->getElementsByTagName(Type::IDENTIFIER);
+        foreach ($identifiers as $identifier) {
+            $this->markRule($identifier);
+        }
+    }
+
+    private function markRule(DOMElement $element)
     {
         $parent = $element->parentNode;
         if ($parent->tagName == Type::RULE) {
@@ -526,8 +515,7 @@ class ParserCode
         $this->markRule($parent);
     }
 
-    private
-    function convertValue(string $type, string $value)
+    private function convertValue(string $type, string $value)
     {
         switch ($type) {
             case "IDENT":
@@ -551,8 +539,7 @@ class ParserCode
         return "Keywords::K_" . strtoupper(trim($ident, '"'));
     }
 
-    private
-    function getNameCode(DOMElement $node)
+    private function getNameCode(DOMElement $node)
     {
         $codeText = "";
         if ($node->hasAttribute("name") && !$this->aliasType && $this->currentType != "bool") {
@@ -562,8 +549,7 @@ class ParserCode
         return $codeText;
     }
 
-    private
-    function addAssignCode(DOMElement $node, TextBlock $code)
+    private function addAssignCode(DOMElement $node, TextBlock $code)
     {
         if ($node->hasAttribute("name") && $this->currentVar && !$this->ruleTypeIsBasic) {
             $varName = ident_to_varname($node->getAttribute("name"));

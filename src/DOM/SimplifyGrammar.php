@@ -89,7 +89,7 @@ class SimplifyGrammar
         } // endfor
 
         if ($stop_on_error) {
-            cdt_fatal_error("Some gramatical error was found during convertion process. STOP.");
+            Log::critical("Some gramatical error was found during convertion process. STOP.");
         }
 
         return $this->dom;

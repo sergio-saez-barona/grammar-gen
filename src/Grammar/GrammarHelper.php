@@ -12,6 +12,8 @@ class GrammarHelper
 {
     private $rules = [];
 
+    private $processedRules = [];
+
     /**
      * GrammarHelper constructor.
      */
@@ -25,21 +27,53 @@ class GrammarHelper
         } // endfor
     }
 
+    public function clearProcessedRules()
+    {
+        $this->processedRules = [];
+    }
+
     public function findFirstLeaf(DOMElement $node): ?CheckTree
     {
+        $name = ($node->getAttribute("name")) ?: "'" . $node->getAttribute("value") . "'";
+        $name = (trim($name, "'")) ? $name : "<" . $node->getAttribute("nodeId") . ">";
+        Log::debug("{$node->tagName} : {$name}");
+        Log::incTab();
+
         $method = "findFirstLeaf" . ucfirst($node->tagName);
         if (method_exists($this, $method)) {
-            return $this->$method($node);
+            $value = $this->$method($node);
+            Log::decTab();
+            return $value;
         } else {
             Log::critical("Method '$method' not defined");
         }
+
+        Log::decTab();
 
         return null;
     }
 
     public function findFirstLeafRule(DOMElement $node): CheckTree
     {
-        return $this->findFirstLeaf($node->firstChild);
+        $ruleName = $node->getAttribute("name");
+
+        if (isset($this->processedRules[$ruleName])) {
+            $value = $this->processedRules[$ruleName];
+        } else {
+            // To avoid recurssion problems
+            $value = new CheckTree();
+            $value->setIncomplete(true);
+            $this->processedRules[$ruleName] = $value;
+
+            try {
+                $value = $this->findFirstLeaf($node->firstChild);
+                $this->processedRules[$ruleName] = $value;
+            } catch (\Exception $exception) {
+                Log::critical("In rule '{$ruleName}'\n\t" . $exception->getMessage());
+            }
+        }
+
+        return $value;
     }
 
     public function findFirstLeafGroup(DOMElement $node): CheckTree
@@ -53,6 +87,9 @@ class GrammarHelper
 
         foreach ($node->childNodes as $child) {
             $childList = $this->findFirstLeaf($child);
+            if ($childList->isIncomplete())
+                break;
+
             $list->appendTree($childList);
 
             if ($childList->isTerminal()) {
@@ -108,7 +145,7 @@ class GrammarHelper
         $value = $node->getAttribute("value");
         $rule = $this->rules[$value];
 
-        return $this->findFirstLeafRule($rule);
+        return $this->findFirstLeaf($rule);
     }
 
     public function findFirstLeafTokenid(DOMElement $node): CheckTree

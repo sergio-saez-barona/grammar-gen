@@ -21,6 +21,7 @@ use ItiCps\Support\Facades\Log;
 abstract class IGrammarCommand extends Command
 {
     protected $options;
+    protected $parser;
 
     protected $filters = [
         "expand" => ExpandGrammar::class,
@@ -58,27 +59,10 @@ abstract class IGrammarCommand extends Command
         Terminal::println("Parsing EBNF grammar from '{$filename}' ...", Terminal::Blue);
         Log::incTab();
 
-//        /* Read input file */
-//        $input = file_get_contents($filename);
-//
-//        if (false === $input || empty($input)) {
-//            Log::critical("Content from EBNF file '{$filename}' cannot be read!");
-//        } /* endif */
-//
-//        /* Parse EBNF grammar */
-//        $dom = null;
-//        $scanner = new Scanner($input, $filename);
-//        $parser = new Parser($scanner);
-//        try {
-//            $dom = $parser->parse();
-//        } catch (\Exception $e) {
-//            Log::critical($e->getMessage());
-//        }
-
         $dom = null;
-        $parser = new Parser();
+        $this->parser = new Parser();
         try {
-            $dom = $parser->parseFile($filename);
+            $dom = $this->parser->parseFile($filename);
         } catch (\Exception $e) {
             Log::critical($e->getMessage());
         }
@@ -99,5 +83,9 @@ abstract class IGrammarCommand extends Command
         }
 
         return $dom;
+    }
+
+    protected function getCatalog() {
+        return (!is_null($this->parser)) ? $this->parser->getCatalog() : null;
     }
 }
