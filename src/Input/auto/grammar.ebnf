@@ -1,5 +1,5 @@
 
-syntax ::= { rule }* .
+syntax      ::= { rule }* .
 
 rule        ::= IDENT type '::=' expression '.' .
 

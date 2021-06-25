@@ -37,6 +37,14 @@ class TokenNodeItem
         return $this->next;
     }
 
+    /**
+     * @param SyntaxItem|null $next
+     */
+    public function setNext(?SyntaxItem $next)
+    {
+        $this->next = $next;
+    }
+
     public function addToken(SyntaxToken $token) {
         if (is_null($this->next)) {
             $this->next = new SyntaxItem();

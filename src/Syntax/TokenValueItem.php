@@ -10,8 +10,8 @@ class TokenValueItem
 {
     private string $value;
 
-    /** @var TokenNodeItem[] $nodes */
-    private $nodes = [];
+    /** @var TokenNodeItem[] $nodeItems */
+    private $nodeItems = [];
 
     /**
      * TokenValueItem constructor.
@@ -20,7 +20,7 @@ class TokenValueItem
     public function __construct(string $value)
     {
         $this->value = $value;
-        $this->nodes = [];
+        $this->nodeItems = [];
     }
 
     /**
@@ -34,9 +34,9 @@ class TokenValueItem
     /**
      * @return TokenNodeItem[]
      */
-    public function getNodes(): array
+    public function getNodeItems(): array
     {
-        return $this->nodes;
+        return $this->nodeItems;
     }
 
     public function addToken(SyntaxToken $token) {
@@ -44,8 +44,8 @@ class TokenValueItem
             Log::critical("Adding an invalid token value '{$token->getValue()}' to a value item '{$this->value}'");
         }
 
-        if (!isset($this->nodes[$token->getNodeId()])) {
-            $this->nodes[$token->getNodeId()] = new TokenNodeItem($token->getNodeId());
+        if (!isset($this->nodeItems[$token->getNodeId()])) {
+            $this->nodeItems[$token->getNodeId()] = new TokenNodeItem($token->getNodeId());
         }
     }
 }

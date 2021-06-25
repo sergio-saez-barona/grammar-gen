@@ -16,11 +16,11 @@ class SyntaxToken
      * @param string $value
      * @param string $nodeId
      */
-    public function __construct(string $type, string $value, \DOMElement $node)
+    public function __construct(string $type, string $value, string $nodeId)
     {
         $this->type = $type;
         $this->value = $value;
-        $this->nodeId = $node->getAttribute("nodeId");
+        $this->nodeId = $nodeId;
     }
 
     /**

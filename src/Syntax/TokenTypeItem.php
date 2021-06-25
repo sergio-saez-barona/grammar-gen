@@ -10,8 +10,8 @@ class TokenTypeItem
 {
     private string $type;
 
-    /** @var TokenValueItem[] $values */
-    private $values = [];
+    /** @var TokenValueItem[] $valueItems */
+    private $valueItems = [];
 
     /**
      * TokenTypeItem constructor.
@@ -20,7 +20,7 @@ class TokenTypeItem
     public function __construct(string $type)
     {
         $this->type = $type;
-        $this->values = [];
+        $this->valueItems = [];
     }
 
     /**
@@ -34,9 +34,9 @@ class TokenTypeItem
     /**
      * @return TokenValueItem[]
      */
-    public function getValues(): array
+    public function getValueItems(): array
     {
-        return $this->values;
+        return $this->valueItems;
     }
 
     public function addToken(SyntaxToken $token)
@@ -45,10 +45,10 @@ class TokenTypeItem
             Log::critical("Adding an invalid token type '{$token->getType()}' to a token item '{$this->type}'");
         }
 
-        if (!isset($this->values[$token->getValue()])) {
-            $this->values[$token->getValue()] = new TokenValueItem($token->getValue());
+        if (!isset($this->valueItems[$token->getValue()])) {
+            $this->valueItems[$token->getValue()] = new TokenValueItem($token->getValue());
         }
 
-        $this->values[$token->getValue()]->addToken($token);
+        $this->valueItems[$token->getValue()]->addToken($token);
     }
 }

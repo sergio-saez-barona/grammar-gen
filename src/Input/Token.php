@@ -19,7 +19,7 @@ class Token
     // Other application specific tokens
     const TOKENID = 11;
 
-    static private $name = [
+    static public $name = [
         Token::IDENT => "IDENT",
         Token::NUMBER => "NUMBER",
         Token::STRING => "STRING",
