@@ -3,7 +3,6 @@
 
 namespace IGrammar\Syntax;
 
-use ItiCps\Support\Facades\Log;
 use IGrammar\Input\Token;
 
 class SyntaxItem
@@ -19,17 +18,9 @@ class SyntaxItem
             $this->typeItems[$token->getType()] = new TokenTypeItem($token->getType());
         }
 
-        switch ($token->getType()) {
-            case Token::EMPTY:
-                $this->hasEmpty = true;
-                break;
-            default:
-                $this->typeItems[$token->getType()]->addToken($token);
-                break;
-        }
+        $this->typeItems[$token->getType()]->addToken($token);
     }
-
-
+    
     /**
      * @return bool
      */
@@ -60,7 +51,7 @@ class SyntaxItem
      *
      * @return SyntaxToken[]
      */
-    public function getTokens() : array
+    public function getTokens(): array
     {
         $tokens = [];
         foreach ($this->getTypeItems() as $typeItem) {
@@ -80,8 +71,9 @@ class SyntaxItem
      *
      * @param SyntaxItem $item
      */
-    public function mergeItem(SyntaxItem $item) {
-        foreach($item->getTokens() as $token) {
+    public function mergeItem(SyntaxItem $item)
+    {
+        foreach ($item->getTokens() as $token) {
             $this->addToken($token);
         }
     }

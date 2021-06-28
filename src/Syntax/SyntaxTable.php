@@ -1,6 +1,5 @@
 <?php
 
-
 namespace IGrammar\Syntax;
 
 use IGrammar\DOM\DOMVisitor;
@@ -37,10 +36,40 @@ class SyntaxTable
 
     public function computeFirst()
     {
+        // Resolve all rules
         $rules = $this->dom->getElementsByTagName(Type::RULE);
         foreach ($rules as $rule) {
+            $name = $rule->getAttribute("name");
+            if (isset($this->rules[$name])) {
+                Log::debug("SKIP. Rule '$name' is already solved");
+                // This rule is already solved
+                continue;
+            }
+
+            Log::debug("BEGIN Rule '$name'");
+            Log::incTab();
+
+            // This rules is in-progress
+            $this->rules[$name] = null;
             $this->process->visit($rule);
+
+            Log::decTab();
+            Log::debug("END Rule '$name'");
         } // endfor
+
+        // Resolve the pending identifiers
+        $identifiers = $this->dom->getElementsByTagName(Type::IDENTIFIER);
+        foreach ($identifiers as $ident) {
+            $nodeId = $ident->getAttribute("nodeId");
+            $identSyntax = $this->nodes[$nodeId] ?? null;
+
+            if (is_null($identSyntax)) {
+                $name = $ident->getAttribute("value");
+                $this->nodes[$nodeId] = $this->rules[$name];
+            }
+
+        } // endfor
+
     }
 
     public function findRuleSyntax(string $name)
@@ -48,9 +77,51 @@ class SyntaxTable
         return $this->rules[$name] ?? null;
     }
 
+    /**
+     * @param DOMElement $node
+     * @return SyntaxItem|null
+     */
     public function getNodeSyntax(DOMElement $node): ?SyntaxItem
     {
-        return $this->nodes[$node->getAttribute("nodeId")] ?? null;
+        $nodeId = $node->getAttribute("nodeId");
+
+        if ($node->tagName == Type::IDENTIFIER && !isset($this->nodes[$nodeId])) {
+            // The referred rule is not resolved yet, but it is needed
+
+            $name = $node->getAttribute("value");
+            // Log::debug("Resolving '$name'");
+
+            if (array_key_exists($name, $this->rules) && is_null($this->rules[$name])) {
+                // The required identifier refers a rule that is already marked as ongoing,
+                //  so  some kind of recursion is present
+                Log::critical($node->getAttribute("position") .
+                    ": The grammar is left recursive on rule '$name'.\nLook into the DOM file to locate the problem!");
+            }
+
+            // To allow recursion detection
+            $this->rules[$name] = null;
+
+            $nodeList = $this->xpath->query("/syntax/rule[@id='$name']");
+            if ($nodeList->count() == 0) {
+                Log::critical($node->getAttribute("position") . ": Rule '$name' not found!");
+            }
+
+            /** @var DOMElement $rule */
+            $rule = $nodeList->item(0);
+
+            Log::debug("BEGIN Rule '$name'");
+            Log::incTab();
+            // Resolve the rule syntax first
+            $this->process->visit($rule);
+            Log::decTab();
+            Log::debug("END Rule '$name'");
+
+            $ruleSyntax = $this->rules[$name];
+
+            $this->nodes[$nodeId] = $ruleSyntax;
+        }
+
+        return $this->nodes[$nodeId] ?? null;
     }
 
     /**
@@ -64,10 +135,6 @@ class SyntaxTable
     public function visitRule(DOMElement $node)
     {
         $name = $node->getAttribute("name");
-        if (isset($this->rules[$name]) && !is_null($this->rules[$name])) {
-            // This rule is already solved
-            return;
-        }
 
         // Visitor pattern ensures that child nodes are visited first
         $firstChildSyntax = $this->getNodeSyntax($node->firstChild);
@@ -162,24 +229,13 @@ class SyntaxTable
 
     public function visitIdentifier(DOMElement $node)
     {
+        // Get the name of the non-terminal
         $name = $node->getAttribute("value");
 
-        if (isset($this->rules[$name])) {
-            if (is_null($this->rules[$name])) {
-                Log::critical("The grammar is left recursive on rule '$name'.\nLook into the DOM file to locate the problem!");
-            }
-        } else {
-            // To allow recursion detection
-            $this->rules[$name] = null;
+        // If the rule is not resolved yet, then it is pending=null
+        $ruleSyntax = $this->rules[$name] ?? null;
 
-            /** @var DOMElement $rule */
-            $rule = $this->xpath->query("/syntax/rule[@id='$name']")->item(0);
-
-            // Resolve rule's first set
-            $this->process->visit($rule);
-        }
-
-        $this->setNode($node, $this->rules[$name]);
+        $this->setNode($node, $ruleSyntax);
     }
 
     public function visitTokenId(DOMElement $node)
@@ -220,7 +276,7 @@ class SyntaxTable
         $this->setNode($node, $terminalItem);
     }
 
-    public function setNode(DOMElement $node, SyntaxItem $value)
+    public function setNode(DOMElement $node, ?SyntaxItem $value)
     {
         $nodeId = $node->getAttribute("nodeId");
         $this->nodes[$nodeId] = $value;

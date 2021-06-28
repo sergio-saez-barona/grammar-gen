@@ -107,7 +107,7 @@
             "source": {
                 "type": "git",
                 "url": "git@gitlab.iti.upv.es:cps/repositories/php-fast-code.git",
-                "reference": "46530ccea7ec0a36c36a13aca362761b76d80340"
+                "reference": "548b8ec4619a70418160f8d1faf04a4835f77711"
             },
             "require": {
                 "iticps/appsupport": "dev-master"
@@ -121,7 +121,7 @@
                     "ItiCps\\Test\\Code\\": "test/Code"
                 }
             },
-            "time": "2021-05-05T19:01:46+00:00"
+            "time": "2021-06-22T15:16:38+00:00"
         },
         {
             "name": "phpoption/phpoption",
@@ -578,5 +578,5 @@
         "ext-dom": "*"
     },
     "platform-dev": [],
-    "plugin-api-version": "2.1.0"
+    "plugin-api-version": "2.0.0"
 }

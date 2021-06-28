@@ -5,6 +5,7 @@ namespace App\Commands;
 
 
 use App\Console;
+use IGrammar\Syntax\SyntaxTable;
 use ItiCps\Support\Facades\Log;
 use IGrammar\DOM\CheckGrammar;
 
@@ -45,6 +46,9 @@ class CheckCommand extends IGrammarCommand
         $grammarfile = $args[0];
 
         $dom = $this->parseGrammar($grammarfile);
+
+        $syntax = new SyntaxTable($dom);
+        $syntax->computeFirst();
 
         $checker = new CheckGrammar($dom);
         $report = $checker->getReport();

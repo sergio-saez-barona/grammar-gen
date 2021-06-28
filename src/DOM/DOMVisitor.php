@@ -85,7 +85,7 @@ class DOMVisitor
     {
         echo str_repeat("   ", $this->depth);
         $name = ($node->hasAttribute("name")) ? $node->getAttribute("name") : $node->getAttribute("value");
-        echo "$str " . $node->tagName . ".$name\n";
+        echo "$str " . $node->tagName . " '$name'\n";
     }
 
 }
