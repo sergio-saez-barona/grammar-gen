@@ -12,16 +12,12 @@ use IGrammar\DOM\CheckGrammar;
 class CheckCommand extends IGrammarCommand
 {
 
-    private $langs = [];
-
     /**
      * Code constructor.
      */
     public function __construct()
     {
         parent::__construct();
-
-        $this->langs = load_config("lang");
 
         $this->setName("check");
         $this->setDescription("Checks that he provided EBNF grammar is correct");
@@ -48,7 +44,7 @@ class CheckCommand extends IGrammarCommand
         $dom = $this->parseGrammar($grammarfile);
 
         $syntax = new SyntaxTable($dom);
-        $syntax->computeFirst();
+        $syntax->computeSyntax();
 
         $checker = new CheckGrammar($dom);
         $report = $checker->getReport();

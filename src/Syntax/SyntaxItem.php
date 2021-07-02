@@ -8,9 +8,9 @@ use IGrammar\Input\Token;
 class SyntaxItem
 {
     /** @var TokenTypeItem[] */
-    private $typeItems = [];
+    private array $typeItems = [];
 
-    private $hasEmpty = false;
+    private bool $hasEmpty = false;
 
     public function addToken(SyntaxToken $token)
     {
@@ -77,4 +77,13 @@ class SyntaxItem
             $this->addToken($token);
         }
     }
+
+    public function __clone()
+    {
+        foreach ($this->typeItems as &$value) {
+            $value = clone $value;
+        }
+    }
+
+
 }

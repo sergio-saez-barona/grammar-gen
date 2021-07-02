@@ -9,6 +9,7 @@ use DOMElement;
 use DOMXPath;
 use IGrammar\Input\Token;
 use ItiCps\Support\Facades\Log;
+use Psr\Log\LogLevel;
 
 class SyntaxTable
 {
@@ -25,7 +26,16 @@ class SyntaxTable
     private $rules = [];
 
     /** @var SyntaxItem[] */
-    private $nodes = [];
+    private $syntax = [];
+
+    /** @var SyntaxItem[] */
+    private $firstItems = [];
+
+    /** @var SyntaxItem[] */
+    private $nextItems = [];
+
+    /** @var string[] */
+    private $nextAlias = [];
 
     public function __construct(DOMDocument $dom)
     {
@@ -34,94 +44,20 @@ class SyntaxTable
         $this->xpath = new DOMXPath($dom);
     }
 
-    public function computeFirst()
+    public function computeSyntax()
     {
-        // Resolve all rules
-        $rules = $this->dom->getElementsByTagName(Type::RULE);
-        foreach ($rules as $rule) {
-            $name = $rule->getAttribute("name");
-            if (isset($this->rules[$name])) {
-                Log::debug("SKIP. Rule '$name' is already solved");
-                // This rule is already solved
-                continue;
-            }
-
-            Log::debug("BEGIN Rule '$name'");
-            Log::incTab();
-
-            // This rules is in-progress
-            $this->rules[$name] = null;
-            $this->process->visit($rule);
-
-            Log::decTab();
-            Log::debug("END Rule '$name'");
-        } // endfor
-
-        // Resolve the pending identifiers
-        $identifiers = $this->dom->getElementsByTagName(Type::IDENTIFIER);
-        foreach ($identifiers as $ident) {
-            $nodeId = $ident->getAttribute("nodeId");
-            $identSyntax = $this->nodes[$nodeId] ?? null;
-
-            if (is_null($identSyntax)) {
-                $name = $ident->getAttribute("value");
-                $this->nodes[$nodeId] = $this->rules[$name];
-            }
-
-        } // endfor
-
+        $this->resolveInitialSyntax();
+        $this->setFirstItems();
     }
 
-    public function findRuleSyntax(string $name)
-    {
-        return $this->rules[$name] ?? null;
-    }
 
     /**
-     * @param DOMElement $node
+     * @param string $name
      * @return SyntaxItem|null
      */
-    public function getNodeSyntax(DOMElement $node): ?SyntaxItem
+    public function findRuleSyntax(string $name): ?SyntaxItem
     {
-        $nodeId = $node->getAttribute("nodeId");
-
-        if ($node->tagName == Type::IDENTIFIER && !isset($this->nodes[$nodeId])) {
-            // The referred rule is not resolved yet, but it is needed
-
-            $name = $node->getAttribute("value");
-            // Log::debug("Resolving '$name'");
-
-            if (array_key_exists($name, $this->rules) && is_null($this->rules[$name])) {
-                // The required identifier refers a rule that is already marked as ongoing,
-                //  so  some kind of recursion is present
-                Log::critical($node->getAttribute("position") .
-                    ": The grammar is left recursive on rule '$name'.\nLook into the DOM file to locate the problem!");
-            }
-
-            // To allow recursion detection
-            $this->rules[$name] = null;
-
-            $nodeList = $this->xpath->query("/syntax/rule[@id='$name']");
-            if ($nodeList->count() == 0) {
-                Log::critical($node->getAttribute("position") . ": Rule '$name' not found!");
-            }
-
-            /** @var DOMElement $rule */
-            $rule = $nodeList->item(0);
-
-            Log::debug("BEGIN Rule '$name'");
-            Log::incTab();
-            // Resolve the rule syntax first
-            $this->process->visit($rule);
-            Log::decTab();
-            Log::debug("END Rule '$name'");
-
-            $ruleSyntax = $this->rules[$name];
-
-            $this->nodes[$nodeId] = $ruleSyntax;
-        }
-
-        return $this->nodes[$nodeId] ?? null;
+        return $this->rules[$name] ?? null;
     }
 
     /**
@@ -140,7 +76,7 @@ class SyntaxTable
         $firstChildSyntax = $this->getNodeSyntax($node->firstChild);
         $this->rules[$name] = $firstChildSyntax;
 
-        $this->setNode($node, $firstChildSyntax);
+        $this->setNodeSyntax($node, $firstChildSyntax);
     }
 
     public function visitChoice(DOMElement $node)
@@ -160,12 +96,12 @@ class SyntaxTable
         }
 
         if ($emptyCount > 1) {
-            Log::critical("More than one empty choice in choice '{$nodeId}'.\nThe grammar is ambiguous.\nLook into the DOM file to locate the problem!");
+            Log::critical("More than one empty option in choice '{$nodeId}'.\nThe grammar is ambiguous.\nLook into the DOM file to locate the problem!");
         } elseif ($emptyCount == 1) {
             $choiceItem->setEmpty(true);
         }
 
-        $this->setNode($node, $choiceItem);
+        $this->setNodeSyntax($node, $choiceItem);
     }
 
     public function visitRepeat(DOMElement $node)
@@ -184,7 +120,7 @@ class SyntaxTable
             $repeatItem->setEmpty(true);
         }
 
-        $this->setNode($node, $repeatItem);
+        $this->setNodeSyntax($node, $repeatItem);
     }
 
     public function visitOption(DOMElement $node)
@@ -195,14 +131,14 @@ class SyntaxTable
         // Adds an empty token since the first child is optional
         $optionItem->setEmpty(true);
 
-        $this->setNode($node, $optionItem);
+        $this->setNodeSyntax($node, $optionItem);
     }
 
     public function visitGroup(DOMElement $node)
     {
         $groupItem = $this->getNodeSyntax($node->firstChild);
 
-        $this->setNode($node, $groupItem);
+        $this->setNodeSyntax($node, $groupItem);
     }
 
     public function visitSequence(DOMElement $node)
@@ -224,7 +160,7 @@ class SyntaxTable
 
         $sequenceItem->setEmpty($hasEmpty);
 
-        $this->setNode($node, $sequenceItem);
+        $this->setNodeSyntax($node, $sequenceItem);
     }
 
     public function visitIdentifier(DOMElement $node)
@@ -235,7 +171,7 @@ class SyntaxTable
         // If the rule is not resolved yet, then it is pending=null
         $ruleSyntax = $this->rules[$name] ?? null;
 
-        $this->setNode($node, $ruleSyntax);
+        $this->setNodeSyntax($node, $ruleSyntax);
     }
 
     public function visitTokenId(DOMElement $node)
@@ -252,7 +188,7 @@ class SyntaxTable
 
         $tokenIdItem->addToken($newToken);
 
-        $this->setNode($node, $tokenIdItem);
+        $this->setNodeSyntax($node, $tokenIdItem);
     }
 
     public function visitTerminal(DOMElement $node)
@@ -273,12 +209,125 @@ class SyntaxTable
 
         $terminalItem->addToken($terminalToken);
 
-        $this->setNode($node, $terminalItem);
+        $this->setNodeSyntax($node, $terminalItem);
     }
 
-    public function setNode(DOMElement $node, ?SyntaxItem $value)
+    private function setNodeSyntax(DOMElement $node, ?SyntaxItem $value)
     {
         $nodeId = $node->getAttribute("nodeId");
-        $this->nodes[$nodeId] = $value;
+        $this->syntax[$nodeId] = $value;
+    }
+
+    /**
+     * @param DOMElement $node
+     * @return SyntaxItem
+     */
+    private function getNodeSyntax(DOMElement $node): SyntaxItem
+    {
+        $nodeId = $node->getAttribute("nodeId");
+
+        if ($node->tagName == Type::IDENTIFIER && !isset($this->syntax[$nodeId])) {
+            // The referred rule is not resolved yet, but it is needed
+
+            $name = $node->getAttribute("value");
+            // Log::debug("Resolving '$name'");
+
+            if (array_key_exists($name, $this->rules) && is_null($this->rules[$name])) {
+                // The required identifier references a rule that is already marked as ongoing,
+                //  so some kind of recursion exists
+                Log::critical($node->getAttribute("position") .
+                    ": The grammar is left recursive on rule '$name'.\nLook into the DOM file to locate the problem!");
+            }
+
+            // To allow recursion detection
+            $this->rules[$name] = null;
+
+            $nodeList = $this->xpath->query("/syntax/rule[@id='$name']");
+            if ($nodeList->count() == 0) {
+                Log::critical($node->getAttribute("position") . ": Rule '$name' not found!");
+            }
+
+            /** @var DOMElement $rule */
+            $rule = $nodeList->item(0);
+
+            Log::debug("BEGIN Rule '$name'");
+            Log::incTab(LogLevel::DEBUG);
+            // Resolve the rule syntax first
+            $this->process->visit($rule);
+            Log::decTab(LogLevel::DEBUG);
+            Log::debug("END Rule '$name'");
+
+            $this->syntax[$nodeId] = $this->rules[$name];
+        }
+
+        if (!isset($this->syntax[$nodeId])) {
+            Log::critical($node->getAttribute("position") . ": Node '$nodeId' cannot be resolved!");
+        }
+
+        return $this->syntax[$nodeId];
+    }
+
+    /**
+     * Resolve the initial syntax items for each grammar node.
+     * It considers it is a LL(1) grammar.
+     * Otherwise, the required additional syntax info is computed in a another step.
+     */
+    private function resolveInitialSyntax(): void
+    {
+        // Resolve all rules
+        $rules = $this->dom->getElementsByTagName(Type::RULE);
+        foreach ($rules as $rule) {
+            $name = $rule->getAttribute("name");
+            if (isset($this->rules[$name])) {
+                Log::debug("SKIP. Rule '$name' is already solved");
+                // This rule is already solved
+                continue;
+            }
+
+            Log::debug("BEGIN Rule '$name'");
+            Log::incTab(LogLevel::DEBUG);
+
+            // This rule is in-progress
+            $this->rules[$name] = null;
+            $this->process->visit($rule);
+
+            Log::decTab(LogLevel::DEBUG);
+            Log::debug("END Rule '$name'");
+        }
+
+        // Resolve the pending identifiers
+        $this->resolvePendingIdentifiers();
+    }
+
+    /**
+     * Identifiers that have not been required when resolving the rules are solved now.
+     */
+    private function resolvePendingIdentifiers(): void
+    {
+        $identifiers = $this->dom->getElementsByTagName(Type::IDENTIFIER);
+        foreach ($identifiers as $ident) {
+            $nodeId = $ident->getAttribute("nodeId");
+            $identSyntax = $this->syntax[$nodeId] ?? null;
+
+            if (is_null($identSyntax)) {
+                $name = $ident->getAttribute("value");
+                if (!isset($this->rules[$name])) {
+                    Log::critical($ident->getAttribute("position") . ": Rule '$name' not found!");
+                }
+                $this->syntax[$nodeId] = $this->rules[$name];
+            }
+
+        } // endfor
+    }
+
+    /**
+     * After computing initial syntax items, these are established as the firstItems.
+     * Clone is used as the syntax items are going to be modified if a LL(k) is required.
+     */
+    private function setFirstItems()
+    {
+        foreach ($this->syntax as $nodeId => $item) {
+            $this->firstItems[$nodeId] = clone $item;
+        }
     }
 }

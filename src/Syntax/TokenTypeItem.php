@@ -11,7 +11,7 @@ class TokenTypeItem
     private string $type;
 
     /** @var TokenValueItem[] $valueItems */
-    private $valueItems = [];
+    private array $valueItems;
 
     /**
      * TokenTypeItem constructor.
@@ -51,4 +51,12 @@ class TokenTypeItem
 
         $this->valueItems[$token->getValue()]->addToken($token);
     }
+
+    public function __clone()
+    {
+        foreach ($this->valueItems as &$value) {
+            $value = clone $value;
+        }
+    }
+
 }

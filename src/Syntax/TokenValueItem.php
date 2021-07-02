@@ -11,7 +11,7 @@ class TokenValueItem
     private string $value;
 
     /** @var TokenNodeItem[] $nodeItems */
-    private $nodeItems = [];
+    private array $nodeItems;
 
     /**
      * TokenValueItem constructor.
@@ -46,6 +46,13 @@ class TokenValueItem
 
         if (!isset($this->nodeItems[$token->getNodeId()])) {
             $this->nodeItems[$token->getNodeId()] = new TokenNodeItem($token->getNodeId());
+        }
+    }
+
+    public function __clone()
+    {
+        foreach ($this->nodeItems as &$value) {
+            $value = clone $value;
         }
     }
 }
