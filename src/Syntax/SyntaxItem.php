@@ -56,7 +56,7 @@ class SyntaxItem
         $tokens = [];
         foreach ($this->getTypeItems() as $typeItem) {
             foreach ($typeItem->getValueItems() as $valueItem) {
-                foreach ($valueItem->getNodeItems() as $nodeItem) {
+                foreach ($valueItem->getNodeIds() as $nodeItem) {
                     $tokens[] = new SyntaxToken($typeItem->getType(), $valueItem->getValue(), $nodeItem->getNodeId());
                 }
             }

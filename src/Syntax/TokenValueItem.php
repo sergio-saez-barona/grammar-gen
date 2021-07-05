@@ -3,15 +3,17 @@
 
 namespace IGrammar\Syntax;
 
-
 use ItiCps\Support\Facades\Log;
 
 class TokenValueItem
 {
     private string $value;
 
-    /** @var TokenNodeItem[] $nodeItems */
-    private array $nodeItems;
+    /** @var string[] $nodeIds */
+    private array $nodeIds;
+
+    /** @var SyntaxItem|null $next */
+    private $next = null;
 
     /**
      * TokenValueItem constructor.
@@ -20,7 +22,8 @@ class TokenValueItem
     public function __construct(string $value)
     {
         $this->value = $value;
-        $this->nodeItems = [];
+        $this->nodeIds = [];
+        $this->next = new SyntaxItem(); // Empty item
     }
 
     /**
@@ -32,27 +35,29 @@ class TokenValueItem
     }
 
     /**
-     * @return TokenNodeItem[]
+     * @return string[]
      */
-    public function getNodeItems(): array
+    public function getNodeIds(): array
     {
-        return $this->nodeItems;
+        return $this->nodeIds;
     }
 
-    public function addToken(SyntaxToken $token) {
+    /**
+     * @return SyntaxItem
+     */
+    public function getNext(): SyntaxItem
+    {
+        return $this->next;
+    }
+
+    public function addToken(SyntaxToken $token)
+    {
         if ($this->value != $token->getValue()) {
             Log::critical("Adding an invalid token value '{$token->getValue()}' to a value item '{$this->value}'");
         }
 
-        if (!isset($this->nodeItems[$token->getNodeId()])) {
-            $this->nodeItems[$token->getNodeId()] = new TokenNodeItem($token->getNodeId());
-        }
+        // Element are unique
+        $this->nodeIds[$token->getNodeId()] = $token->getNodeId();
     }
 
-    public function __clone()
-    {
-        foreach ($this->nodeItems as &$value) {
-            $value = clone $value;
-        }
-    }
 }

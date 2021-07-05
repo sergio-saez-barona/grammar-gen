@@ -34,8 +34,8 @@ class SyntaxTable
     /** @var SyntaxItem[] */
     private $nextItems = [];
 
-    /** @var string[] */
-    private $nextAlias = [];
+    /** @var string[][] */
+    private array $nextAlias = [];
 
     public function __construct(DOMDocument $dom)
     {
@@ -48,8 +48,10 @@ class SyntaxTable
     {
         $this->resolveInitialSyntax();
         $this->setFirstItems();
-    }
+        $this->resolveNextAliases();
 
+        // TODO: Study syntax for LL(k) items
+    }
 
     /**
      * @param string $name
@@ -70,6 +72,7 @@ class SyntaxTable
 
     public function visitRule(DOMElement $node)
     {
+        $nodeId = $node->getAttribute("nodeId");
         $name = $node->getAttribute("name");
 
         // Visitor pattern ensures that child nodes are visited first
@@ -77,6 +80,14 @@ class SyntaxTable
         $this->rules[$name] = $firstChildSyntax;
 
         $this->setNodeSyntax($node, $firstChildSyntax);
+
+        // Next items: Find where this rule is invoked from
+        $nodeList = $this->xpath->query("//identifier[@value='$name']");
+
+        $this->initNextInfo($node);
+        foreach ($nodeList as $identifier) {
+            $this->addNextAlias($node, $identifier->getAttribute("nodeId"));
+        }
     }
 
     public function visitChoice(DOMElement $node)
@@ -102,6 +113,11 @@ class SyntaxTable
         }
 
         $this->setNodeSyntax($node, $choiceItem);
+
+        // Next item alias are the same for all their children
+        foreach ($node->childNodes as $child) {
+            $this->addNextAlias($child, $nodeId);
+        }
     }
 
     public function visitRepeat(DOMElement $node)
@@ -121,10 +137,17 @@ class SyntaxTable
         }
 
         $this->setNodeSyntax($node, $repeatItem);
+
+        // Next item alias for its child
+        $this->addNextAlias($node->firstChild, $nodeId);
+        // As its child is in a loop, the child's first syntax item is also part of the next set
+        $this->addNextItem($node->firstChild, $repeatItem);
     }
 
     public function visitOption(DOMElement $node)
     {
+        $nodeId = $node->getAttribute("nodeId");
+
         // Sets the 'first' from its first child
         $optionItem = $this->getNodeSyntax($node->firstChild);
 
@@ -132,13 +155,21 @@ class SyntaxTable
         $optionItem->setEmpty(true);
 
         $this->setNodeSyntax($node, $optionItem);
+
+        // Next item alias for its child
+        $this->addNextAlias($node->firstChild, $nodeId);
     }
 
     public function visitGroup(DOMElement $node)
     {
+        $nodeId = $node->getAttribute("nodeId");
+
         $groupItem = $this->getNodeSyntax($node->firstChild);
 
         $this->setNodeSyntax($node, $groupItem);
+
+        // Next item alias for its child
+        $this->addNextAlias($node->firstChild, $nodeId);
     }
 
     public function visitSequence(DOMElement $node)
@@ -161,6 +192,8 @@ class SyntaxTable
         $sequenceItem->setEmpty($hasEmpty);
 
         $this->setNodeSyntax($node, $sequenceItem);
+
+        // TODO: Next items ...
     }
 
     public function visitIdentifier(DOMElement $node)
@@ -172,6 +205,9 @@ class SyntaxTable
         $ruleSyntax = $this->rules[$name] ?? null;
 
         $this->setNodeSyntax($node, $ruleSyntax);
+
+        // Leaves do not establish their own next items
+        $this->initNextInfo($node);
     }
 
     public function visitTokenId(DOMElement $node)
@@ -189,6 +225,9 @@ class SyntaxTable
         $tokenIdItem->addToken($newToken);
 
         $this->setNodeSyntax($node, $tokenIdItem);
+
+        // Leaves do not establish their own next items
+        $this->initNextInfo($node);
     }
 
     public function visitTerminal(DOMElement $node)
@@ -210,6 +249,9 @@ class SyntaxTable
         $terminalItem->addToken($terminalToken);
 
         $this->setNodeSyntax($node, $terminalItem);
+
+        // Leaves do not establish their own next items
+        $this->initNextInfo($node);
     }
 
     private function setNodeSyntax(DOMElement $node, ?SyntaxItem $value)
@@ -329,5 +371,55 @@ class SyntaxTable
         foreach ($this->syntax as $nodeId => $item) {
             $this->firstItems[$nodeId] = clone $item;
         }
+    }
+
+    private function resolveNextAliases()
+    {
+        do {
+            $progress = false;
+            $pending = false;
+            foreach ($this->nextAlias as $nodeId => $list) {
+                if (!empty($list)) {
+                    foreach ($list as $alias) {
+                        // If the alias is already solved
+                        if (empty($this->nextAlias[$alias])) {
+                            // The next item of my alias is my next item
+                            $this->nextItems[$nodeId]->mergeItem($this->nextItems[$alias]);
+                            // Remove the alias, as it is already resolved
+                            unset($this->nextAlias[$nodeId][$alias]);
+                            $progress = true;
+                        }
+                    }
+
+                    if (!empty($this->nextAlias[$nodeId])) {
+                        $pending = true;
+                    }
+                }
+            }
+
+            if (!$progress && $pending) {
+                Log::critical("Next items resolutions is blocked");
+            }
+
+        } while ($pending);
+    }
+
+    private function initNextInfo(DOMElement $node)
+    {
+        $nodeId = $node->getAttribute("nodeId");
+        $this->nextAlias[$nodeId] = [];
+        $this->nextItems[$nodeId] = new SyntaxItem();
+    }
+
+    private function addNextAlias(DOMElement $node, string $alias)
+    {
+        $nodeId = $node->getAttribute("nodeId");
+        $this->nextAlias[$nodeId][$alias] = $alias;
+    }
+
+    private function addNextItem(DOMElement $node, SyntaxItem $value)
+    {
+        $nodeId = $node->getAttribute("nodeId");
+        $this->nextItems[$nodeId]->mergeItem($value);
     }
 }
