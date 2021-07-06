@@ -42,14 +42,20 @@ class DOMVisitor
         $this->visitor = $visitor;
     }
 
-    public function visit(DOMElement $node)
+    public function visit(DOMElement $node, string $prefix = "visit")
     {
         $this->depth++;
+        $ucprefix = ucfirst($prefix);
 
         if (self::DEBUG) $this->debug("Entering", $node);
 
-        if (method_exists($this->visitor, "beforeVisit")) {
-            $this->visitor->beforeVisit($node);
+        $beforeMethod = "before{$ucprefix}";
+        $defaultMethod = "default{$ucprefix}";
+        $afterMethod = "after{$ucprefix}";
+        $visitMethod = $prefix . ucfirst($node->tagName);
+
+        if (method_exists($this->visitor, $beforeMethod)) {
+            $this->visitor->$beforeMethod($node);
         } // endif
 
         if ($node->hasChildNodes()) {
@@ -61,21 +67,20 @@ class DOMVisitor
 
             /* Visit children nodes */
             foreach ($node_repeat as $child) {
-                $this->visit($child);
+                $this->visit($child, $prefix);
             } // endfor
         } // endif
 
-        $method = "visit" . ucfirst($node->tagName);
-        if (method_exists($this->visitor, $method)) {
+        if (method_exists($this->visitor, $visitMethod)) {
             if (self::DEBUG) $this->debug("Visiting", $node);
 
-            $this->visitor->$method($node);
-        } elseif (method_exists($this->visitor, "defaultVisit")) {
-            $this->visitor->defaultVisit($node);
+            $this->visitor->$visitMethod($node);
+        } elseif (method_exists($this->visitor, $defaultMethod)) {
+            $this->visitor->$defaultMethod($node);
         } // endif
 
-        if (method_exists($this->visitor, "afterVisit")) {
-            $this->visitor->afterVisit($node);
+        if (method_exists($this->visitor, $afterMethod)) {
+            $this->visitor->$afterMethod($node);
         } // endif
 
         $this->depth--;
@@ -84,7 +89,7 @@ class DOMVisitor
     private function debug($str, $node)
     {
         echo str_repeat("   ", $this->depth);
-        $name = ($node->hasAttribute("name")) ? $node->getAttribute("name") : $node->getAttribute("value");
+        $name = ($node->hasAttribute("name")) ? $node->getAttribute("name") . "(" . $node->getAttribute("nodeId") . ")" : $node->getAttribute("nodeId");
         echo "$str " . $node->tagName . " '$name'\n";
     }
 

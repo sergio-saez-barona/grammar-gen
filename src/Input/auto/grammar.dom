@@ -2,24 +2,21 @@
 <syntax type="ebnf" meta="xis/ebnf v2.0 http://wiki.karmin.ch/ebnf/ gpl3">
   <rule nodeId="rule-1" id="syntax" name="syntax" position="grammar.ebnf:2:1">
     <repeat nodeId="repeat-1" min="0">
-      <choice nodeId="choice-2">
-        <identifier nodeId="identifier-1" value="rule" position="grammar.ebnf:2:14"/>
-        <identifier nodeId="identifier-2" value="token_def" position="grammar.ebnf:2:21"/>
-      </choice>
+      <identifier nodeId="identifier-1" value="rule" position="grammar.ebnf:2:19"/>
     </repeat>
   </rule>
   <rule nodeId="rule-2" id="rule" name="rule" position="grammar.ebnf:4:1">
-    <sequence nodeId="sequence-4">
+    <sequence nodeId="sequence-3">
       <tokenid nodeId="tokenid-1" value="IDENT" position="grammar.ebnf:4:17"/>
-      <identifier nodeId="identifier-3" value="type" position="grammar.ebnf:4:23"/>
+      <identifier nodeId="identifier-2" value="type" position="grammar.ebnf:4:23"/>
       <terminal nodeId="terminal-1" value="::=" position="grammar.ebnf:4:28"/>
-      <identifier nodeId="identifier-4" value="expression" position="grammar.ebnf:4:34"/>
+      <identifier nodeId="identifier-3" value="expression" position="grammar.ebnf:4:34"/>
       <terminal nodeId="terminal-2" value="." position="grammar.ebnf:4:45"/>
     </sequence>
   </rule>
   <rule nodeId="rule-3" id="type" name="type" position="grammar.ebnf:6:1">
     <option nodeId="option-1">
-      <sequence nodeId="sequence-6">
+      <sequence nodeId="sequence-5">
         <terminal nodeId="terminal-3" value="&lt;" position="grammar.ebnf:6:19"/>
         <tokenid nodeId="tokenid-2" value="IDENT" position="grammar.ebnf:6:23"/>
         <option nodeId="option-2">
@@ -30,21 +27,21 @@
     </option>
   </rule>
   <rule nodeId="rule-4" id="expression" name="expression" position="grammar.ebnf:8:1">
-    <sequence nodeId="sequence-8">
-      <identifier nodeId="identifier-5" value="term" position="grammar.ebnf:8:17"/>
+    <sequence nodeId="sequence-7">
+      <identifier nodeId="identifier-4" value="term" position="grammar.ebnf:8:17"/>
       <repeat nodeId="repeat-2" min="0">
-        <sequence nodeId="sequence-9">
+        <sequence nodeId="sequence-8">
           <terminal nodeId="terminal-6" value="|" position="grammar.ebnf:8:24"/>
-          <identifier nodeId="identifier-6" value="term" position="grammar.ebnf:8:28"/>
+          <identifier nodeId="identifier-5" value="term" position="grammar.ebnf:8:28"/>
         </sequence>
       </repeat>
     </sequence>
   </rule>
   <rule nodeId="rule-5" id="term" name="term" position="grammar.ebnf:9:1">
     <repeat nodeId="repeat-3" min="1">
-      <sequence nodeId="sequence-11">
+      <sequence nodeId="sequence-10">
         <option nodeId="option-3">
-          <sequence nodeId="sequence-12">
+          <sequence nodeId="sequence-11">
             <tokenid nodeId="tokenid-3" value="IDENT" position="grammar.ebnf:9:21"/>
             <terminal nodeId="terminal-7" value="=" position="grammar.ebnf:9:27"/>
             <option nodeId="option-4">
@@ -52,26 +49,26 @@
             </option>
           </sequence>
         </option>
-        <identifier nodeId="identifier-7" value="factor" position="grammar.ebnf:9:41"/>
+        <identifier nodeId="identifier-6" value="factor" position="grammar.ebnf:9:41"/>
       </sequence>
     </repeat>
   </rule>
   <rule nodeId="rule-6" id="factor" name="factor" position="grammar.ebnf:10:1">
     <choice nodeId="choice-13">
-      <identifier nodeId="identifier-8" value="literal" position="grammar.ebnf:11:5"/>
-      <sequence nodeId="sequence-15">
+      <identifier nodeId="identifier-7" value="literal" position="grammar.ebnf:11:5"/>
+      <sequence nodeId="sequence-14">
         <terminal nodeId="terminal-9" value="[" position="grammar.ebnf:12:5"/>
-        <identifier nodeId="identifier-9" value="expression" position="grammar.ebnf:12:9"/>
+        <identifier nodeId="identifier-8" value="expression" position="grammar.ebnf:12:9"/>
         <terminal nodeId="terminal-10" value="]" position="grammar.ebnf:12:20"/>
       </sequence>
-      <sequence nodeId="sequence-16">
+      <sequence nodeId="sequence-15">
         <terminal nodeId="terminal-11" value="(" position="grammar.ebnf:13:5"/>
-        <identifier nodeId="identifier-10" value="expression" position="grammar.ebnf:13:9"/>
+        <identifier nodeId="identifier-9" value="expression" position="grammar.ebnf:13:9"/>
         <terminal nodeId="terminal-12" value=")" position="grammar.ebnf:13:20"/>
       </sequence>
-      <sequence nodeId="sequence-17">
+      <sequence nodeId="sequence-16">
         <terminal nodeId="terminal-13" value="{" position="grammar.ebnf:14:5"/>
-        <identifier nodeId="identifier-11" value="expression" position="grammar.ebnf:14:9"/>
+        <identifier nodeId="identifier-10" value="expression" position="grammar.ebnf:14:9"/>
         <terminal nodeId="terminal-14" value="}" position="grammar.ebnf:14:20"/>
         <group nodeId="group-1" name="cardinality">
           <choice nodeId="choice-14">
@@ -84,12 +81,5 @@
   </rule>
   <rule nodeId="rule-7" id="literal" name="literal" position="grammar.ebnf:16:1">
     <tokenid nodeId="tokenid-4" value="STRING" position="grammar.ebnf:16:17"/>
-  </rule>
-  <rule nodeId="rule-8" id="token_def" name="token_def" position="grammar.ebnf:18:1">
-    <sequence nodeId="sequence-21">
-      <tokenid nodeId="tokenid-5" value="IDENT" position="grammar.ebnf:18:17"/>
-      <terminal nodeId="terminal-17" value="=" position="grammar.ebnf:18:23"/>
-      <tokenid nodeId="tokenid-6" value="STRING" position="grammar.ebnf:18:27"/>
-    </sequence>
   </rule>
 </syntax>

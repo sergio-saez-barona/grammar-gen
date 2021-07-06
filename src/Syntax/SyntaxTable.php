@@ -48,7 +48,7 @@ class SyntaxTable
     {
         $this->resolveInitialSyntax();
         $this->setFirstItems();
-        $this->resolveNextAliases();
+        $this->resolveNextSyntax();
 
         // TODO: Study syntax for LL(k) items
     }
@@ -70,9 +70,8 @@ class SyntaxTable
         return $this->rules;
     }
 
-    public function visitRule(DOMElement $node)
+    public function initialSyntaxRule(DOMElement $node)
     {
-        $nodeId = $node->getAttribute("nodeId");
         $name = $node->getAttribute("name");
 
         // Visitor pattern ensures that child nodes are visited first
@@ -80,6 +79,11 @@ class SyntaxTable
         $this->rules[$name] = $firstChildSyntax;
 
         $this->setNodeSyntax($node, $firstChildSyntax);
+    }
+
+    public function nextSyntaxRule(DOMElement $node)
+    {
+        $name = $node->getAttribute("name");
 
         // Next items: Find where this rule is invoked from
         $nodeList = $this->xpath->query("//identifier[@value='$name']");
@@ -90,7 +94,7 @@ class SyntaxTable
         }
     }
 
-    public function visitChoice(DOMElement $node)
+    public function initialSyntaxChoice(DOMElement $node)
     {
         $nodeId = $node->getAttribute("nodeId");
         $choiceItem = new SyntaxItem();
@@ -113,6 +117,11 @@ class SyntaxTable
         }
 
         $this->setNodeSyntax($node, $choiceItem);
+    }
+
+    public function nextSyntaxChoice(DOMElement $node)
+    {
+        $nodeId = $node->getAttribute("nodeId");
 
         // Next item alias are the same for all their children
         foreach ($node->childNodes as $child) {
@@ -120,7 +129,7 @@ class SyntaxTable
         }
     }
 
-    public function visitRepeat(DOMElement $node)
+    public function initialSyntaxRepeat(DOMElement $node)
     {
         $nodeId = $node->getAttribute("nodeId");
 
@@ -137,14 +146,22 @@ class SyntaxTable
         }
 
         $this->setNodeSyntax($node, $repeatItem);
+    }
+
+    public function nextSyntaxRepeat(DOMElement $node)
+    {
+        $nodeId = $node->getAttribute("nodeId");
 
         // Next item alias for its child
         $this->addNextAlias($node->firstChild, $nodeId);
+
         // As its child is in a loop, the child's first syntax item is also part of the next set
+        $repeatItem = $this->getNodeSyntax($node->firstChild);
+
         $this->addNextItem($node->firstChild, $repeatItem);
     }
 
-    public function visitOption(DOMElement $node)
+    public function initialSyntaxOption(DOMElement $node)
     {
         $nodeId = $node->getAttribute("nodeId");
 
@@ -155,24 +172,34 @@ class SyntaxTable
         $optionItem->setEmpty(true);
 
         $this->setNodeSyntax($node, $optionItem);
+    }
+
+    public function nextSyntaxOption(DOMElement $node)
+    {
+        $nodeId = $node->getAttribute("nodeId");
 
         // Next item alias for its child
         $this->addNextAlias($node->firstChild, $nodeId);
     }
 
-    public function visitGroup(DOMElement $node)
+    public function initialSyntaxGroup(DOMElement $node)
     {
         $nodeId = $node->getAttribute("nodeId");
 
         $groupItem = $this->getNodeSyntax($node->firstChild);
 
         $this->setNodeSyntax($node, $groupItem);
+    }
+
+    public function nextSyntaxGroup(DOMElement $node)
+    {
+        $nodeId = $node->getAttribute("nodeId");
 
         // Next item alias for its child
         $this->addNextAlias($node->firstChild, $nodeId);
     }
 
-    public function visitSequence(DOMElement $node)
+    public function initialSyntaxSequence(DOMElement $node)
     {
         $sequenceItem = new SyntaxItem();
 
@@ -192,11 +219,23 @@ class SyntaxTable
         $sequenceItem->setEmpty($hasEmpty);
 
         $this->setNodeSyntax($node, $sequenceItem);
+    }
 
+    public function nextSyntaxSequence(DOMElement $node)
+    {
         // TODO: Next items ...
     }
 
-    public function visitIdentifier(DOMElement $node)
+    /**
+     * @param DOMElement $node
+     */
+    public function beforeNextSyntax(DOMElement $node)
+    {
+        // Initializes next info in top-down manner due to depth-first visiting pattern
+        $this->initNextInfo($node);
+    }
+
+    public function initialSyntaxIdentifier(DOMElement $node)
     {
         // Get the name of the non-terminal
         $name = $node->getAttribute("value");
@@ -205,12 +244,9 @@ class SyntaxTable
         $ruleSyntax = $this->rules[$name] ?? null;
 
         $this->setNodeSyntax($node, $ruleSyntax);
-
-        // Leaves do not establish their own next items
-        $this->initNextInfo($node);
     }
 
-    public function visitTokenId(DOMElement $node)
+    public function initialSyntaxTokenId(DOMElement $node)
     {
         $nodeId = $node->getAttribute("nodeId");
 
@@ -225,12 +261,9 @@ class SyntaxTable
         $tokenIdItem->addToken($newToken);
 
         $this->setNodeSyntax($node, $tokenIdItem);
-
-        // Leaves do not establish their own next items
-        $this->initNextInfo($node);
     }
 
-    public function visitTerminal(DOMElement $node)
+    public function initialSyntaxTerminal(DOMElement $node)
     {
         $nodeId = $node->getAttribute("nodeId");
 
@@ -249,10 +282,9 @@ class SyntaxTable
         $terminalItem->addToken($terminalToken);
 
         $this->setNodeSyntax($node, $terminalItem);
-
-        // Leaves do not establish their own next items
-        $this->initNextInfo($node);
     }
+
+
 
     private function setNodeSyntax(DOMElement $node, ?SyntaxItem $value)
     {
@@ -295,7 +327,7 @@ class SyntaxTable
             Log::debug("BEGIN Rule '$name'");
             Log::incTab(LogLevel::DEBUG);
             // Resolve the rule syntax first
-            $this->process->visit($rule);
+            $this->process->visit($rule, "initialSyntax");
             Log::decTab(LogLevel::DEBUG);
             Log::debug("END Rule '$name'");
 
@@ -303,6 +335,7 @@ class SyntaxTable
         }
 
         if (!isset($this->syntax[$nodeId])) {
+            debug_print_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS);
             Log::critical($node->getAttribute("position") . ": Node '$nodeId' cannot be resolved!");
         }
 
@@ -331,7 +364,7 @@ class SyntaxTable
 
             // This rule is in-progress
             $this->rules[$name] = null;
-            $this->process->visit($rule);
+            $this->process->visit($rule, "initialSyntax");
 
             Log::decTab(LogLevel::DEBUG);
             Log::debug("END Rule '$name'");
@@ -371,6 +404,21 @@ class SyntaxTable
         foreach ($this->syntax as $nodeId => $item) {
             $this->firstItems[$nodeId] = clone $item;
         }
+    }
+
+    /**
+     * Resolve the next syntax items for each grammar node.
+     */
+    private function resolveNextSyntax(): void
+    {
+        // Resolve all rules
+        $rules = $this->dom->getElementsByTagName(Type::RULE);
+        foreach ($rules as $rule) {
+            $this->process->visit($rule, "nextSyntax");
+        }
+
+        // Resolve the pending aliases
+        $this->resolveNextAliases();
     }
 
     private function resolveNextAliases()
