@@ -11,5 +11,7 @@ return [
         "rule-process" => true,
         // Use a factory for the model classes
         "model-factory" => false,
+        // Maximum k for a valid LL(k) grammar
+        "max-k" => 2,
     ],
 ];

@@ -50,6 +50,14 @@ class TokenValueItem
         return $this->next;
     }
 
+    /**
+     * @param SyntaxItem|null $next
+     */
+    public function setNext(?SyntaxItem $next): void
+    {
+        $this->next = $next;
+    }
+
     public function addToken(SyntaxToken $token)
     {
         if ($this->value != $token->getValue()) {

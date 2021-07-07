@@ -6,6 +6,7 @@ namespace App\Commands;
 
 use App\Console;
 use IGrammar\Syntax\SyntaxTable;
+use ItiCps\Support\Facades\Config;
 use ItiCps\Support\Facades\Log;
 use IGrammar\DOM\CheckGrammar;
 
@@ -42,6 +43,8 @@ class CheckCommand extends IGrammarCommand
         $grammarfile = $args[0];
 
         $dom = $this->parseGrammar($grammarfile);
+
+        Config::load("code");
 
         $syntax = new SyntaxTable($dom);
         $syntax->computeSyntax();

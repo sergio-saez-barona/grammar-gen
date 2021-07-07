@@ -85,24 +85,26 @@ class SyntaxItem
         }
     }
 
-    public function dump()
+    public function dump(int $depth = 0)
     {
+        $tab = str_repeat("   ", $depth);
         foreach ($this->getTypeItems() as $typeItem) {
-            $str = $typeItem->getType() . " [";
-            $values_l = [];
+            echo "{$tab} > SYNTAX: {$typeItem->getType()}\n";
             foreach ($typeItem->getValueItems() as $valueItem) {
-                $value = "'" . $valueItem->getValue() . "' <";
+                echo "{$tab}     Value: '" . $valueItem->getValue() . "'\n";
                 $nodes_l = [];
                 foreach ($valueItem->getNodeIds() as $nodeId) {
                     $nodes_l[] = $nodeId;
                 }
-                $value .= implode(" | ", $nodes_l) . ">";
-                $values_l[] = $value;
+                echo "{$tab}     Nodes: ". implode(" | ", $nodes_l) . "\n";
+
+                if (count($valueItem->getNodeIds()) > 1) {
+                    echo "{$tab}     Resolution:\n";
+                    echo "{$tab}       >>>>>\n";
+                    $valueItem->getNext()->dump($depth  + 2);
+                    echo "{$tab}       <<<<<\n";
+                }
             }
-
-            $str .= implode(", ", $values_l) ."]";
-
-            echo "SYNTAX: $str\n";
         }
     }
 

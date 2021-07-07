@@ -8,6 +8,7 @@ use DOMDocument;
 use DOMElement;
 use DOMXPath;
 use IGrammar\Input\Token;
+use ItiCps\Support\Facades\Config;
 use ItiCps\Support\Facades\Log;
 use Psr\Log\LogLevel;
 
@@ -37,11 +38,14 @@ class SyntaxTable
     /** @var string[][] */
     private array $nextAlias = [];
 
+    private int $maxK = 1;
+
     public function __construct(DOMDocument $dom)
     {
         $this->dom = $dom;
         $this->process = new DOMVisitor($this);
         $this->xpath = new DOMXPath($dom);
+        $this->maxK = Config::get("code.options.max-k", 1);
     }
 
     public function computeSyntax()
@@ -50,12 +54,9 @@ class SyntaxTable
         $this->setFirstItems();
         $this->resolveNextSyntax();
 
-        foreach ($this->firstItems as $key => $item) {
-            echo "----------------------\n";
-            echo "NODE $key\n";
-            $item->dump();
-        }
-        // TODO: Study syntax for LL(k) items
+        $this->resolveLookaheadItems();
+
+        $this->printSyntax();
     }
 
     /**
@@ -310,6 +311,30 @@ class SyntaxTable
         $this->setNodeSyntax($node, $terminalItem);
     }
 
+
+    public function printSyntax(): void
+    {
+        $rules = $this->dom->getElementsByTagName(Type::RULE);
+        foreach ($rules as $rule) {
+            $this->printSyntaxNode($rule);
+        }
+    }
+
+    public function printSyntaxNode(DOMElement $node, int $depth = 0): void
+    {
+        $nodeId = $node->getAttribute("nodeId");
+        echo str_repeat("   ", $depth) . "NODE: {$nodeId} " .
+            (($node->hasAttribute("name")) ? "-> " . $node->getAttribute("name") : "") . "\n";
+        $this->syntax[$nodeId]->dump($depth);
+
+        if (!$node->hasChildNodes())
+            return;
+
+        foreach ($node->childNodes as $childNode) {
+            $this->printSyntaxNode($childNode, $depth + 1);
+        }
+    }
+
     private function setNodeSyntax(DOMElement $node, ?SyntaxItem $value)
     {
         $nodeId = $node->getAttribute("nodeId");
@@ -480,6 +505,40 @@ class SyntaxTable
             }
 
         } while ($pending);
+    }
+
+    private function resolveLookaheadItems()
+    {
+        foreach ($this->syntax as $nodeId => &$nodeSyntax) {
+            $this->resolveLookaheadNode($nodeId, $nodeSyntax);
+        }
+    }
+
+    private function resolveLookaheadNode(string $nodeId, SyntaxItem $nodeSyntax, int $laLevel = 1)
+    {
+        foreach ($nodeSyntax->getTypeItems() as $typeItem) {
+            foreach ($typeItem->getValueItems() as $valueItem) {
+                if (count($valueItem->getNodeIds()) > 1) {
+                    // This node cannot be resolved with current k lookahead level
+                    if ($laLevel >= $this->maxK) {
+                        Log::critical("Required lookahead for node '$nodeId' is higher than maximum K allowed ({$this->maxK})");
+                    }
+
+                    // Go a step forward
+                    $nextStepSyntax = new SyntaxItem();
+
+                    foreach ($valueItem->getNodeIds() as $id) {
+                        $branchSyntax = $this->nextItems[$id];
+                        $nextStepSyntax->mergeItem($branchSyntax);
+                    }
+
+                    // Check if the lookahead requirement is already solved
+                    $this->resolveLookaheadNode($nodeId, $nextStepSyntax, $laLevel + 1);
+
+                    $valueItem->setNext($nextStepSyntax);
+                }
+            }
+        }
     }
 
     private function initNextInfo(DOMElement $node)
