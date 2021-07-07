@@ -50,6 +50,11 @@ class SyntaxTable
         $this->setFirstItems();
         $this->resolveNextSyntax();
 
+        foreach ($this->firstItems as $key => $item) {
+            echo "----------------------\n";
+            echo "NODE $key\n";
+            $item->dump();
+        }
         // TODO: Study syntax for LL(k) items
     }
 
@@ -223,7 +228,28 @@ class SyntaxTable
 
     public function nextSyntaxSequence(DOMElement $node)
     {
-        // TODO: Next items ...
+        $nodeId = $node->getAttribute("nodeId");
+
+        // Set alias for the sequence members
+        $lastEmpty = true; // Last element always inherits the parent alias
+        for ($child = $node->lastChild; !is_null($child) && $lastEmpty; $child = $child->previousSibling) {
+            $childFirstSyntax = $this->getFirstSyntax($child);
+            if ($lastEmpty) {
+                $this->addNextAlias($child, $nodeId);
+            }
+            $lastEmpty = $childFirstSyntax->hasEmpty();
+        }
+
+        // Merge first syntax of the next element as the next syntax.
+        for ($child = $node->firstChild; !is_null($child); $child = $child->nextSibling) {
+            // We merge the first syntax of next items until one of them has not empty item
+            $lastEmpty = true; // initial condition to apply the merge to the this child
+            for ($nextChild = $node->nextSibling; !is_null($nextChild) && $lastEmpty; $nextChild = $nextChild->nextSibling) {
+                $nextSyntax = $this->getFirstSyntax($nextChild);
+                $lastEmpty = $nextSyntax->hasEmpty();
+                $this->addNextItem($child, $nextSyntax);
+            }
+        }
     }
 
     /**
@@ -272,9 +298,9 @@ class SyntaxTable
         // Find out if it is a symbol or a keyword
         $value = $node->getAttribute("value");
         if (trim($value, "A..Za..z0..9_") == "") {
-            $type = Token::IDENT;
+            $type = "IDENT";
         } else {
-            $type = Token::SYMBOL;
+            $type = "SYMBOL";
         }
 
         $terminalToken = new SyntaxToken($type, $value, $nodeId);
@@ -283,8 +309,6 @@ class SyntaxTable
 
         $this->setNodeSyntax($node, $terminalItem);
     }
-
-
 
     private function setNodeSyntax(DOMElement $node, ?SyntaxItem $value)
     {
@@ -417,6 +441,12 @@ class SyntaxTable
             $this->process->visit($rule, "nextSyntax");
         }
 
+        // Add end symbol to the root rule
+        $endToken = new SyntaxToken("EOF", "", "");
+        $endSyntax = new SyntaxItem();
+        $endSyntax->addToken($endToken);
+        $this->addNextItem($this->dom->firstChild->firstChild, $endSyntax);
+
         // Resolve the pending aliases
         $this->resolveNextAliases();
     }
@@ -470,4 +500,20 @@ class SyntaxTable
         $nodeId = $node->getAttribute("nodeId");
         $this->nextItems[$nodeId]->mergeItem($value);
     }
+
+    /**
+     * @param DOMElement $node
+     * @return SyntaxItem
+     */
+    private function getFirstSyntax(DOMElement $node): SyntaxItem
+    {
+        $nodeId = $node->getAttribute("nodeId");
+
+        if (!isset($this->firstItems[$nodeId])) {
+            Log::critical($node->getAttribute("position") . ": Node '$nodeId' first syntax is not resolved!");
+        }
+
+        return $this->firstItems[$nodeId];
+    }
+
 }

@@ -20,7 +20,7 @@ class SyntaxItem
 
         $this->typeItems[$token->getType()]->addToken($token);
     }
-    
+
     /**
      * @return bool
      */
@@ -85,5 +85,25 @@ class SyntaxItem
         }
     }
 
+    public function dump()
+    {
+        foreach ($this->getTypeItems() as $typeItem) {
+            $str = $typeItem->getType() . " [";
+            $values_l = [];
+            foreach ($typeItem->getValueItems() as $valueItem) {
+                $value = "'" . $valueItem->getValue() . "' <";
+                $nodes_l = [];
+                foreach ($valueItem->getNodeIds() as $nodeId) {
+                    $nodes_l[] = $nodeId;
+                }
+                $value .= implode(" | ", $nodes_l) . ">";
+                $values_l[] = $value;
+            }
+
+            $str .= implode(", ", $values_l) ."]";
+
+            echo "SYNTAX: $str\n";
+        }
+    }
 
 }
