@@ -6,6 +6,7 @@ namespace App\Commands;
 
 use App\Console;
 use IGrammar\Lang\CodeBuilder;
+use IGrammar\Syntax\SyntaxTable;
 use ItiCps\Console\Flag;
 use ItiCps\Console\Option;
 use ItiCps\Console\OptionList;
@@ -87,6 +88,9 @@ class CodeCommand extends IGrammarCommand
         $grammarfile = $args[0];
 
         $dom = $this->parseGrammar($grammarfile);
+
+        $syntax = new SyntaxTable($dom);
+        $syntax->computeSyntax();
 
         $langs = load_config("lang");
         $builderClass = $langs[$this->config->get("lang")];

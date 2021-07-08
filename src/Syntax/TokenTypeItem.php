@@ -39,7 +39,7 @@ class TokenTypeItem
         return $this->valueItems;
     }
 
-    public function addToken(SyntaxToken $token)
+    public function addToken(SyntaxToken $token, string $ownerId = "")
     {
         if ($this->type != $token->getType()) {
             Log::critical("Adding an invalid token type '{$token->getType()}' to a token item '{$this->type}'");
@@ -49,7 +49,7 @@ class TokenTypeItem
             $this->valueItems[$token->getValue()] = new TokenValueItem($token->getValue());
         }
 
-        $this->valueItems[$token->getValue()]->addToken($token);
+        $this->valueItems[$token->getValue()]->addToken($token, $ownerId);
     }
 
     public function __clone()

@@ -9,7 +9,7 @@ class TokenValueItem
 {
     private string $value;
 
-    /** @var string[] $nodeIds */
+    /** @var string[][] $nodeIds */
     private array $nodeIds;
 
     /** @var SyntaxItem|null $next */
@@ -23,7 +23,7 @@ class TokenValueItem
     {
         $this->value = $value;
         $this->nodeIds = [];
-        $this->next = new SyntaxItem(); // Empty item
+        $this->next = null; // Empty item
     }
 
     /**
@@ -43,9 +43,9 @@ class TokenValueItem
     }
 
     /**
-     * @return SyntaxItem
+     * @return SyntaxItem|null
      */
-    public function getNext(): SyntaxItem
+    public function getNext(): ?SyntaxItem
     {
         return $this->next;
     }
@@ -58,14 +58,14 @@ class TokenValueItem
         $this->next = $next;
     }
 
-    public function addToken(SyntaxToken $token)
+    public function addToken(SyntaxToken $token, string $ownerId = "")
     {
         if ($this->value != $token->getValue()) {
             Log::critical("Adding an invalid token value '{$token->getValue()}' to a value item '{$this->value}'");
         }
 
-        // Element are unique
-        $this->nodeIds[$token->getNodeId()] = $token->getNodeId();
+        $ownerId = ($ownerId) ?: $token->getNodeId();
+        $this->nodeIds[$ownerId][] = $token->getNodeId();
     }
 
 }

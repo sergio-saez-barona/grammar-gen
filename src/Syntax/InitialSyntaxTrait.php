@@ -1,0 +1,161 @@
+<?php
+
+
+namespace IGrammar\Syntax;
+
+use DOMElement;
+use ItiCps\Support\Facades\Log;
+
+trait InitialSyntaxTrait
+{
+    public function initialSyntaxRule(DOMElement $node)
+    {
+        $name = $node->getAttribute("name");
+
+        // Visitor pattern ensures that child nodes are visited first
+        $firstChildSyntax = $this->getNodeSyntax($node->firstChild);
+        $this->rules[$name] = $firstChildSyntax;
+
+        $this->setNodeSyntax($node, $firstChildSyntax);
+    }
+
+    public function initialSyntaxChoice(DOMElement $node)
+    {
+        $nodeId = $node->getAttribute("nodeId");
+        $choiceItem = new SyntaxItem();
+
+        /** @var DOMElement $child */
+        $emptyCount = 0;
+        foreach ($node->childNodes as $child) {
+            $childId = $child->getAttribute("nodeId");
+
+            $childItem = $this->getNodeSyntax($child);
+            if ($childItem->hasEmpty()) {
+                $emptyCount++;
+            }
+
+            $choiceItem->mergeItem($childItem, $childId);
+        }
+
+        if ($emptyCount > 1) {
+            Log::critical("More than one empty option in choice '{$nodeId}'.\nThe grammar is ambiguous.\nLook into the DOM file to locate the problem!");
+        } elseif ($emptyCount == 1) {
+            $choiceItem->setEmpty(true);
+        }
+
+        $this->setNodeSyntax($node, $choiceItem);
+    }
+
+    public function initialSyntaxRepeat(DOMElement $node)
+    {
+        $nodeId = $node->getAttribute("nodeId");
+
+        // Sets the 'first' from its first child
+        $repeatItem = $this->getNodeSyntax($node->firstChild);
+
+        if ($repeatItem->hasEmpty()) {
+            Log::critical("Repeat node '{$nodeId}' has an empty body.\nThe grammar is ambiguous.\nLook into the DOM file to locate the problem!");
+        }
+
+        if ($node->getAttribute("min") == 0) {
+            // Adds an empty token since the minimum number of repetitions is zero
+            $repeatItem->setEmpty(true);
+        }
+
+        $this->setNodeSyntax($node, $repeatItem);
+    }
+
+    public function initialSyntaxOption(DOMElement $node)
+    {
+        $nodeId = $node->getAttribute("nodeId");
+
+        // Sets the 'first' from its first child
+        $optionItem = $this->getNodeSyntax($node->firstChild);
+
+        // Adds an empty token since the first child is optional
+        $optionItem->setEmpty(true);
+
+        $this->setNodeSyntax($node, $optionItem);
+    }
+
+    public function initialSyntaxGroup(DOMElement $node)
+    {
+        $nodeId = $node->getAttribute("nodeId");
+
+        $groupItem = $this->getNodeSyntax($node->firstChild);
+
+        $this->setNodeSyntax($node, $groupItem);
+    }
+
+    public function initialSyntaxSequence(DOMElement $node)
+    {
+        $sequenceItem = new SyntaxItem();
+
+        foreach ($node->childNodes as $child) {
+            $hasEmpty = false;
+
+            $childItem = $this->getNodeSyntax($child);
+            $sequenceItem->mergeItem($childItem);
+
+            if ($childItem->hasEmpty()) {
+                $hasEmpty = true;
+            } else {
+                break;
+            }
+        }
+
+        $sequenceItem->setEmpty($hasEmpty);
+
+        $this->setNodeSyntax($node, $sequenceItem);
+    }
+
+    public function initialSyntaxIdentifier(DOMElement $node)
+    {
+        // Get the name of the non-terminal
+        $name = $node->getAttribute("value");
+
+        // If the rule is not resolved yet, then it is pending=null
+        $ruleSyntax = $this->rules[$name] ?? null;
+
+        $this->setNodeSyntax($node, $ruleSyntax);
+    }
+
+    public function initialSyntaxTokenId(DOMElement $node)
+    {
+        $nodeId = $node->getAttribute("nodeId");
+
+        $tokenIdItem = new SyntaxItem();
+
+        // It assumes that the type is already defined in Token
+        $type = $node->getAttribute("value");
+
+        // Tokens have no fixed value
+        $newToken = new SyntaxToken($type, "", $nodeId);
+
+        $tokenIdItem->addToken($newToken);
+
+        $this->setNodeSyntax($node, $tokenIdItem);
+    }
+
+    public function initialSyntaxTerminal(DOMElement $node)
+    {
+        $nodeId = $node->getAttribute("nodeId");
+
+        $terminalItem = new SyntaxItem();
+
+        // Find out if it is a symbol or a keyword
+        $value = $node->getAttribute("value");
+        if (trim($value, "A..Za..z0..9_") == "") {
+            $type = "IDENT";
+        } else {
+            $type = "SYMBOL";
+        }
+
+        $terminalToken = new SyntaxToken($type, $value, $nodeId);
+
+        $terminalItem->addToken($terminalToken);
+
+        $this->setNodeSyntax($node, $terminalItem);
+    }
+
+}

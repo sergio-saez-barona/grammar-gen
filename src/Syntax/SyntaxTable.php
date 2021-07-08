@@ -14,31 +14,35 @@ use Psr\Log\LogLevel;
 
 class SyntaxTable
 {
+    use SyntaxDebug;
+    use InitialSyntaxTrait;
+    use NextSyntaxTrait;
+
     /** @var DOMDocument */
-    private $dom;
+    protected $dom;
 
     /** @var DOMVisitor */
-    private $process;
+    protected $process;
 
     /** @var DOMXPath */
-    private $xpath;
+    protected $xpath;
 
     /** @var SyntaxItem[] */
-    private $rules = [];
+    protected $rules = [];
 
     /** @var SyntaxItem[] */
-    private $syntax = [];
+    protected $syntax = [];
 
     /** @var SyntaxItem[] */
-    private $firstItems = [];
+    protected $firstItems = [];
 
     /** @var SyntaxItem[] */
-    private $nextItems = [];
+    protected $nextItems = [];
 
     /** @var string[][] */
-    private array $nextAlias = [];
+    protected array $nextAlias = [];
 
-    private int $maxK = 1;
+    protected int $maxK = 1;
 
     public function __construct(DOMDocument $dom)
     {
@@ -52,11 +56,10 @@ class SyntaxTable
     {
         $this->resolveInitialSyntax();
         $this->setFirstItems();
+        $this->initNextItems();
         $this->resolveNextSyntax();
-
         $this->resolveLookaheadItems();
-
-        $this->printSyntax();
+        // $this->printNodeSyntax();
     }
 
     /**
@@ -76,266 +79,15 @@ class SyntaxTable
         return $this->rules;
     }
 
-    public function initialSyntaxRule(DOMElement $node)
+    protected function initNextItems()
     {
-        $name = $node->getAttribute("name");
-
-        // Visitor pattern ensures that child nodes are visited first
-        $firstChildSyntax = $this->getNodeSyntax($node->firstChild);
-        $this->rules[$name] = $firstChildSyntax;
-
-        $this->setNodeSyntax($node, $firstChildSyntax);
-    }
-
-    public function nextSyntaxRule(DOMElement $node)
-    {
-        $name = $node->getAttribute("name");
-
-        // Next items: Find where this rule is invoked from
-        $nodeList = $this->xpath->query("//identifier[@value='$name']");
-
-        $this->initNextInfo($node);
-        foreach ($nodeList as $identifier) {
-            $this->addNextAlias($node, $identifier->getAttribute("nodeId"));
+        foreach ($this->syntax as $nodeId => $syntax) {
+            $this->nextAlias[$nodeId] = [];
+            $this->nextItems[$nodeId] = new SyntaxItem();
         }
     }
 
-    public function initialSyntaxChoice(DOMElement $node)
-    {
-        $nodeId = $node->getAttribute("nodeId");
-        $choiceItem = new SyntaxItem();
-
-        /** @var DOMElement $child */
-        $emptyCount = 0;
-        foreach ($node->childNodes as $child) {
-            $childItem = $this->getNodeSyntax($child);
-            if ($childItem->hasEmpty()) {
-                $emptyCount++;
-            }
-
-            $choiceItem->mergeItem($childItem);
-        }
-
-        if ($emptyCount > 1) {
-            Log::critical("More than one empty option in choice '{$nodeId}'.\nThe grammar is ambiguous.\nLook into the DOM file to locate the problem!");
-        } elseif ($emptyCount == 1) {
-            $choiceItem->setEmpty(true);
-        }
-
-        $this->setNodeSyntax($node, $choiceItem);
-    }
-
-    public function nextSyntaxChoice(DOMElement $node)
-    {
-        $nodeId = $node->getAttribute("nodeId");
-
-        // Next item alias are the same for all their children
-        foreach ($node->childNodes as $child) {
-            $this->addNextAlias($child, $nodeId);
-        }
-    }
-
-    public function initialSyntaxRepeat(DOMElement $node)
-    {
-        $nodeId = $node->getAttribute("nodeId");
-
-        // Sets the 'first' from its first child
-        $repeatItem = $this->getNodeSyntax($node->firstChild);
-
-        if ($repeatItem->hasEmpty()) {
-            Log::critical("Repeat node '{$nodeId}' has an empty body.\nThe grammar is ambiguous.\nLook into the DOM file to locate the problem!");
-        }
-
-        if ($node->getAttribute("min") == 0) {
-            // Adds an empty token since the minimum number of repetitions is zero
-            $repeatItem->setEmpty(true);
-        }
-
-        $this->setNodeSyntax($node, $repeatItem);
-    }
-
-    public function nextSyntaxRepeat(DOMElement $node)
-    {
-        $nodeId = $node->getAttribute("nodeId");
-
-        // Next item alias for its child
-        $this->addNextAlias($node->firstChild, $nodeId);
-
-        // As its child is in a loop, the child's first syntax item is also part of the next set
-        $repeatItem = $this->getNodeSyntax($node->firstChild);
-
-        $this->addNextItem($node->firstChild, $repeatItem);
-    }
-
-    public function initialSyntaxOption(DOMElement $node)
-    {
-        $nodeId = $node->getAttribute("nodeId");
-
-        // Sets the 'first' from its first child
-        $optionItem = $this->getNodeSyntax($node->firstChild);
-
-        // Adds an empty token since the first child is optional
-        $optionItem->setEmpty(true);
-
-        $this->setNodeSyntax($node, $optionItem);
-    }
-
-    public function nextSyntaxOption(DOMElement $node)
-    {
-        $nodeId = $node->getAttribute("nodeId");
-
-        // Next item alias for its child
-        $this->addNextAlias($node->firstChild, $nodeId);
-    }
-
-    public function initialSyntaxGroup(DOMElement $node)
-    {
-        $nodeId = $node->getAttribute("nodeId");
-
-        $groupItem = $this->getNodeSyntax($node->firstChild);
-
-        $this->setNodeSyntax($node, $groupItem);
-    }
-
-    public function nextSyntaxGroup(DOMElement $node)
-    {
-        $nodeId = $node->getAttribute("nodeId");
-
-        // Next item alias for its child
-        $this->addNextAlias($node->firstChild, $nodeId);
-    }
-
-    public function initialSyntaxSequence(DOMElement $node)
-    {
-        $sequenceItem = new SyntaxItem();
-
-        foreach ($node->childNodes as $child) {
-            $hasEmpty = false;
-
-            $childItem = $this->getNodeSyntax($child);
-            $sequenceItem->mergeItem($childItem);
-
-            if ($childItem->hasEmpty()) {
-                $hasEmpty = true;
-            } else {
-                break;
-            }
-        }
-
-        $sequenceItem->setEmpty($hasEmpty);
-
-        $this->setNodeSyntax($node, $sequenceItem);
-    }
-
-    public function nextSyntaxSequence(DOMElement $node)
-    {
-        $nodeId = $node->getAttribute("nodeId");
-
-        // Set alias for the sequence members
-        $lastEmpty = true; // Last element always inherits the parent alias
-        for ($child = $node->lastChild; !is_null($child) && $lastEmpty; $child = $child->previousSibling) {
-            $childFirstSyntax = $this->getFirstSyntax($child);
-            if ($lastEmpty) {
-                $this->addNextAlias($child, $nodeId);
-            }
-            $lastEmpty = $childFirstSyntax->hasEmpty();
-        }
-
-        // Merge first syntax of the next element as the next syntax.
-        for ($child = $node->firstChild; !is_null($child); $child = $child->nextSibling) {
-            // We merge the first syntax of next items until one of them has not empty item
-            $lastEmpty = true; // initial condition to apply the merge to the this child
-            for ($nextChild = $node->nextSibling; !is_null($nextChild) && $lastEmpty; $nextChild = $nextChild->nextSibling) {
-                $nextSyntax = $this->getFirstSyntax($nextChild);
-                $lastEmpty = $nextSyntax->hasEmpty();
-                $this->addNextItem($child, $nextSyntax);
-            }
-        }
-    }
-
-    /**
-     * @param DOMElement $node
-     */
-    public function beforeNextSyntax(DOMElement $node)
-    {
-        // Initializes next info in top-down manner due to depth-first visiting pattern
-        $this->initNextInfo($node);
-    }
-
-    public function initialSyntaxIdentifier(DOMElement $node)
-    {
-        // Get the name of the non-terminal
-        $name = $node->getAttribute("value");
-
-        // If the rule is not resolved yet, then it is pending=null
-        $ruleSyntax = $this->rules[$name] ?? null;
-
-        $this->setNodeSyntax($node, $ruleSyntax);
-    }
-
-    public function initialSyntaxTokenId(DOMElement $node)
-    {
-        $nodeId = $node->getAttribute("nodeId");
-
-        $tokenIdItem = new SyntaxItem();
-
-        // It assumes that the type is already defined in Token
-        $type = $node->getAttribute("value");
-
-        // Tokens have no fixed value
-        $newToken = new SyntaxToken($type, "", $nodeId);
-
-        $tokenIdItem->addToken($newToken);
-
-        $this->setNodeSyntax($node, $tokenIdItem);
-    }
-
-    public function initialSyntaxTerminal(DOMElement $node)
-    {
-        $nodeId = $node->getAttribute("nodeId");
-
-        $terminalItem = new SyntaxItem();
-
-        // Find out if it is a symbol or a keyword
-        $value = $node->getAttribute("value");
-        if (trim($value, "A..Za..z0..9_") == "") {
-            $type = "IDENT";
-        } else {
-            $type = "SYMBOL";
-        }
-
-        $terminalToken = new SyntaxToken($type, $value, $nodeId);
-
-        $terminalItem->addToken($terminalToken);
-
-        $this->setNodeSyntax($node, $terminalItem);
-    }
-
-
-    public function printSyntax(): void
-    {
-        $rules = $this->dom->getElementsByTagName(Type::RULE);
-        foreach ($rules as $rule) {
-            $this->printSyntaxNode($rule);
-        }
-    }
-
-    public function printSyntaxNode(DOMElement $node, int $depth = 0): void
-    {
-        $nodeId = $node->getAttribute("nodeId");
-        echo str_repeat("   ", $depth) . "NODE: {$nodeId} " .
-            (($node->hasAttribute("name")) ? "-> " . $node->getAttribute("name") : "") . "\n";
-        $this->syntax[$nodeId]->dump($depth);
-
-        if (!$node->hasChildNodes())
-            return;
-
-        foreach ($node->childNodes as $childNode) {
-            $this->printSyntaxNode($childNode, $depth + 1);
-        }
-    }
-
-    private function setNodeSyntax(DOMElement $node, ?SyntaxItem $value)
+    protected function setNodeSyntax(DOMElement $node, ?SyntaxItem $value)
     {
         $nodeId = $node->getAttribute("nodeId");
         $this->syntax[$nodeId] = $value;
@@ -345,7 +97,7 @@ class SyntaxTable
      * @param DOMElement $node
      * @return SyntaxItem
      */
-    private function getNodeSyntax(DOMElement $node): SyntaxItem
+    protected function getNodeSyntax(DOMElement $node): SyntaxItem
     {
         $nodeId = $node->getAttribute("nodeId");
 
@@ -396,7 +148,7 @@ class SyntaxTable
      * It considers it is a LL(1) grammar.
      * Otherwise, the required additional syntax info is computed in a another step.
      */
-    private function resolveInitialSyntax(): void
+    protected function resolveInitialSyntax(): void
     {
         // Resolve all rules
         $rules = $this->dom->getElementsByTagName(Type::RULE);
@@ -426,7 +178,7 @@ class SyntaxTable
     /**
      * Identifiers that have not been required when resolving the rules are solved now.
      */
-    private function resolvePendingIdentifiers(): void
+    protected function resolvePendingIdentifiers(): void
     {
         $identifiers = $this->dom->getElementsByTagName(Type::IDENTIFIER);
         foreach ($identifiers as $ident) {
@@ -448,7 +200,7 @@ class SyntaxTable
      * After computing initial syntax items, these are established as the firstItems.
      * Clone is used as the syntax items are going to be modified if a LL(k) is required.
      */
-    private function setFirstItems()
+    protected function setFirstItems()
     {
         foreach ($this->syntax as $nodeId => $item) {
             $this->firstItems[$nodeId] = clone $item;
@@ -458,7 +210,7 @@ class SyntaxTable
     /**
      * Resolve the next syntax items for each grammar node.
      */
-    private function resolveNextSyntax(): void
+    protected function resolveNextSyntax(): void
     {
         // Resolve all rules
         $rules = $this->dom->getElementsByTagName(Type::RULE);
@@ -472,11 +224,24 @@ class SyntaxTable
         $endSyntax->addToken($endToken);
         $this->addNextItem($this->dom->firstChild->firstChild, $endSyntax);
 
+/*
+        foreach ($this->nextAlias as $nodeId => $list) {
+            $node = $this->dom->getElementById($nodeId);
+            $name = ($node->tagName == Type::RULE) ?
+                ("(" . $node->getAttribute("name") . ")") : ("'" . $node->getAttribute("value") . "'");
+
+            echo "NODE: {$nodeId} $name\n";
+            $this->nextItems[$nodeId]->dump(1);
+            echo "       ALIAS: " . implode(", ", $list) . "\n";
+
+        }
+*/
+
         // Resolve the pending aliases
         $this->resolveNextAliases();
     }
 
-    private function resolveNextAliases()
+    protected function resolveNextAliases()
     {
         do {
             $progress = false;
@@ -484,6 +249,7 @@ class SyntaxTable
             foreach ($this->nextAlias as $nodeId => $list) {
                 if (!empty($list)) {
                     foreach ($list as $alias) {
+                        // echo "ALIAS: {$nodeId} resolving '{$alias}'\n";
                         // If the alias is already solved
                         if (empty($this->nextAlias[$alias])) {
                             // The next item of my alias is my next item
@@ -507,18 +273,19 @@ class SyntaxTable
         } while ($pending);
     }
 
-    private function resolveLookaheadItems()
+    protected function resolveLookaheadItems()
     {
         foreach ($this->syntax as $nodeId => &$nodeSyntax) {
             $this->resolveLookaheadNode($nodeId, $nodeSyntax);
         }
     }
 
-    private function resolveLookaheadNode(string $nodeId, SyntaxItem $nodeSyntax, int $laLevel = 1)
+    protected function resolveLookaheadNode(string $nodeId, SyntaxItem $nodeSyntax, int $laLevel = 1)
     {
         foreach ($nodeSyntax->getTypeItems() as $typeItem) {
             foreach ($typeItem->getValueItems() as $valueItem) {
                 if (count($valueItem->getNodeIds()) > 1) {
+                    // echo "Resolving '$nodeId' [{$typeItem->getType()} -> '{$valueItem->getValue()}'] ($laLevel)\n";
                     // This node cannot be resolved with current k lookahead level
                     if ($laLevel >= $this->maxK) {
                         Log::critical("Required lookahead for node '$nodeId' is higher than maximum K allowed ({$this->maxK})");
@@ -527,13 +294,20 @@ class SyntaxTable
                     // Go a step forward
                     $nextStepSyntax = new SyntaxItem();
 
-                    foreach ($valueItem->getNodeIds() as $id) {
-                        $branchSyntax = $this->nextItems[$id];
-                        $nextStepSyntax->mergeItem($branchSyntax);
+                    foreach ($valueItem->getNodeIds() as $ownerId => $id_l) {
+                        foreach ($id_l as $id) {
+                            // echo "  Adding '$id' ($ownerId) to '$nodeId'\n";
+                            $branchSyntax = $this->nextItems[$id];
+                            // $branchSyntax->dump(1);
+                            $nextStepSyntax->mergeItem($branchSyntax, $ownerId);
+                        }
                     }
 
                     // Check if the lookahead requirement is already solved
-                    $this->resolveLookaheadNode($nodeId, $nextStepSyntax, $laLevel + 1);
+                    if ($nextStepSyntax->isUnresolved()) {
+                        // The number of different values+ownerIds is still not enough
+                        $this->resolveLookaheadNode($nodeId, $nextStepSyntax, $laLevel + 1);
+                    }
 
                     $valueItem->setNext($nextStepSyntax);
                 }
@@ -541,22 +315,18 @@ class SyntaxTable
         }
     }
 
-    private function initNextInfo(DOMElement $node)
+    protected function addNextAlias(DOMElement $node, string $alias)
     {
         $nodeId = $node->getAttribute("nodeId");
-        $this->nextAlias[$nodeId] = [];
-        $this->nextItems[$nodeId] = new SyntaxItem();
-    }
-
-    private function addNextAlias(DOMElement $node, string $alias)
-    {
-        $nodeId = $node->getAttribute("nodeId");
+        // echo "  ADD ALIAS: $nodeId += '$alias'\n";
         $this->nextAlias[$nodeId][$alias] = $alias;
     }
 
-    private function addNextItem(DOMElement $node, SyntaxItem $value)
+    protected function addNextItem(DOMElement $node, SyntaxItem $value)
     {
         $nodeId = $node->getAttribute("nodeId");
+        // echo "  ADD ITEM: $nodeId\n";
+        // $value->dump(1);
         $this->nextItems[$nodeId]->mergeItem($value);
     }
 
@@ -564,7 +334,7 @@ class SyntaxTable
      * @param DOMElement $node
      * @return SyntaxItem
      */
-    private function getFirstSyntax(DOMElement $node): SyntaxItem
+    protected function getFirstSyntax(DOMElement $node): SyntaxItem
     {
         $nodeId = $node->getAttribute("nodeId");
 

@@ -1,0 +1,269 @@
+<?xml version="1.0"?>
+<syntax type="ebnf" meta="xis/ebnf v2.0 http://wiki.karmin.ch/ebnf/ gpl3">
+  <rule nodeId="rule-1" id="asd_spec" name="asd_spec" position="a2k-example.ebnf:2:1">
+    <sequence nodeId="sequence-1">
+      <identifier nodeId="identifier-1" value="location_spec" position="a2k-example.ebnf:2:14"/>
+      <identifier nodeId="identifier-2" value="import_list" position="a2k-example.ebnf:2:28"/>
+      <identifier nodeId="identifier-3" value="service_list" position="a2k-example.ebnf:2:40"/>
+    </sequence>
+  </rule>
+  <rule nodeId="rule-2" id="location_spec" name="location_spec" position="a2k-example.ebnf:4:1">
+    <sequence nodeId="sequence-2">
+      <terminal nodeId="terminal-1" value="server" position="a2k-example.ebnf:4:19"/>
+      <tokenid nodeId="tokenid-1" value="IDENT" position="a2k-example.ebnf:4:35" name="server"/>
+      <terminal nodeId="terminal-2" value="view" position="a2k-example.ebnf:4:41"/>
+      <tokenid nodeId="tokenid-2" value="IDENT" position="a2k-example.ebnf:4:53" name="view"/>
+      <terminal nodeId="terminal-3" value=";" position="a2k-example.ebnf:4:59"/>
+    </sequence>
+  </rule>
+  <rule nodeId="rule-3" id="import_list" name="import_list" position="a2k-example.ebnf:6:1">
+    <repeat nodeId="repeat-1" min="0">
+      <identifier nodeId="identifier-4" value="import_spec" position="a2k-example.ebnf:6:19"/>
+    </repeat>
+  </rule>
+  <rule nodeId="rule-4" id="import_spec" name="import_spec" position="a2k-example.ebnf:7:1">
+    <sequence nodeId="sequence-5">
+      <terminal nodeId="terminal-4" value="import" position="a2k-example.ebnf:7:17"/>
+      <tokenid nodeId="tokenid-3" value="STRING" position="a2k-example.ebnf:7:35" name="filename"/>
+      <terminal nodeId="terminal-5" value="as" position="a2k-example.ebnf:7:42"/>
+      <tokenid nodeId="tokenid-4" value="IDENT" position="a2k-example.ebnf:7:55" name="package"/>
+      <terminal nodeId="terminal-6" value=";" position="a2k-example.ebnf:7:61"/>
+    </sequence>
+  </rule>
+  <rule nodeId="rule-5" id="service_list" name="service_list" position="a2k-example.ebnf:9:1">
+    <repeat nodeId="repeat-2" min="1">
+      <identifier nodeId="identifier-5" value="service_spec" position="a2k-example.ebnf:9:20"/>
+    </repeat>
+  </rule>
+  <rule nodeId="rule-6" id="service_spec" name="service_spec" position="a2k-example.ebnf:11:1">
+    <sequence nodeId="sequence-8">
+      <identifier nodeId="identifier-6" value="service_def" position="a2k-example.ebnf:11:18"/>
+      <terminal nodeId="terminal-7" value="{" position="a2k-example.ebnf:11:30"/>
+      <identifier nodeId="identifier-7" value="service_body" position="a2k-example.ebnf:11:34"/>
+      <terminal nodeId="terminal-8" value="}" position="a2k-example.ebnf:11:47"/>
+    </sequence>
+  </rule>
+  <rule nodeId="rule-7" id="service_def" name="service_def" position="a2k-example.ebnf:12:1">
+    <sequence nodeId="sequence-9">
+      <terminal nodeId="terminal-9" value="service" position="a2k-example.ebnf:12:17"/>
+      <tokenid nodeId="tokenid-5" value="IDENT" position="a2k-example.ebnf:12:32" name="name"/>
+      <terminal nodeId="terminal-10" value="as" position="a2k-example.ebnf:12:38"/>
+      <tokenid nodeId="tokenid-6" value="STRING" position="a2k-example.ebnf:12:49" name="label"/>
+      <terminal nodeId="terminal-11" value="is" position="a2k-example.ebnf:12:56"/>
+      <identifier nodeId="identifier-8" value="service_type" position="a2k-example.ebnf:12:61"/>
+    </sequence>
+  </rule>
+  <rule nodeId="rule-8" id="service_type" name="service_type" position="a2k-example.ebnf:13:1">
+    <choice nodeId="choice-10">
+      <terminal nodeId="terminal-12" value="basic" position="a2k-example.ebnf:13:18"/>
+      <terminal nodeId="terminal-13" value="active" position="a2k-example.ebnf:13:28"/>
+      <terminal nodeId="terminal-14" value="gui" position="a2k-example.ebnf:13:39"/>
+      <terminal nodeId="terminal-15" value="composite" position="a2k-example.ebnf:13:47"/>
+    </choice>
+  </rule>
+  <rule nodeId="rule-9" id="service_body" name="service_body" position="a2k-example.ebnf:14:1">
+    <sequence nodeId="sequence-14">
+      <option nodeId="option-1">
+        <identifier nodeId="identifier-9" value="description" position="a2k-example.ebnf:14:20"/>
+      </option>
+      <identifier nodeId="identifier-10" value="operation_list" position="a2k-example.ebnf:14:34"/>
+      <option nodeId="option-2">
+        <identifier nodeId="identifier-11" value="internal_info" position="a2k-example.ebnf:14:51"/>
+      </option>
+    </sequence>
+  </rule>
+  <rule nodeId="rule-10" id="description" name="description" position="a2k-example.ebnf:16:1">
+    <tokenid nodeId="tokenid-7" value="LONG_STRING" position="a2k-example.ebnf:16:29" name="description"/>
+  </rule>
+  <rule nodeId="rule-11" id="internal_info" name="internal_info" position="a2k-example.ebnf:18:1">
+    <tokenid nodeId="tokenid-8" value="INTERNAL_CODE" position="a2k-example.ebnf:18:19"/>
+  </rule>
+  <rule nodeId="rule-12" id="operation_list" name="operation_list" position="a2k-example.ebnf:20:1">
+    <repeat nodeId="repeat-3" min="1">
+      <identifier nodeId="identifier-12" value="operation_spec" position="a2k-example.ebnf:20:22"/>
+    </repeat>
+  </rule>
+  <rule nodeId="rule-13" id="operation_spec" name="operation_spec" position="a2k-example.ebnf:21:1">
+    <sequence nodeId="sequence-21">
+      <identifier nodeId="identifier-13" value="operation_def" position="a2k-example.ebnf:21:20"/>
+      <terminal nodeId="terminal-16" value="{" position="a2k-example.ebnf:21:34"/>
+      <identifier nodeId="identifier-14" value="operation_body" position="a2k-example.ebnf:21:38"/>
+      <terminal nodeId="terminal-17" value="}" position="a2k-example.ebnf:21:53"/>
+    </sequence>
+  </rule>
+  <rule nodeId="rule-14" id="operation_def" name="operation_def" position="a2k-example.ebnf:23:1">
+    <sequence nodeId="sequence-22">
+      <terminal nodeId="terminal-18" value="operation" position="a2k-example.ebnf:23:19"/>
+      <tokenid nodeId="tokenid-9" value="IDENT" position="a2k-example.ebnf:23:36" name="name"/>
+      <terminal nodeId="terminal-19" value="as" position="a2k-example.ebnf:23:42"/>
+      <tokenid nodeId="tokenid-10" value="STRING" position="a2k-example.ebnf:23:53" name="label"/>
+      <option nodeId="option-3">
+        <sequence nodeId="sequence-23">
+          <terminal nodeId="terminal-20" value="is" position="a2k-example.ebnf:23:61"/>
+          <group nodeId="group-1">
+            <choice nodeId="choice-21">
+              <terminal nodeId="terminal-21" value="auto" position="a2k-example.ebnf:23:67"/>
+              <terminal nodeId="terminal-22" value="async" position="a2k-example.ebnf:23:74"/>
+            </choice>
+          </group>
+        </sequence>
+      </option>
+    </sequence>
+  </rule>
+  <rule nodeId="rule-15" id="operation_body" name="operation_body" position="a2k-example.ebnf:25:1">
+    <sequence nodeId="sequence-26">
+      <option nodeId="option-4">
+        <identifier nodeId="identifier-15" value="description" position="a2k-example.ebnf:25:22"/>
+      </option>
+      <identifier nodeId="identifier-16" value="parameter_list" position="a2k-example.ebnf:25:36"/>
+    </sequence>
+  </rule>
+  <rule nodeId="rule-16" id="parameter_list" name="parameter_list" position="a2k-example.ebnf:26:1">
+    <repeat nodeId="repeat-4" min="0">
+      <identifier nodeId="identifier-17" value="parameter_spec" position="a2k-example.ebnf:26:22"/>
+    </repeat>
+  </rule>
+  <rule nodeId="rule-17" id="parameter_spec" name="parameter_spec" position="a2k-example.ebnf:28:1">
+    <sequence nodeId="sequence-30">
+      <identifier nodeId="identifier-18" value="parameter_def" position="a2k-example.ebnf:28:20"/>
+      <group nodeId="group-2">
+        <choice nodeId="choice-27">
+          <sequence nodeId="sequence-31">
+            <terminal nodeId="terminal-23" value="{" position="a2k-example.ebnf:28:35"/>
+            <identifier nodeId="identifier-19" value="parameter_body" position="a2k-example.ebnf:28:39"/>
+            <terminal nodeId="terminal-24" value="}" position="a2k-example.ebnf:28:54"/>
+          </sequence>
+          <terminal nodeId="terminal-25" value=";" position="a2k-example.ebnf:28:60"/>
+        </choice>
+      </group>
+    </sequence>
+  </rule>
+  <rule nodeId="rule-18" id="parameter_def" name="parameter_def" position="a2k-example.ebnf:29:1">
+    <sequence nodeId="sequence-33">
+      <tokenid nodeId="tokenid-11" value="IDENT" position="a2k-example.ebnf:29:24" name="name"/>
+      <identifier nodeId="identifier-20" value="parameter_kind" position="a2k-example.ebnf:29:30"/>
+      <identifier nodeId="identifier-21" value="parameter_type" position="a2k-example.ebnf:29:45"/>
+      <terminal nodeId="terminal-26" value="as" position="a2k-example.ebnf:29:60"/>
+      <tokenid nodeId="tokenid-12" value="STRING" position="a2k-example.ebnf:29:71" name="label"/>
+    </sequence>
+  </rule>
+  <rule nodeId="rule-19" id="parameter_kind" name="parameter_kind" position="a2k-example.ebnf:30:1">
+    <group nodeId="group-3">
+      <choice nodeId="choice-30">
+        <terminal nodeId="terminal-27" value="-&gt;" position="a2k-example.ebnf:30:21"/>
+        <terminal nodeId="terminal-28" value="&gt;&gt;" position="a2k-example.ebnf:30:26"/>
+        <terminal nodeId="terminal-29" value="&lt;-" position="a2k-example.ebnf:30:31"/>
+        <terminal nodeId="terminal-30" value="&lt;&lt;" position="a2k-example.ebnf:30:36"/>
+      </choice>
+    </group>
+  </rule>
+  <rule nodeId="rule-20" id="parameter_type" name="parameter_type" position="a2k-example.ebnf:31:1">
+    <sequence nodeId="sequence-39">
+      <tokenid nodeId="tokenid-13" value="IDENT" position="a2k-example.ebnf:31:28" name="package"/>
+      <terminal nodeId="terminal-31" value="::" position="a2k-example.ebnf:31:34"/>
+      <tokenid nodeId="tokenid-14" value="IDENT" position="a2k-example.ebnf:31:44" name="type"/>
+    </sequence>
+  </rule>
+  <rule nodeId="rule-21" id="parameter_body" name="parameter_body" position="a2k-example.ebnf:33:1">
+    <sequence nodeId="sequence-40">
+      <option nodeId="option-5">
+        <identifier nodeId="identifier-22" value="description" position="a2k-example.ebnf:33:22"/>
+      </option>
+      <identifier nodeId="identifier-23" value="attribute_list" position="a2k-example.ebnf:33:36"/>
+    </sequence>
+  </rule>
+  <rule nodeId="rule-22" id="attribute_list" name="attribute_list" position="a2k-example.ebnf:34:1">
+    <repeat nodeId="repeat-5" min="0">
+      <identifier nodeId="identifier-24" value="attribute_def" position="a2k-example.ebnf:34:22"/>
+    </repeat>
+  </rule>
+  <rule nodeId="rule-23" id="attribute_def" name="attribute_def" position="a2k-example.ebnf:36:1">
+    <choice nodeId="choice-36">
+      <identifier nodeId="identifier-25" value="provider_attribute" position="a2k-example.ebnf:37:5"/>
+      <identifier nodeId="identifier-26" value="listener_attribute" position="a2k-example.ebnf:38:5"/>
+      <identifier nodeId="identifier-27" value="scope_attribute" position="a2k-example.ebnf:39:5"/>
+      <identifier nodeId="identifier-28" value="dependencies_attribute" position="a2k-example.ebnf:40:5"/>
+    </choice>
+  </rule>
+  <rule nodeId="rule-24" id="provider_attribute" name="provider_attribute" position="a2k-example.ebnf:42:1">
+    <sequence nodeId="sequence-48">
+      <terminal nodeId="terminal-32" value="provider" position="a2k-example.ebnf:42:24"/>
+      <terminal nodeId="terminal-33" value="=" position="a2k-example.ebnf:42:35"/>
+      <option nodeId="option-6">
+        <terminal nodeId="terminal-34" value="!" position="a2k-example.ebnf:42:40"/>
+      </option>
+      <identifier nodeId="identifier-29" value="data_path" position="a2k-example.ebnf:42:45"/>
+      <terminal nodeId="terminal-35" value=";" position="a2k-example.ebnf:42:55"/>
+    </sequence>
+  </rule>
+  <rule nodeId="rule-25" id="listener_attribute" name="listener_attribute" position="a2k-example.ebnf:43:1">
+    <sequence nodeId="sequence-50">
+      <terminal nodeId="terminal-36" value="listener" position="a2k-example.ebnf:43:24"/>
+      <terminal nodeId="terminal-37" value="=" position="a2k-example.ebnf:43:35"/>
+      <option nodeId="option-7">
+        <terminal nodeId="terminal-38" value="!" position="a2k-example.ebnf:43:40"/>
+      </option>
+      <identifier nodeId="identifier-30" value="data_path" position="a2k-example.ebnf:43:45"/>
+      <terminal nodeId="terminal-39" value=";" position="a2k-example.ebnf:43:55"/>
+    </sequence>
+  </rule>
+  <rule nodeId="rule-26" id="data_path" name="data_path" position="a2k-example.ebnf:45:1">
+    <choice nodeId="choice-41">
+      <sequence nodeId="sequence-52">
+        <tokenid nodeId="tokenid-15" value="IDENT" position="a2k-example.ebnf:46:12" name="server"/>
+        <terminal nodeId="terminal-40" value="::" position="a2k-example.ebnf:46:18"/>
+      </sequence>
+      <sequence nodeId="sequence-53">
+        <tokenid nodeId="tokenid-16" value="IDENT" position="a2k-example.ebnf:47:10" name="view"/>
+        <terminal nodeId="terminal-41" value="/" position="a2k-example.ebnf:47:16"/>
+      </sequence>
+      <sequence nodeId="sequence-54">
+        <tokenid nodeId="tokenid-17" value="IDENT" position="a2k-example.ebnf:48:13" name="service"/>
+        <terminal nodeId="terminal-42" value="." position="a2k-example.ebnf:48:19"/>
+      </sequence>
+      <sequence nodeId="sequence-55">
+        <tokenid nodeId="tokenid-18" value="IDENT" position="a2k-example.ebnf:49:15" name="operation"/>
+        <terminal nodeId="terminal-43" value="#" position="a2k-example.ebnf:49:21"/>
+      </sequence>
+      <tokenid nodeId="tokenid-19" value="IDENT" position="a2k-example.ebnf:50:15" name="parameter"/>
+    </choice>
+  </rule>
+  <rule nodeId="rule-27" id="scope_attribute" name="scope_attribute" position="a2k-example.ebnf:53:1">
+    <sequence nodeId="sequence-57">
+      <terminal nodeId="terminal-44" value="scope" position="a2k-example.ebnf:53:21"/>
+      <terminal nodeId="terminal-45" value="=" position="a2k-example.ebnf:53:29"/>
+      <identifier nodeId="identifier-31" value="scope_value" position="a2k-example.ebnf:53:33"/>
+      <terminal nodeId="terminal-46" value=";" position="a2k-example.ebnf:53:45"/>
+    </sequence>
+  </rule>
+  <rule nodeId="rule-28" id="scope_value" name="scope_value" position="a2k-example.ebnf:54:1">
+    <group nodeId="group-4">
+      <choice nodeId="choice-44">
+        <terminal nodeId="terminal-47" value="system" position="a2k-example.ebnf:54:18"/>
+        <terminal nodeId="terminal-48" value="view" position="a2k-example.ebnf:54:29"/>
+        <terminal nodeId="terminal-49" value="server" position="a2k-example.ebnf:54:38"/>
+        <terminal nodeId="terminal-50" value="service" position="a2k-example.ebnf:54:49"/>
+        <terminal nodeId="terminal-51" value="operation" position="a2k-example.ebnf:54:61"/>
+      </choice>
+    </group>
+  </rule>
+  <rule nodeId="rule-29" id="dependencies_attribute" name="dependencies_attribute" position="a2k-example.ebnf:56:1">
+    <sequence nodeId="sequence-64">
+      <terminal nodeId="terminal-52" value="dependencies" position="a2k-example.ebnf:56:28"/>
+      <terminal nodeId="terminal-53" value="=" position="a2k-example.ebnf:56:43"/>
+      <identifier nodeId="identifier-32" value="dependencies_list" position="a2k-example.ebnf:56:47"/>
+      <terminal nodeId="terminal-54" value=";" position="a2k-example.ebnf:56:65"/>
+    </sequence>
+  </rule>
+  <rule nodeId="rule-30" id="dependencies_list" name="dependencies_list" position="a2k-example.ebnf:57:1">
+    <sequence nodeId="sequence-65">
+      <tokenid nodeId="tokenid-20" value="IDENT" position="a2k-example.ebnf:57:23"/>
+      <repeat nodeId="repeat-6" min="0">
+        <sequence nodeId="sequence-66">
+          <terminal nodeId="terminal-55" value="," position="a2k-example.ebnf:57:30"/>
+          <tokenid nodeId="tokenid-21" value="IDENT" position="a2k-example.ebnf:57:34"/>
+        </sequence>
+      </repeat>
+    </sequence>
+  </rule>
+</syntax>

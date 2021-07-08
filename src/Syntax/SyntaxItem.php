@@ -12,13 +12,13 @@ class SyntaxItem
 
     private bool $hasEmpty = false;
 
-    public function addToken(SyntaxToken $token)
+    public function addToken(SyntaxToken $token, string $ownerId = "")
     {
         if (!isset($this->typeItems[$token->getType()])) {
             $this->typeItems[$token->getType()] = new TokenTypeItem($token->getType());
         }
 
-        $this->typeItems[$token->getType()]->addToken($token);
+        $this->typeItems[$token->getType()]->addToken($token, $ownerId);
     }
 
     /**
@@ -56,8 +56,10 @@ class SyntaxItem
         $tokens = [];
         foreach ($this->getTypeItems() as $typeItem) {
             foreach ($typeItem->getValueItems() as $valueItem) {
-                foreach ($valueItem->getNodeIds() as $nodeId) {
-                    $tokens[] = new SyntaxToken($typeItem->getType(), $valueItem->getValue(), $nodeId);
+                foreach ($valueItem->getNodeIds() as $nodes_l) {
+                    foreach ($nodes_l as $nodeId) {
+                        $tokens[] = new SyntaxToken($typeItem->getType(), $valueItem->getValue(), $nodeId);
+                    }
                 }
             }
         }
@@ -66,15 +68,35 @@ class SyntaxItem
     }
 
     /**
+     * It checks if there are values with multiple ownerIds
+     * Extra SyntaxItems stored at the NodeItem are ignored.
+     *
+     * @return bool
+     */
+    public function isUnresolved(): bool
+    {
+        foreach ($this->getTypeItems() as $typeItem) {
+            foreach ($typeItem->getValueItems() as $valueItem) {
+                if (count($valueItem->getNodeIds()) > 1) {
+                    // This value has multiple nodes
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    /**
      * It merges the first level of another SyntaxItem
      * Extra SyntaxItems stored at their NodeItems are ignored.
      *
      * @param SyntaxItem $item
      */
-    public function mergeItem(SyntaxItem $item)
+    public function mergeItem(SyntaxItem $item, string $ownerId = "")
     {
         foreach ($item->getTokens() as $token) {
-            $this->addToken($token);
+            $this->addToken($token, $ownerId);
         }
     }
 
@@ -93,18 +115,22 @@ class SyntaxItem
             foreach ($typeItem->getValueItems() as $valueItem) {
                 echo "{$tab}     Value: '" . $valueItem->getValue() . "'\n";
                 $nodes_l = [];
-                foreach ($valueItem->getNodeIds() as $nodeId) {
-                    $nodes_l[] = $nodeId;
+                foreach ($valueItem->getNodeIds() as $ownerId => $id_l) {
+                    $nodes_l[] = "$ownerId <". implode(":", $id_l) .">";
                 }
-                echo "{$tab}     Nodes: ". implode(" | ", $nodes_l) . "\n";
+                echo "{$tab}     Nodes: " . implode(" | ", $nodes_l) . "\n";
 
-                if (count($valueItem->getNodeIds()) > 1) {
+                if (!is_null($valueItem->getNext())) {
                     echo "{$tab}     Resolution:\n";
                     echo "{$tab}       >>>>>\n";
-                    $valueItem->getNext()->dump($depth  + 2);
+                    $valueItem->getNext()->dump($depth + 2);
                     echo "{$tab}       <<<<<\n";
                 }
             }
+        }
+
+        if ($this->hasEmpty()) {
+            echo "{$tab} > SYNTAX: <EMPTY>\n";
         }
     }
 

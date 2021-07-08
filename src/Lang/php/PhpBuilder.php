@@ -13,6 +13,7 @@ use ItiCps\Code\Php\PhpClass;
 use ItiCps\Code\Php\PhpMethod;
 use ItiCps\Support\Facades\Config;
 use ItiCps\Support\Facades\Log;
+use IGrammar\Syntax\SyntaxTable;
 
 class PhpBuilder extends CodeBuilder
 {
@@ -27,7 +28,7 @@ class PhpBuilder extends CodeBuilder
         $this->outputDir = $outputDir;
     }
 
-    public function run(DOMDocument $dom, \ItiCps\Contracts\Config $config, array $catalog)
+    public function run(DOMDocument $dom, SyntaxTable $syntax, \ItiCps\Contracts\Config $config, array $catalog)
     {
         $namespace = $config->get("ns");
         $modelNs = $config->get("model");
