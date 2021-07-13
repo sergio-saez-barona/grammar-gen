@@ -8,6 +8,11 @@ use ItiCps\Support\Facades\Log;
 
 class TokenTypeItem
 {
+    const TOKENID = "TOKENID";
+    const KEYWORD = "KEYWORD";
+    const SYMBOL = "SYMBOL";
+    const EOF = "EOF";
+
     private string $type;
 
     /** @var TokenValueItem[] $valueItems */
@@ -37,6 +42,11 @@ class TokenTypeItem
     public function getValueItems(): array
     {
         return $this->valueItems;
+    }
+
+    public function hasMultipleValues(): bool
+    {
+        return count($this->valueItems) > 1;
     }
 
     public function addToken(SyntaxToken $token, string $ownerId = "")

@@ -17,14 +17,10 @@ use ItiCps\Code\Core\TextBlock;
 use ItiCps\Code\Php\PhpMember;
 
 /**
- * Converts a DOM EBNF grammar back to ebnf format.
+ * It generates the lexer files
  */
-class LexerGrammar
+class ScannerCode
 {
-
-    const RULE_COLS = 80;
-    const MIN_LENGTH = 20;
-
     private $dom; /* Original DOM */
     private $keywords = [];
     private $symbols = [];
@@ -32,9 +28,6 @@ class LexerGrammar
 
     public function __construct(DOMDocument $dom)
     {
-
-        global $VARS;
-
         $this->dom = $dom;
         $this->process = new DOMVisitor($this);
     }
@@ -68,6 +61,9 @@ class LexerGrammar
         foreach ($this->keywords as $keyword) {
             $place->at("constants")->addConst("k_{$keyword}")->setValue("\"{$keyword}\"");
         }
+
+        $text = 'public $keywords = ' . "[\"" . implode("\", \n\t\"", $this->keywords) . "\"];\n";
+        $place->addText($text);
     }
 
     private static function escape($str) {
@@ -78,7 +74,7 @@ class LexerGrammar
         /** @var PhpMember $symbolMember */
         $symbolMember = $place->at("members")->addMember("symbols");
 
-        $symbols = array_map(LexerGrammar::class . "::escape", $this->symbols);
+        $symbols = array_map(ScannerCode::class . "::escape", $this->symbols);
         $symbolMember->setVisibility("protected")
             ->setValue("['" . implode("', '",  $symbols) . "']");
 

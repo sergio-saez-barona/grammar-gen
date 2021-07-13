@@ -13,7 +13,7 @@ class CheckValue
     private $node;
     /** @var DOMElement $node */
     private $referenceNode;
-    /** @var CheckTree $children */
+    /** @var SyntaxItem $children */
     private $children = null;
 
     /**
@@ -25,7 +25,7 @@ class CheckValue
     {
         $this->value = $value;
         $this->node = $node;
-        $this->children = new CheckTree();
+        $this->children = new SyntaxItem();
     }
 
     /**
@@ -50,9 +50,9 @@ class CheckValue
     }
 
     /**
-     * @return CheckTree
+     * @return SyntaxItem
      */
-    public function getChildren(): CheckTree
+    public function getChildren(): SyntaxItem
     {
         return $this->children;
     }

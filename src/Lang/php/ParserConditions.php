@@ -5,40 +5,40 @@ namespace IGrammar\Lang\php;
 
 use \DOMElement;
 
-use IGrammar\Grammar\CheckToken;
-use IGrammar\Grammar\CheckTree;
-use IGrammar\Grammar\CheckValue;
 use ItiCps\Support\Facades\Log;
+use IGrammar\Syntax\SyntaxItem;
+use IGrammar\Syntax\TokenValueItem;
+use IGrammar\Syntax\TokenTypeItem;
 
 trait ParserConditions
 {
     /**
-     * @param CheckTree $checkList
+     * @param SyntaxItem $syntaxItem
      * @param bool $expect
      * @param bool $consumeIfTerminal
      * @param string $testMethod
      * @return string
      */
-    protected function getCondition(CheckTree $checkList, $expect = false, $consumeIfTerminal = false, $testMethod = "check"): string
+    protected function getCondition(SyntaxItem $syntaxItem, $expect = false, $consumeIfTerminal = false, $testMethod = "check"): string
     {
-        return $this->getListCondition($checkList, 0, $expect, $consumeIfTerminal, $testMethod);
+        return $this->getListCondition($syntaxItem, 0, $expect, $consumeIfTerminal, $testMethod);
     }
 
     /**
-     * @param CheckTree $checkList
+     * @param SyntaxItem $syntaxItem
      * @param int $index
      * @param bool $expect
      * @param bool $consumeIfTerminal
      * @param string $testMethod
      * @return string
      */
-    protected function getListCondition(CheckTree $checkList, $index, $expect = false, $consumeIfTerminal = false, $testMethod = "check")
+    protected function getListCondition(SyntaxItem $syntaxItem, $index, $expect = false, $consumeIfTerminal = false, $testMethod = "check")
     {
-        if ($checkList->hasMultipleChildren()) {
-            $condition = $this->getMultipleTokenCondition($checkList, $index, $expect);
+        if ($syntaxItem->hasMultipleTypes()) {
+            $condition = $this->getMultipleTokenCondition($syntaxItem, $index, $expect);
         } else {
-            /** @var CheckToken $token */
-            $token = $checkList->getTokens()[0];
+            /** @var TokenTypeItem $token */
+            $token = $syntaxItem->getTypeItems()[0];
             $condition = $this->getFullTokenCondition($token, $index, $expect, $consumeIfTerminal, $testMethod);
         }
 
@@ -46,7 +46,7 @@ trait ParserConditions
     }
 
     /**
-     * @param CheckToken $token
+     * @param TokenTypeItem $token
      * @param int $index
      * @param bool $expect
      * @param bool $consumeIfTerminal
@@ -54,16 +54,16 @@ trait ParserConditions
      * @return string
      */
     protected function getFullTokenCondition(
-        CheckToken $token, $index = 0, $expect = false, $consumeIfTerminal = false, $testMethod = "check"): string
+        TokenTypeItem $token, $index = 0, $expect = false, $consumeIfTerminal = false, $testMethod = "check"): string
     {
         $condition = $this->getSingleTokenCondition($token, $index, $expect, $consumeIfTerminal, $testMethod);
 
-        if (!$token->isTerminal() && !$token->hasMultipleValues()) {
+        if (!$token->hasMultipleValues()) {
             // Terminal tokens has only one value
-            $list = $token->getValues()[0]->getChildren();
-            if ($list->childrenSize() > 0) {
+            $next = $token->getValueItems()[0]->getNext();
+            if (!is_null($next)) {
                 $sep = (!$expect) ? " && " : ";\n";
-                $condition .= $sep . $this->getListCondition($list, $index + 1, $expect, $consumeIfTerminal, $testMethod);
+                $condition .= $sep . $this->getListCondition($next, $index + 1, $expect, $consumeIfTerminal, $testMethod);
             }
         }
 
@@ -71,7 +71,7 @@ trait ParserConditions
     }
 
     /**
-     * @param CheckToken $token
+     * @param TokenTypeItem $token
      * @param int $index
      * @param bool $expect
      * @param bool $consumeIfTerminal
@@ -79,7 +79,7 @@ trait ParserConditions
      * @return string
      */
     protected function getSingleTokenCondition(
-        CheckToken $token, $index = 0, $expect = false, $consumeIfTerminal = false, $testMethod = "check"): string
+        TokenTypeItem $token, $index = 0, $expect = false, $consumeIfTerminal = false, $testMethod = "check"): string
     {
         $test = ($expect) ? "expect" : "test";
 
@@ -107,14 +107,14 @@ trait ParserConditions
     }
 
     /**
-     * @param CheckTree $checkList
+     * @param SyntaxItem $checkList
      * @param int $index
      * @param bool $expect
      * @param bool $consumeIfTerminal
      * @param string $testMethod
      * @return string
      */
-    protected function getMultipleTokenCondition(CheckTree $list, $index = 0, $expect = false): string
+    protected function getMultipleTokenCondition(SyntaxItem $list, $index = 0, $expect = false): string
     {
         $test = ($expect) ? "expect" : "test";
 
@@ -130,6 +130,66 @@ trait ParserConditions
         }
 
         return $condition;
+    }
+
+    private function getMultipleTokenTestParams(SyntaxItem $item)
+    {
+        return $this->getListOfTokens($item->get);
+    }
+
+    private function getSingleTokenTestParams(TokenTypeItem $token)
+    {
+        $text = $this->convertType($token);
+
+        if ($token->hasMultipleValues()) {
+            $text .= ", " . $this->getListOfValues($token->getType(), $token->getValueItems());
+        } else {
+            $value = $token->getValueItems()[0];
+            $text .= ", " . $this->convertValue($token->getType(), $value);
+        }
+
+        return $text;
+    }
+
+    /**
+     * @param string $type
+     * @param TokenValueItem[] $values
+     * @return string
+     */
+    private function getListOfValues(string $type, array $values): string
+    {
+        $list = [];
+        foreach ($values as $value) {
+            $list[] = $this->convertValue($type, $value);
+        }
+
+        if (count($list) > 1)
+            return "[" . implode(", ", $list) . "]";
+        else
+            return $list[0];
+    }
+
+    /**
+     * @param TokenTypeItem[] $tokens
+     * @return string
+     */
+    private function getListOfTokens(array $tokens)
+    {
+        $list = [];
+        foreach ($tokens as $token) {
+            if ($token->getType() == TokenTypeItem::TOKENID && $token->hasMultipleValues()) {
+                foreach ($token->getValueItems() as $value) {
+                    $list[] = $this->convertValue(TokenTypeItem::TOKENID, $value);
+                }
+            } else {
+                $list[] = $this->convertType($token);
+            }
+        }
+
+        if (count($list) > 1)
+            return "[" . implode(", ", $list) . "]";
+        else
+            return $list[0];
     }
 
     protected function isFirstTerminalRequired(DOMElement $node, $debug = false): bool
@@ -162,58 +222,6 @@ trait ParserConditions
         } else {
             return $this->findFirstTerminalChild($node->firstChild);
         }
-    }
-
-    private function getMultipleTokenTestParams(CheckTree $list)
-    {
-        return $this->getListOfTokens($list->getTokens());
-    }
-
-    private function getSingleTokenTestParams(CheckToken $token)
-    {
-        $text = $this->convertValue("TOKEN", $token->getToken());
-
-        if ($token->hasMultipleValues()) {
-            $text .= ", " . $this->getListOfValues($token->getToken(), $token->getValues());
-        } else {
-            /** @var CheckValue $value */
-            $value = $token->getValues()[0];
-            if (!$value->isNull()) {
-                $text .= ", " . $this->convertValue($token->getToken(), $value->getValue());
-            }
-        }
-
-        return $text;
-    }
-
-    private function getListOfValues(string $type, array $values)
-    {
-        $list = [];
-        foreach ($values as $value) {
-            /** @var CheckValue $value */
-            if ($value->isNull()) continue;
-
-            $list[] = $this->convertValue($type, $value->getValue());
-        }
-
-        if (count($list) > 1)
-            return "[" . implode(", ", $list) . "]";
-        else
-            return $list[0];
-    }
-
-    private function getListOfTokens(array $tokens)
-    {
-        $list = [];
-        foreach ($tokens as $token) {
-            /** @var CheckToken $token */
-            $list[] = $this->convertValue("TOKEN", $token->getToken());
-        }
-
-        if (count($list) > 1)
-            return "[" . implode(", ", $list) . "]";
-        else
-            return $list[0];
     }
 
 }

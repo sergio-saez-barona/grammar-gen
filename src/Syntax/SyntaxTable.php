@@ -71,6 +71,16 @@ class SyntaxTable
         return $this->rules[$name] ?? null;
     }
 
+    public function findNodeSyntax(DOMElement $node) {
+        $nodeId = $node->getAttribute("nodeId");
+
+        if (!isset($this->syntax[$nodeId])) {
+            Log::critical($node->getAttribute("position") . ": Node '$nodeId' is not resolved!");
+        }
+
+        return $this->syntax[$nodeId];
+    }
+
     /**
      * @return array
      */
@@ -219,7 +229,7 @@ class SyntaxTable
         }
 
         // Add end symbol to the root rule
-        $endToken = new SyntaxToken("EOF", "", "");
+        $endToken = new SyntaxToken(TokenTypeItem::EOF, "<eof>", "");
         $endSyntax = new SyntaxItem();
         $endSyntax->addToken($endToken);
         $this->addNextItem($this->dom->firstChild->firstChild, $endSyntax);

@@ -32,7 +32,7 @@ class GrammarHelper
         $this->processedRules = [];
     }
 
-    public function findFirstLeaf(DOMElement $node): ?CheckTree
+    public function findFirstLeaf(DOMElement $node): ?SyntaxItem
     {
         $name = ($node->getAttribute("name")) ?: "'" . $node->getAttribute("value") . "'";
         $name = (trim($name, "'")) ? $name : "<" . $node->getAttribute("nodeId") . ">";
@@ -53,7 +53,7 @@ class GrammarHelper
         return null;
     }
 
-    public function findFirstLeafRule(DOMElement $node): CheckTree
+    public function findFirstLeafRule(DOMElement $node): SyntaxItem
     {
         $ruleName = $node->getAttribute("name");
 
@@ -61,7 +61,7 @@ class GrammarHelper
             $value = $this->processedRules[$ruleName];
         } else {
             // To avoid recurssion problems
-            $value = new CheckTree();
+            $value = new SyntaxItem();
             $value->setIncomplete(true);
             $this->processedRules[$ruleName] = $value;
 
@@ -76,14 +76,14 @@ class GrammarHelper
         return $value;
     }
 
-    public function findFirstLeafGroup(DOMElement $node): CheckTree
+    public function findFirstLeafGroup(DOMElement $node): SyntaxItem
     {
         return $this->findFirstLeaf($node->firstChild);
     }
 
-    public function findFirstLeafSequence(DOMElement $node): CheckTree
+    public function findFirstLeafSequence(DOMElement $node): SyntaxItem
     {
-        $list = new CheckTree();
+        $list = new SyntaxItem();
 
         foreach ($node->childNodes as $child) {
             $childList = $this->findFirstLeaf($child);
@@ -101,7 +101,7 @@ class GrammarHelper
         return $list;
     }
 
-    public function findFirstLeafRepeat(DOMElement $node): CheckTree
+    public function findFirstLeafRepeat(DOMElement $node): SyntaxItem
     {
         $min_repeat = $node->getAttribute("min");
 
@@ -114,7 +114,7 @@ class GrammarHelper
         return $list;
     }
 
-    public function findFirstLeafOption(DOMElement $node): CheckTree
+    public function findFirstLeafOption(DOMElement $node): SyntaxItem
     {
         $list = $this->findFirstLeaf($node->firstChild);
         $list->setOptional(true);
@@ -122,9 +122,9 @@ class GrammarHelper
         return $list;
     }
 
-    public function findFirstLeafChoice(DOMElement $node): CheckTree
+    public function findFirstLeafChoice(DOMElement $node): SyntaxItem
     {
-        $list = new CheckTree();
+        $list = new SyntaxItem();
         foreach ($node->childNodes as $child) {
             $childList = $this->findFirstLeaf($child);
             $childList->setReferenceNode($child);
@@ -140,7 +140,7 @@ class GrammarHelper
         return $list;
     }
 
-    public function findFirstLeafIdentifier(DOMElement $node): CheckTree
+    public function findFirstLeafIdentifier(DOMElement $node): SyntaxItem
     {
         $value = $node->getAttribute("value");
         $rule = $this->rules[$value];
@@ -148,17 +148,17 @@ class GrammarHelper
         return $this->findFirstLeaf($rule);
     }
 
-    public function findFirstLeafTokenid(DOMElement $node): CheckTree
+    public function findFirstLeafTokenid(DOMElement $node): SyntaxItem
     {
         $token = $node->getAttribute("value");
 
-        $list = new CheckTree();
+        $list = new SyntaxItem();
         $list->addToken($node, $token);
 
         return $list;
     }
 
-    public function findFirstLeafTerminal(DOMElement $node): CheckTree
+    public function findFirstLeafTerminal(DOMElement $node): SyntaxItem
     {
         $value = $node->getAttribute("value");
         if (trim($value, "A..Za..z0..9_") == "") {
@@ -167,7 +167,7 @@ class GrammarHelper
             $token = "SYMBOL";
         }
 
-        $list = new CheckTree();
+        $list = new SyntaxItem();
         $list->addToken($node, $token, $value);
 
         return $list;

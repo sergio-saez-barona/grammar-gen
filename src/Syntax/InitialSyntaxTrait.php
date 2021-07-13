@@ -126,11 +126,10 @@ trait InitialSyntaxTrait
 
         $tokenIdItem = new SyntaxItem();
 
-        // It assumes that the type is already defined in Token
-        $type = $node->getAttribute("value");
+        $value = $node->getAttribute("value");
 
         // Tokens have no fixed value
-        $newToken = new SyntaxToken($type, "", $nodeId);
+        $newToken = new SyntaxToken(TokenTypeItem::TOKENID, $value, $nodeId);
 
         $tokenIdItem->addToken($newToken);
 
@@ -146,9 +145,9 @@ trait InitialSyntaxTrait
         // Find out if it is a symbol or a keyword
         $value = $node->getAttribute("value");
         if (trim($value, "A..Za..z0..9_") == "") {
-            $type = "IDENT";
+            $type = TokenTypeItem::KEYWORD;
         } else {
-            $type = "SYMBOL";
+            $type = TokenTypeItem::SYMBOL;
         }
 
         $terminalToken = new SyntaxToken($type, $value, $nodeId);

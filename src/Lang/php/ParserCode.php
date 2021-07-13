@@ -9,9 +9,13 @@ use \DOMElement;
 
 use IGrammar\EBNF\Type;
 use IGrammar\Grammar\CheckToken;
-use IGrammar\Grammar\CheckTree;
+use IGrammar\Grammar\SyntaxItem;
 use IGrammar\Grammar\CheckValue;
 use IGrammar\Grammar\GrammarHelper;
+use IGrammar\Lang\ebnf\ParserGrammar;
+use IGrammar\Syntax\SyntaxTable;
+use IGrammar\Syntax\TokenTypeItem;
+use IGrammar\Syntax\TokenValueItem;
 use ItiCps\Code\Core\TextBlock;
 use ItiCps\Code\Facades\CodeFactory;
 use ItiCps\Code\Php\PhpMethod;
@@ -33,6 +37,9 @@ class ParserCode
     private $grammar;
     private $helper;
 
+    /** @var SyntaxTable */
+    private $syntax;
+
     private $rules = [];
     private $composedRules = [];
     private $ruleType = [];
@@ -52,11 +59,14 @@ class ParserCode
         $this->dom = $dom;
         $this->grammar = $grammar;
         $this->helper = new GrammarHelper($dom);
+        $this->syntax = new SyntaxTable($dom);
     }
 
     public function process()
     {
         $this->methods = CodeFactory::create("text-block");
+
+        $this->syntax->computeSyntax();
 
         $this->findInternalNodes();
         $this->findRuleTypes();
@@ -284,6 +294,7 @@ class ParserCode
         if ($node->hasChildNodes()) {
             $index = 0;
             foreach ($node->childNodes as $childNode) {
+                // consumeIfTerminal only applies to the first child
                 $childCode = $this->processNode($childNode, ($consumeIfTerminal && $index == 0));
                 $code->appendContents($childCode);
                 $index++;
@@ -302,22 +313,25 @@ class ParserCode
 
         $min_repeat = $node->getAttribute("min");
 
-        $checkList = $this->helper->findFirstLeaf($node->firstChild);
-        $token = $checkList->getTokens()[0];
+        // $checkList = $this->helper->findFirstLeaf($node->firstChild);
+        // $token = $checkList->getTokens()[0];
+
+        $repeatSyntax = $this->syntax->findNodeSyntax($node);
 
         $childIsChoice = false;
         if ($min_repeat == 0) {
             $childIsChoice = $this->isChoiceDirectDescendant($node->firstChild);
 
-            $consumeTerminal = !$checkList->hasMultipleChildren() && $token->isTerminal()
-                && !$this->isFirstTerminalRequired($node);
+            $consumeTerminal = !$repeatSyntax->hasMultipleTypes() &&
+                !$repeatSyntax->hasType(TokenTypeItem::TOKENID) &&
+                !$this->isFirstTerminalRequired($node);
 
-            $condition = $this->getCondition($checkList, false, $consumeTerminal);;
+            $condition = $this->getCondition($repeatSyntax, false, $consumeTerminal);;
 
             $repeatCode = $code->addWhile($condition);
         } else {
             $consumeTerminal = false;
-            $condition = $this->getCondition($checkList, false, $consumeTerminal);;
+            $condition = $this->getCondition($repeatSyntax, false, $consumeTerminal);;
 
             $repeatCode = $code->addDo($condition);
         }
@@ -515,17 +529,35 @@ class ParserCode
         $this->markRule($parent);
     }
 
-    private function convertValue(string $type, string $value)
+    protected function convertType(TokenTypeItem $token)
+    {
+        if ($token->getType() == TokenTypeItem::TOKENID) {
+            if ($token->hasMultipleValues()) {
+                debug_print_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS);
+                Log::critical("Implementation error. Trying to convert multiple types");
+            }
+
+            $value = $token->getValueItems()[0];
+
+            // The TokenID value is expected to the name of an existing Token
+            return "Token::{$value->getValue()}";
+        } else {
+            return "Token::{$token->getType()}";
+        }
+    }
+
+    protected function convertValue(string $type, TokenValueItem $value)
     {
         switch ($type) {
-            case "IDENT":
-                return $this->identToKeyword($value);
-            case "SYMBOL":
-                return "'{$value}'";
-            case "TOKEN":
-                return "Token::{$value}";
+            case TokenTypeItem::KEYWORD:
+                return $this->identToKeyword($value->getValue());
+            case TokenTypeItem::SYMBOL:
+                return "'{$value->getValue()}'";
+            case TokenTypeItem::TOKENID:
+                return "Token::{$value->getValue()}";
             default:
-                return $value;
+                // For debug purposes
+                return "<{$value->getValue()}>";;
         }
     }
 

@@ -6,7 +6,7 @@ namespace IGrammar\Grammar;
 use ItiCps\Support\Facades\Log;
 use DOMElement;
 
-class CheckTree
+class SyntaxItem
 {
     private $optional = false;
     private $terminal = false;
@@ -48,7 +48,7 @@ class CheckTree
         $this->tokens[] = $token;
     }
 
-    public function mergeTree(CheckTree $tree)
+    public function mergeTree(SyntaxItem $tree)
     {
         foreach ($tree->getTokens() as $newToken) {
             $this->mergeToken($newToken);
@@ -63,7 +63,7 @@ class CheckTree
         return $this->tokens;
     }
 
-    public function appendTree(CheckTree $tree): bool
+    public function appendTree(SyntaxItem $tree): bool
     {
         if ($tree->childrenSize() != 1) {
             return false;
@@ -116,9 +116,9 @@ class CheckTree
 
     /**
      * @param bool $optional
-     * @return CheckTree
+     * @return SyntaxItem
      */
-    public function setOptional(bool $optional): CheckTree
+    public function setOptional(bool $optional): SyntaxItem
     {
         $this->optional = $optional;
         return $this;
@@ -134,9 +134,9 @@ class CheckTree
 
     /**
      * @param bool $terminal
-     * @return CheckTree
+     * @return SyntaxItem
      */
-    public function setTerminal(bool $terminal): CheckTree
+    public function setTerminal(bool $terminal): SyntaxItem
     {
         $this->terminal = $terminal;
         return $this;

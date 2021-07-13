@@ -45,6 +45,21 @@ class SyntaxItem
         return $this->typeItems;
     }
 
+    public function hasMultipleTypes(): bool
+    {
+        return count($this->typeItems) > 1;
+    }
+
+    public function hasType(string $type): bool
+    {
+        return array_key_exists($type, $this->typeItems);
+    }
+
+    public function hasMultipleValues(string $type): bool
+    {
+        return $this->hasType($type) && $this->typeItems[$type]->hasMultipleValues();
+    }
+
     /**
      * It returns the list of tokens at the first level.
      * Extra SyntaxItems stored at the NodeItem are ignored.
@@ -116,7 +131,7 @@ class SyntaxItem
                 echo "{$tab}     Value: '" . $valueItem->getValue() . "'\n";
                 $nodes_l = [];
                 foreach ($valueItem->getNodeIds() as $ownerId => $id_l) {
-                    $nodes_l[] = "$ownerId <". implode(":", $id_l) .">";
+                    $nodes_l[] = "$ownerId <" . implode(":", $id_l) . ">";
                 }
                 echo "{$tab}     Nodes: " . implode(" | ", $nodes_l) . "\n";
 

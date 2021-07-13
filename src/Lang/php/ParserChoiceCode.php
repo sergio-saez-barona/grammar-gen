@@ -4,7 +4,7 @@
 namespace IGrammar\Lang\php;
 
 use IGrammar\Grammar\CheckToken;
-use IGrammar\Grammar\CheckTree;
+use IGrammar\Grammar\SyntaxItem;
 use ItiCps\Code\Core\TextBlock;
 use ItiCps\Code\Facades\CodeFactory;
 use ItiCps\Support\Facades\Log;
@@ -16,10 +16,10 @@ trait ParserChoiceCode
     protected $choiceStack = [];
 
     /**
-     * @param CheckTree $childList
+     * @param SyntaxItem $childList
      * @return mixed
      */
-    protected function codeChoiceList(CheckTree $childList): TextBlock
+    protected function codeChoiceList(SyntaxItem $childList): TextBlock
     {
         if ($childList->hasMultipleChildren()) {
             $code = $this->codeChoiceMultipleToken($childList);
@@ -37,7 +37,7 @@ trait ParserChoiceCode
         return $code;
     }
 
-    protected function codeChoiceMultipleToken(CheckTree $childList)
+    protected function codeChoiceMultipleToken(SyntaxItem $childList)
     {
         $this->pushChoice(ChoiceType::MULTIPLE_TOKEN);
 

@@ -4,6 +4,7 @@
 namespace IGrammar\Lang\php;
 
 use IGrammar\Lang\CodeBuilder;
+use IGrammar\Lang\ebnf\ParserGrammar;
 use ItiCps\Code\Core\TextBlock;
 use ItiCps\Code\Facades\Buffer;
 use ItiCps\Code\Facades\Code;
@@ -39,46 +40,54 @@ class PhpBuilder extends CodeBuilder
         Code::setCurrentLanguage("php");
         Buffer::setTabSize(4);
 
-        $lexer = new LexerGrammar($dom);
-        $lexer->process();
+        $scannerCode = new ScannerCode($dom);
+        $scannerCode->process();
 
+        // This regenerates the EBNF grammar in text format
+        // Used for commentaries
         $parserGrammar = new ParserGrammar($dom);
         $parserGrammar->process();
 
-        $parser = new ParserCode($dom, $parserGrammar);
-        $parser->process();
+        $parserCode = new ParserCode($dom, $parserGrammar);
+        $parserCode->process();
 
-        $root = CodeFactory::create("directory", $this->outputDir);
-
-        $scannerFile = $root->addFile("Scanner", $namespace);
-        $parserFile = $root->addFile("Parser", $namespace);
-        $keywordsFile = $root->addFile("Keywords", $namespace);
-        $rulesFile = $root->addFile("Rules", $namespace);
-
-        $parserFile->addTextBlock()->as("imports");
-
-        $scannerCode = $scannerFile->addClass("Scanner");
-        $parserCode = $parserFile->addClass("Parser");
-        $keywordsCode = $keywordsFile->addClass("Keywords");
-        $rulesCode = $rulesFile->addClass("Rules");
+        $rootDirectory = CodeFactory::create("directory", $this->outputDir);
 
         // Scanner
-        $scannerCode->setSuperclass("ScannerBase");
-        $this->addScannerMainCode($scannerCode);
-        $lexer->addSymbols($scannerCode);
-        $lexer->addKeywords($keywordsCode);
-        $parser->addRules($rulesCode);
+        $scannerFile = $rootDirectory->addFile("Scanner", $namespace);
+        $scannerText = $scannerFile->addClass("Scanner");
+        $scannerText->setSuperclass("ScannerBase");
+        $this->addScannerMainCode($scannerText);
+        $scannerCode->addSymbols($scannerText);
+
+        // Keywords
+        $keywordsFile = $rootDirectory->addFile("Keywords", $namespace);
+        $keywordsText = $keywordsFile->addClass("Keywords");
+        $scannerCode->addKeywords($keywordsText);
 
         // Parser
-        $parserCode->setSuperclass("ParserBase");
-        $this->addParserMainCode($parserCode, $dom->firstChild->firstChild->attributes["name"]->value);
-        $parser->addMethods($parserCode->at("methods"));
+        $parserFile = $rootDirectory->addFile("Parser", $namespace);
+        $parserFile->addTextBlock()->as("imports");
+        $parserText = $parserFile->addClass("Parser");
+        $parserText->setSuperclass("ParserBase");
+
+        $this->addParserMainCode($parserText, $dom->firstChild->firstChild->attributes["name"]->value);
+
+        $parserCode->addMethods($parserText->at("methods"));
 
         if (!$config->get("model-factory", false)) {
-            $parser->addImports($parserFile->at("imports"), $modelNs);
+            // If we are not going to use an external factory for the model objects,
+            //  we need to import the actual classes.
+            $parserCode->addImports($parserFile->at("imports"), $modelNs);
         }
 
-        $root->dump();
+        // Rules
+        $rulesFile = $rootDirectory->addFile("Rules", $namespace);
+        $rulesText = $rulesFile->addClass("Rules");
+        $parserCode->addRules($rulesText);
+
+        // Write down everything
+        $rootDirectory->dump();
     }
 
     public function addScannerMainCode(TextBlock $code)

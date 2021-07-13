@@ -1,17 +1,12 @@
 <?php
 
-namespace IGrammar\Lang\php;
-
-require_once "code-helpers.php";
+namespace IGrammar\Lang\ebnf;
 
 use DOMDocument;
 use DOMElement;
 
 use IGrammar\EBNF\Type;
 use IGrammar\DOM\DOMVisitor;
-use ItiCps\Code\Core\TextBlock;
-use ItiCps\Code\Facades\CodeFactory;
-use ItiCps\Code\Php\PhpMethod;
 use ItiCps\Support\Facades\Log;
 
 /**
@@ -31,8 +26,6 @@ class ParserGrammar
     private $symbols = [];
 
     private $rules = [];
-
-    private $methods;
 
     public function __construct(DOMDocument $dom)
     {
