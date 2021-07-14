@@ -12,140 +12,99 @@ use IGrammar\Syntax\TokenTypeItem;
 
 trait ParserConditions
 {
-    /**
-     * @param SyntaxItem $syntaxItem
-     * @param bool $expect
-     * @param bool $consumeIfTerminal
-     * @param string $testMethod
-     * @return string
-     */
-    protected function getCondition(SyntaxItem $syntaxItem, $expect = false, $consumeIfTerminal = false, $testMethod = "check"): string
+    protected function getSyntaxCondition(SyntaxItem $syntaxItem, int $index = 0): string
     {
-        return $this->getListCondition($syntaxItem, 0, $expect, $consumeIfTerminal, $testMethod);
-    }
+        $or_l = [];
 
-    /**
-     * @param SyntaxItem $syntaxItem
-     * @param int $index
-     * @param bool $expect
-     * @param bool $consumeIfTerminal
-     * @param string $testMethod
-     * @return string
-     */
-    protected function getListCondition(SyntaxItem $syntaxItem, $index, $expect = false, $consumeIfTerminal = false, $testMethod = "check")
-    {
-        if ($syntaxItem->hasMultipleTypes()) {
-            $condition = $this->getMultipleTokenCondition($syntaxItem, $index, $expect);
-        } else {
-            /** @var TokenTypeItem $token */
-            $token = $syntaxItem->getTypeItems()[0];
-            $condition = $this->getFullTokenCondition($token, $index, $expect, $consumeIfTerminal, $testMethod);
+        foreach ($syntaxItem->getTypeItems() as $typeItem) {
+            $cond_l = $this->getTypeItemCondition($typeItem, $index);
+            $or_l = array_merge($or_l, $cond_l);
         }
 
-        return $condition;
+        if (count($or_l) > 1) {
+            $text = "(" . implode(") || \n    (", $or_l) . ")";
+        } else {
+            $text = $or_l[0];
+        }
+
+        return $text;
     }
 
-    /**
-     * @param TokenTypeItem $token
-     * @param int $index
-     * @param bool $expect
-     * @param bool $consumeIfTerminal
-     * @param string $testMethod
-     * @return string
-     */
-    protected function getFullTokenCondition(
-        TokenTypeItem $token, $index = 0, $expect = false, $consumeIfTerminal = false, $testMethod = "check"): string
+    protected function getTypeItemCondition(TokenTypeItem $typeItem, int $index = 0): array
     {
-        $condition = $this->getSingleTokenCondition($token, $index, $expect, $consumeIfTerminal, $testMethod);
+        $cond_l = [];
 
-        if (!$token->hasMultipleValues()) {
-            // Terminal tokens has only one value
-            $next = $token->getValueItems()[0]->getNext();
-            if (!is_null($next)) {
-                $sep = (!$expect) ? " && " : ";\n";
-                $condition .= $sep . $this->getListCondition($next, $index + 1, $expect, $consumeIfTerminal, $testMethod);
+        if ($typeItem->hasMultipleNodeIds()) {
+            foreach ($typeItem->getValueItems() as $valueItem) {
+                $cond_l[] = $this->getValueItemCondition($typeItem, $valueItem, $index);
             }
+        } else {
+            $cond_l[] = $this->getSingleTypeTokenCondition($typeItem, $index);
         }
 
-        return $condition;
+        return $cond_l;
     }
 
-    /**
-     * @param TokenTypeItem $token
-     * @param int $index
-     * @param bool $expect
-     * @param bool $consumeIfTerminal
-     * @param string $testMethod
-     * @return string
-     */
-    protected function getSingleTokenCondition(
-        TokenTypeItem $token, $index = 0, $expect = false, $consumeIfTerminal = false, $testMethod = "check"): string
+    protected function getValueItemCondition(TokenTypeItem $typeItem, TokenValueItem $valueItem, int $index = 0): string
     {
-        $test = ($expect) ? "expect" : "test";
+        $text =  $this->getSingleValueTokenCondition($typeItem, $valueItem, $index);
+        $next = $valueItem->getNext();
+        if (!is_null($next)) {
+            $cond = $this->getSyntaxCondition($next, $index+1);
+            $text .= " && \n    $cond";
+        }
 
-        if ($token->hasValueAny() && is_null($this->topChoice())) {
-            $params = $this->getListOfTokens([$token]);
+        return $text;
+    }
+
+    protected function getSingleTypeTokenCondition(TokenTypeItem $typeItem, int $index = 0): string
+    {
+
+        if ($typeItem->getType() == TokenTypeItem::TOKENID) {
+            $params = $this->getListOfTokens([$typeItem]);
         } else {
-            $params = $this->getSingleTokenTestParams($token);
+            $params = $this->getSingleTokenTestParams($typeItem);
         }
 
         if ($index == 0) {
-            if ($consumeIfTerminal && $token->isTerminal()) {
-                $condition = "\$stream->{$testMethod}({$params})";
-            } else {
-                $condition = "\$stream->{$test}({$params})";
-            }
+            $condition = "\$stream->test({$params})";
         } else {
-            if (!$expect) {
-                $condition = "\$stream->{$test}({$params}, $index)";
-            } else {
-                $condition = "\$stream->{$test}({$params})";
-            }
+            $condition = "\$stream->test({$params}, $index)";
         }
 
         return $condition;
     }
 
-    /**
-     * @param SyntaxItem $checkList
-     * @param int $index
-     * @param bool $expect
-     * @param bool $consumeIfTerminal
-     * @param string $testMethod
-     * @return string
-     */
-    protected function getMultipleTokenCondition(SyntaxItem $list, $index = 0, $expect = false): string
+    protected function getSingleValueTokenCondition(TokenTypeItem $typeItem, TokenValueItem $valueItem, int $index = 0): string
     {
-        $test = ($expect) ? "expect" : "test";
 
-        $params = $this->getMultipleTokenTestParams($list);
+        if ($typeItem->getType() == TokenTypeItem::TOKENID) {
+            $params = $this->convertValue(TokenTypeItem::TOKENID, $valueItem);
+            $params .= ", null";
+        } else {
+            $params = $this->convertType($typeItem);
+            $params .= ", " . $this->convertValue($typeItem->getType(), $valueItem);
+        }
+
         if ($index == 0) {
-            $condition = "\$stream->{$test}({$params})";
+            $condition = "\$stream->test({$params})";
         } else {
-            if (!$expect) {
-                $condition = "\$stream->{$test}({$params}, $index)";
-            } else {
-                $condition = "\$stream->{$test}({$params})";
-            }
+            $condition = "\$stream->test({$params}, $index)";
         }
 
         return $condition;
     }
 
-    private function getMultipleTokenTestParams(SyntaxItem $item)
+    private function getSingleTokenTestParams(TokenTypeItem $typeItem)
     {
-        return $this->getListOfTokens($item->get);
-    }
+        $text = $this->convertType($typeItem);
 
-    private function getSingleTokenTestParams(TokenTypeItem $token)
-    {
-        $text = $this->convertType($token);
-
-        if ($token->hasMultipleValues()) {
-            $text .= ", " . $this->getListOfValues($token->getType(), $token->getValueItems());
+        if ($typeItem->hasMultipleValues()) {
+            $text .= ", " . $this->getListOfValues($typeItem->getType(), $typeItem->getValueItems());
         } else {
-            $value = $token->getValueItems()[0];
-            $text .= ", " . $this->convertValue($token->getType(), $value);
+            $values_l = $typeItem->getValueItems();
+            $value = reset($values_l);
+            $text .= ", " . $this->convertValue($typeItem->getType(), $value);
         }
 
         return $text;
@@ -170,19 +129,19 @@ trait ParserConditions
     }
 
     /**
-     * @param TokenTypeItem[] $tokens
+     * @param TokenTypeItem[] $typeItems
      * @return string
      */
-    private function getListOfTokens(array $tokens)
+    private function getListOfTokens(array $typeItems)
     {
         $list = [];
-        foreach ($tokens as $token) {
-            if ($token->getType() == TokenTypeItem::TOKENID && $token->hasMultipleValues()) {
-                foreach ($token->getValueItems() as $value) {
+        foreach ($typeItems as $typeItem) {
+            if ($typeItem->getType() == TokenTypeItem::TOKENID) {
+                foreach ($typeItem->getValueItems() as $value) {
                     $list[] = $this->convertValue(TokenTypeItem::TOKENID, $value);
                 }
             } else {
-                $list[] = $this->convertType($token);
+                $list[] = $this->convertType($typeItem);
             }
         }
 

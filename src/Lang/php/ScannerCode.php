@@ -62,8 +62,8 @@ class ScannerCode
             $place->at("constants")->addConst("k_{$keyword}")->setValue("\"{$keyword}\"");
         }
 
-        $text = 'public $keywords = ' . "[\"" . implode("\", \n\t\"", $this->keywords) . "\"];\n";
-        $place->addText($text);
+        // $text = 'public $keywords = ' . "[\"" . implode("\", \n\t\"", $this->keywords) . "\"];\n";
+        // $place->addText($text);
     }
 
     private static function escape($str) {

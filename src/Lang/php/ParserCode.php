@@ -32,10 +32,9 @@ class ParserCode
     use ParserChoiceCode;
 
     /** @var DOMDocument $dom */
-    private $dom; /* Original DOM */
+    protected $dom; /* Original DOM */
     private $methods;
     private $grammar;
-    private $helper;
 
     /** @var SyntaxTable */
     private $syntax;
@@ -58,7 +57,6 @@ class ParserCode
     {
         $this->dom = $dom;
         $this->grammar = $grammar;
-        $this->helper = new GrammarHelper($dom);
         $this->syntax = new SyntaxTable($dom);
     }
 
@@ -267,14 +265,14 @@ class ParserCode
 
     }
 
-    protected function visitGroup(DOMElement $node, $consumeIfTerminal = false)
+    protected function visitGroup(DOMElement $node)
     {
         /** @var TextBlock $groupCode */
         $groupCode = CodeFactory::create("text-block");
 
         if ($node->hasChildNodes()) {
             if (count($node->childNodes) == 1) {
-                $childCode = $this->processNode($node->firstChild, $consumeIfTerminal);
+                $childCode = $this->processNode($node->firstChild);
                 $groupCode->appendContents($childCode);
             } else {
                 Log::alert("Group with multiple child nodes");
@@ -286,7 +284,7 @@ class ParserCode
         return $groupCode;
     }
 
-    protected function visitSequence(DOMElement $node, $consumeIfTerminal = false)
+    protected function visitSequence(DOMElement $node)
     {
         /** @var TextBlock $childCode */
         $code = CodeFactory::create("text-block");
@@ -295,7 +293,7 @@ class ParserCode
             $index = 0;
             foreach ($node->childNodes as $childNode) {
                 // consumeIfTerminal only applies to the first child
-                $childCode = $this->processNode($childNode, ($consumeIfTerminal && $index == 0));
+                $childCode = $this->processNode($childNode);
                 $code->appendContents($childCode);
                 $index++;
             }
@@ -313,37 +311,18 @@ class ParserCode
 
         $min_repeat = $node->getAttribute("min");
 
-        // $checkList = $this->helper->findFirstLeaf($node->firstChild);
-        // $token = $checkList->getTokens()[0];
-
         $repeatSyntax = $this->syntax->findNodeSyntax($node);
+        $condition = $this->getSyntaxCondition($repeatSyntax);
 
-        $childIsChoice = false;
         if ($min_repeat == 0) {
-            $childIsChoice = $this->isChoiceDirectDescendant($node->firstChild);
-
-            $consumeTerminal = !$repeatSyntax->hasMultipleTypes() &&
-                !$repeatSyntax->hasType(TokenTypeItem::TOKENID) &&
-                !$this->isFirstTerminalRequired($node);
-
-            $condition = $this->getCondition($repeatSyntax, false, $consumeTerminal);;
-
             $repeatCode = $code->addWhile($condition);
         } else {
-            $consumeTerminal = false;
-            $condition = $this->getCondition($repeatSyntax, false, $consumeTerminal);;
-
             $repeatCode = $code->addDo($condition);
         }
 
         if ($node->hasChildNodes()) {
             if (count($node->childNodes) == 1) {
-                if ($childIsChoice) {
-                    $this->choiceTested = true;
-                }
-                $childCode = $this->processNode($node->firstChild, $consumeTerminal);
-
-                $this->choiceTested = false;
+                $childCode = $this->processNode($node->firstChild);
 
                 $repeatCode->appendContents($childCode);
             } else {
@@ -363,25 +342,21 @@ class ParserCode
         /** @var TextBlock $childCode */
         $code = CodeFactory::create("text-block");
 
-        $checkList = $this->helper->findFirstLeaf($node->firstChild);
+        $optionSyntax = $this->syntax->findNodeSyntax($node);
 
-        /** @var CheckToken $token */
-        $token = $checkList->getTokens()[0];
-        $consumeTerminal = !$checkList->hasMultipleChildren() && $token->isTerminal()
-            && !$this->isFirstTerminalRequired($node);
-
-        $condition = $this->getCondition($checkList, false, $consumeTerminal);
+        $condition = $this->getSyntaxCondition($optionSyntax);
 
         $optionCode = $code->addIf($condition);
 
         if ($node->hasChildNodes()) {
             if (count($node->childNodes) == 1) {
                 if ($this->isChoiceDirectDescendant($node->firstChild)) {
-                    $this->choiceTested = true;
+                    $this->typeChecked = true;
                 }
-                $childCode = $this->processNode($node->firstChild, $consumeTerminal);
 
-                $this->choiceTested = false;
+                $childCode = $this->processNode($node->firstChild);
+
+                $this->typeChecked = false;
 
                 $optionCode->appendContents($childCode);
             } else {
@@ -398,9 +373,9 @@ class ParserCode
 
     protected function visitChoice(DOMElement $node)
     {
-        $childList = $this->helper->findFirstLeaf($node);
+        $choiceSyntax = $this->syntax->findNodeSyntax($node);
 
-        $code = $this->codeChoiceList($childList);
+        $code = $this->getChoiceCode($choiceSyntax);
 
         return $code;
     }
@@ -426,7 +401,7 @@ class ParserCode
         return $code;
     }
 
-    protected function visitTokenid(DOMElement $node, $consumeIfTerminal = false)
+    protected function visitTokenid(DOMElement $node)
     {
         $nameCode = $this->getNameCode($node);
 
@@ -435,10 +410,9 @@ class ParserCode
 
         $token = $node->getAttribute("value");
 
-        if (!$consumeIfTerminal) {
-            $code->addText("{$nameCode}\$stream->expect(Token::{$token})->value;");
-            $this->addAssignCode($node, $code);
-        }
+        $code->addText("{$nameCode}\$stream->expect(Token::{$token})->value;");
+        $this->addAssignCode($node, $code);
+
         $code->addEmptyLine();
 
         return $code;
@@ -451,15 +425,13 @@ class ParserCode
 
         $nameCode = $this->getNameCode($node);
 
-        if (!$consumeIfTerminal) {
-            $text = $node->getAttribute("value");
-            if (trim($text, "A..Za..z0..9_") == "") {
-                $code->addText("{$nameCode}\$stream->expect(Token::IDENT, " . $this->identToKeyword($text) . ");");
-            } else {
-                $code->addText("{$nameCode}\$stream->expect(Token::SYMBOL, '{$text}');");
-            }
-            $this->addAssignCode($node, $code);
+        $text = $node->getAttribute("value");
+        if (trim($text, "A..Za..z0..9_") == "") {
+            $code->addText("{$nameCode}\$stream->expect(Token::IDENT, " . $this->identToKeyword($text) . ");");
+        } else {
+            $code->addText("{$nameCode}\$stream->expect(Token::SYMBOL, '{$text}');");
         }
+        $this->addAssignCode($node, $code);
 
         if ($node->hasAttribute("name") && $this->currentType) {
             switch ($this->currentType) {
@@ -497,6 +469,45 @@ class ParserCode
         return new TextBlock();
     }
 
+    protected function convertType(TokenTypeItem $token)
+    {
+        switch ($token->getType()) {
+            case TokenTypeItem::TOKENID:
+                if ($token->hasMultipleValues()) {
+                    debug_print_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS);
+                    Log::critical("Implementation error. Trying to convert multiple types");
+                }
+
+                $value = $token->getValueItems()[0];
+
+                // The TokenID value is expected to the name of an existing Token
+                $text = "Token::{$value->getValue()}";
+                break;
+            case TokenTypeItem::KEYWORD:
+                $text = "Token::IDENT";
+                break;
+            default:
+                $text = "Token::{$token->getType()}";
+        }
+
+        return $text;
+    }
+
+    protected function convertValue(string $type, TokenValueItem $value)
+    {
+        switch ($type) {
+            case TokenTypeItem::KEYWORD:
+                return $this->identToKeyword($value->getValue());
+            case TokenTypeItem::SYMBOL:
+                return "'{$value->getValue()}'";
+            case TokenTypeItem::TOKENID:
+                return "Token::{$value->getValue()}";
+            default:
+                // For debug purposes
+                return "<{$value->getValue()}>";;
+        }
+    }
+
     private function findRuleTypes()
     {
         $rules = $this->dom->getElementsByTagName(Type::RULE);
@@ -527,38 +538,6 @@ class ParserCode
         }
 
         $this->markRule($parent);
-    }
-
-    protected function convertType(TokenTypeItem $token)
-    {
-        if ($token->getType() == TokenTypeItem::TOKENID) {
-            if ($token->hasMultipleValues()) {
-                debug_print_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS);
-                Log::critical("Implementation error. Trying to convert multiple types");
-            }
-
-            $value = $token->getValueItems()[0];
-
-            // The TokenID value is expected to the name of an existing Token
-            return "Token::{$value->getValue()}";
-        } else {
-            return "Token::{$token->getType()}";
-        }
-    }
-
-    protected function convertValue(string $type, TokenValueItem $value)
-    {
-        switch ($type) {
-            case TokenTypeItem::KEYWORD:
-                return $this->identToKeyword($value->getValue());
-            case TokenTypeItem::SYMBOL:
-                return "'{$value->getValue()}'";
-            case TokenTypeItem::TOKENID:
-                return "Token::{$value->getValue()}";
-            default:
-                // For debug purposes
-                return "<{$value->getValue()}>";;
-        }
     }
 
     private function identToRule($ident)

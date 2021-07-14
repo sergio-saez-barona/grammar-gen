@@ -15,6 +15,11 @@ class SyntaxItem
     public function addToken(SyntaxToken $token, string $ownerId = "")
     {
         if (!isset($this->typeItems[$token->getType()])) {
+
+            if ($ownerId && $ownerId[0] == "?") {
+                // Virtual tokens do not generate new types
+                return;
+            }
             $this->typeItems[$token->getType()] = new TokenTypeItem($token->getType());
         }
 
@@ -55,6 +60,15 @@ class SyntaxItem
         return array_key_exists($type, $this->typeItems);
     }
 
+    public function findType(string $type): ?TokenTypeItem
+    {
+        if ($this->hasType($type)) {
+            return $this->typeItems[$type];
+        }
+
+        return null;
+    }
+
     public function hasMultipleValues(string $type): bool
     {
         return $this->hasType($type) && $this->typeItems[$type]->hasMultipleValues();
@@ -91,11 +105,8 @@ class SyntaxItem
     public function isUnresolved(): bool
     {
         foreach ($this->getTypeItems() as $typeItem) {
-            foreach ($typeItem->getValueItems() as $valueItem) {
-                if (count($valueItem->getNodeIds()) > 1) {
-                    // This value has multiple nodes
-                    return true;
-                }
+            if ($typeItem->hasMultipleNodeIds()) {
+                return true;
             }
         }
 
@@ -149,4 +160,13 @@ class SyntaxItem
         }
     }
 
+    public function toString(string $sep = " | "): string
+    {
+        $list = [];
+        foreach ($this->getTypeItems() as $typeItem) {
+            $list[] = $typeItem->toString($sep);
+        }
+
+        return implode($sep, $list);
+    }
 }

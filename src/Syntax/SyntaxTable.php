@@ -58,6 +58,9 @@ class SyntaxTable
         $this->setFirstItems();
         $this->initNextItems();
         $this->resolveNextSyntax();
+
+        $this->markConditionalItems();
+
         $this->resolveLookaheadItems();
         // $this->printNodeSyntax();
     }
@@ -71,7 +74,8 @@ class SyntaxTable
         return $this->rules[$name] ?? null;
     }
 
-    public function findNodeSyntax(DOMElement $node) {
+    public function findNodeSyntax(DOMElement $node)
+    {
         $nodeId = $node->getAttribute("nodeId");
 
         if (!isset($this->syntax[$nodeId])) {
@@ -79,14 +83,6 @@ class SyntaxTable
         }
 
         return $this->syntax[$nodeId];
-    }
-
-    /**
-     * @return array
-     */
-    public function getRules(): array
-    {
-        return $this->rules;
     }
 
     protected function initNextItems()
@@ -228,24 +224,24 @@ class SyntaxTable
             $this->process->visit($rule, "nextSyntax");
         }
 
-        // Add end symbol to the root rule
+        // Add the end symbol to the root rule
         $endToken = new SyntaxToken(TokenTypeItem::EOF, "<eof>", "");
         $endSyntax = new SyntaxItem();
         $endSyntax->addToken($endToken);
         $this->addNextItem($this->dom->firstChild->firstChild, $endSyntax);
 
-/*
-        foreach ($this->nextAlias as $nodeId => $list) {
-            $node = $this->dom->getElementById($nodeId);
-            $name = ($node->tagName == Type::RULE) ?
-                ("(" . $node->getAttribute("name") . ")") : ("'" . $node->getAttribute("value") . "'");
+        /*
+                foreach ($this->nextAlias as $nodeId => $list) {
+                    $node = $this->dom->getElementById($nodeId);
+                    $name = ($node->tagName == Type::RULE) ?
+                        ("(" . $node->getAttribute("name") . ")") : ("'" . $node->getAttribute("value") . "'");
 
-            echo "NODE: {$nodeId} $name\n";
-            $this->nextItems[$nodeId]->dump(1);
-            echo "       ALIAS: " . implode(", ", $list) . "\n";
+                    echo "NODE: {$nodeId} $name\n";
+                    $this->nextItems[$nodeId]->dump(1);
+                    echo "       ALIAS: " . implode(", ", $list) . "\n";
 
-        }
-*/
+                }
+        */
 
         // Resolve the pending aliases
         $this->resolveNextAliases();
@@ -283,6 +279,17 @@ class SyntaxTable
         } while ($pending);
     }
 
+    protected function markConditionalItems()
+    {
+        $options_l = $this->dom->getElementsByTagName(Type::OPTION);
+        foreach ($options_l as $option) {
+            $nodeId = $option->getAttribute("nodeId");
+
+            // Merges option syntax with its next element
+            $this->syntax[$nodeId]->mergeItem($this->nextItems[$nodeId], "?next-{$nodeId}");
+        }
+    }
+
     protected function resolveLookaheadItems()
     {
         foreach ($this->syntax as $nodeId => &$nodeSyntax) {
@@ -294,10 +301,11 @@ class SyntaxTable
     {
         foreach ($nodeSyntax->getTypeItems() as $typeItem) {
             foreach ($typeItem->getValueItems() as $valueItem) {
-                if (count($valueItem->getNodeIds()) > 1) {
+                if ($valueItem->hasMultipleNodeIds()) {
                     // echo "Resolving '$nodeId' [{$typeItem->getType()} -> '{$valueItem->getValue()}'] ($laLevel)\n";
                     // This node cannot be resolved with current k lookahead level
                     if ($laLevel >= $this->maxK) {
+                        Log::error("Considered tokens ($laLevel): ". $typeItem->toString());
                         Log::critical("Required lookahead for node '$nodeId' is higher than maximum K allowed ({$this->maxK})");
                     }
 

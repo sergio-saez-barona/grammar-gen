@@ -68,4 +68,9 @@ class TokenValueItem
         $this->nodeIds[$ownerId][] = $token->getNodeId();
     }
 
+    public function hasMultipleNodeIds(): bool
+    {
+        // This value has multiple nodes
+        return (count($this->getNodeIds()) > 1);
+    }
 }

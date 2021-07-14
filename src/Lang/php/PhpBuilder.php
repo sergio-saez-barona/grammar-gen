@@ -71,7 +71,7 @@ class PhpBuilder extends CodeBuilder
         $parserText = $parserFile->addClass("Parser");
         $parserText->setSuperclass("ParserBase");
 
-        $this->addParserMainCode($parserText, $dom->firstChild->firstChild->attributes["name"]->value);
+        $this->addParserMainCode($parserText, $dom->firstChild->firstChild->getAttribute("name"));
 
         $parserCode->addMethods($parserText->at("methods"));
 
