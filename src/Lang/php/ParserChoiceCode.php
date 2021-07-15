@@ -42,10 +42,10 @@ trait ParserChoiceCode
 
     protected function getChoiceSingleTypeItem(TokenTypeItem $typeItem): TextBlock
     {
+        $pendingValue = false;
+
         /** @var TextBlock $childCode */
         $code = CodeFactory::create("text-block");
-
-        $switchCondition = $this->getSwitchCondition($typeItem);
 
         if (!is_null($this->pendingValue) && $typeItem->getType() == TokenTypeItem::KEYWORD) {
             // Process pending value before entering in recursion
@@ -53,32 +53,55 @@ trait ParserChoiceCode
             $defaultCode = $this->getValueCode($this->pendingValue);
 
             $this->pendingValue = null;
+            $pendingValue = true;
         } else {
             $expected = $typeItem->toString();
             $defaultCode = "\$stream->unexpectedToken(\$stream->look({$this->choiceLevel}), \"{$expected}\");";
         }
 
+        $values_l = $typeItem->getValueItems();
+
         if ($typeItem->getType() != TokenTypeItem::TOKENID && !$this->typeChecked) {
             $typeCondition = $this->getTypeCondition($typeItem);
             $typeCode = $code->addIf($typeCondition, true);
-            $switchCode = $typeCode->addSwitch($switchCondition);
+
+            $rootCode = $typeCode;
 
             $typeCode->at("else")->addText($defaultCode);
         } else {
             $this->typeChecked = false;
-            $switchCode = $code->addSwitch($switchCondition);
+            $rootCode = $code;
         }
 
-        foreach ($typeItem->getValueItems() as $valueItem) {
-            $value = $this->convertValue($typeItem->getType(), $valueItem);
-            $case = $switchCode->addCase($value);
+        if ($typeItem->hasMultipleValues()) {
+            $switchCondition = $this->getSwitchCondition($typeItem);
+            $choiceCode = $rootCode->addSwitch($switchCondition);
 
-            $caseCode = $this->getValueCode($valueItem);
+            foreach ($values_l as $valueItem) {
+                $value = $this->convertValue($typeItem->getType(), $valueItem);
+                $case = $choiceCode->addCase($value);
 
-            $case->appendContents($caseCode);
+                $caseCode = $this->getValueCode($valueItem);
+
+                $case->appendContents($caseCode);
+            }
+
+            $choiceCode->at("default")->addText($defaultCode);
+        } else {
+            $valueItem = reset($values_l);
+            $valueCode = $this->getValueCode($valueItem);
+
+            if ($pendingValue) {
+                $ifCondition = $this->getValueItemCondition($typeItem, $valueItem, $this->choiceLevel);
+                $choiceCode = $rootCode->addIf($ifCondition, true);
+
+                $choiceCode->appendContents($valueCode);
+
+                $choiceCode->at("else")->addText($defaultCode);
+            } else {
+                $rootCode->appendContents($valueCode);
+            }
         }
-
-        $switchCode->at("default")->addText($defaultCode);
 
         return $code;
     }
@@ -142,6 +165,10 @@ trait ParserChoiceCode
         }
 
         $this->typeChecked = false;
+
+        $expected = $syntaxItem->toString();
+        $defaultCode = "\$stream->unexpectedToken(\$stream->look({$this->choiceLevel}), \"{$expected}\");";
+        $switchCode->at("default")->addText($defaultCode);
 
         return $code;
     }

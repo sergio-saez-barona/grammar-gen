@@ -59,7 +59,7 @@ class SyntaxTable
         $this->initNextItems();
         $this->resolveNextSyntax();
 
-        $this->markConditionalItems();
+        $this->markConditionalAndRepeatItems();
 
         $this->resolveLookaheadItems();
         // $this->printNodeSyntax();
@@ -230,19 +230,6 @@ class SyntaxTable
         $endSyntax->addToken($endToken);
         $this->addNextItem($this->dom->firstChild->firstChild, $endSyntax);
 
-        /*
-                foreach ($this->nextAlias as $nodeId => $list) {
-                    $node = $this->dom->getElementById($nodeId);
-                    $name = ($node->tagName == Type::RULE) ?
-                        ("(" . $node->getAttribute("name") . ")") : ("'" . $node->getAttribute("value") . "'");
-
-                    echo "NODE: {$nodeId} $name\n";
-                    $this->nextItems[$nodeId]->dump(1);
-                    echo "       ALIAS: " . implode(", ", $list) . "\n";
-
-                }
-        */
-
         // Resolve the pending aliases
         $this->resolveNextAliases();
     }
@@ -279,14 +266,18 @@ class SyntaxTable
         } while ($pending);
     }
 
-    protected function markConditionalItems()
+    protected function markConditionalAndRepeatItems()
     {
         $options_l = $this->dom->getElementsByTagName(Type::OPTION);
-        foreach ($options_l as $option) {
-            $nodeId = $option->getAttribute("nodeId");
+        $repeats_l = $this->dom->getElementsByTagName(Type::REPEAT);
+        foreach ([$options_l, $repeats_l] as $list) {
+            foreach ($list as $node) {
+                $nodeId = $node->getAttribute("nodeId");
 
-            // Merges option syntax with its next element
-            $this->syntax[$nodeId]->mergeItem($this->nextItems[$nodeId], "?next-{$nodeId}");
+                // Merges option syntax with its next element
+                // Question mark avoids the creation of unnecessary items
+                $this->syntax[$nodeId]->mergeItem($this->nextItems[$nodeId], "?next-{$nodeId}");
+            }
         }
     }
 
