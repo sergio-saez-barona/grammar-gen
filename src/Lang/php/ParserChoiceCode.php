@@ -91,7 +91,11 @@ trait ParserChoiceCode
             $valueItem = reset($values_l);
             $valueCode = $this->getValueCode($valueItem);
 
-            if ($pendingValue || $typeItem->getType() == TokenTypeItem::TOKENID) {
+            if ($pendingValue ||
+                // $typeItem->getType() == TokenTypeItem::TOKENID ||
+                $this->choiceLevel > 0 ||
+                !is_null($valueItem->getNext())) {
+
                 $this->onlyFirstLevel = true;
                 $ifCondition = $this->getValueItemCondition($typeItem, $valueItem, $this->choiceLevel);
                 $this->onlyFirstLevel = false;
