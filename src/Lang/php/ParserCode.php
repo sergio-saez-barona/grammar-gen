@@ -8,10 +8,6 @@ use \DOMDocument;
 use \DOMElement;
 
 use IGrammar\EBNF\Type;
-use IGrammar\Grammar\CheckToken;
-use IGrammar\Grammar\SyntaxItem;
-use IGrammar\Grammar\CheckValue;
-use IGrammar\Grammar\GrammarHelper;
 use IGrammar\Lang\ebnf\ParserGrammar;
 use IGrammar\Syntax\SyntaxTable;
 use IGrammar\Syntax\TokenTypeItem;
@@ -138,6 +134,7 @@ class ParserCode
 
         $objectStr = "null";
         $objectNew = false;
+        $this->choiceLevel = 0;
 
         if (isset($this->ruleType[$ruleName])) {
             $type = $this->ruleType[$ruleName];

@@ -12,6 +12,8 @@ use IGrammar\Syntax\TokenTypeItem;
 
 trait ParserConditions
 {
+    protected $onlyFirstLevel = false;
+
     protected function getSyntaxCondition(SyntaxItem $syntaxItem, int $index = 0): string
     {
         $or_l = [];
@@ -49,7 +51,7 @@ trait ParserConditions
     {
         $text =  $this->getSingleValueTokenCondition($typeItem, $valueItem, $index);
         $next = $valueItem->getNext();
-        if (!is_null($next)) {
+        if (!is_null($next) && !$this->onlyFirstLevel) {
             $cond = $this->getSyntaxCondition($next, $index+1);
             $text .= " && \n    $cond";
         }
