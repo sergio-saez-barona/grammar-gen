@@ -7,6 +7,7 @@ use DOMElement;
 
 use IGrammar\EBNF\Type;
 use IGrammar\DOM\DOMVisitor;
+use ItiCps\Console\Terminal;
 use ItiCps\Support\Facades\Log;
 
 /**
@@ -27,6 +28,12 @@ class ParserGrammar
 
     private $rules = [];
 
+    /** @var bool */
+    private $color = false;
+
+    /** @var string */
+    private $errorTokenId = "";
+
     public function __construct(DOMDocument $dom)
     {
         $this->dom = $dom;
@@ -34,14 +41,20 @@ class ParserGrammar
         $this->symbols = load_config("symbols");
     }
 
-    private function sendToParent($str)
+    /**
+     * @param bool $color
+     */
+    public function setColor(bool $color): void
     {
-        array_push($this->parentStack[count($this->parentStack) - 1], $str);
+        $this->color = $color;
     }
 
-    private function extractForMe()
+    /**
+     * @param string $errorTokenId
+     */
+    public function setErrorTokenId(string $errorTokenId): void
     {
-        return array_pop($this->parentStack);
+        $this->errorTokenId = $errorTokenId;
     }
 
     public function beforeVisit(DOMElement $node)
@@ -51,7 +64,8 @@ class ParserGrammar
         }
     }
 
-    public function getRuleText(string $ruleName) {
+    public function getRuleText(string $ruleName)
+    {
         if (!isset($this->rules[$ruleName])) {
             Log::critical("ERROR Rule '{$ruleName}' not found");
         }
@@ -67,6 +81,20 @@ class ParserGrammar
         } // endfor
     }
 
+    private function decorate(DOMElement $node, string $text)
+    {
+        $nodeId = $node->getAttribute("nodeId");
+
+        if ($this->color && $nodeId == $this->errorTokenId) {
+            $begin = Terminal::getColor(Terminal::Red);
+            $end = Terminal::getReset();
+
+            $text = "{$begin}{$text}{$end}";
+        }
+
+        return $text;
+    }
+
     public function defaultVisit(DOMElement $node)
     {
         if ($node->hasChildNodes()) {
@@ -80,7 +108,7 @@ class ParserGrammar
         if ($node->hasAttribute("name"))
             $factorName = $node->getAttribute("name") . "=";
 
-        $this->sendToParent("{$factorName}$childText");
+        $this->sendToParent($node, "{$factorName}$childText");
     }
 
     public function visitRule(DOMElement $node)
@@ -92,9 +120,17 @@ class ParserGrammar
         $childText = "\n" . rtrim($childText);
         $childText = str_replace("\n", "\n    ", $childText);
 
-        $text = "{$ruleName} " . $this->symbols["ASSIGN"] . "$childText .";
+        $ruleText = $ruleName;
+        if ($this->color) {
+            $begin = Terminal::getColor(Terminal::Blue);
+            $end = Terminal::getReset();
 
-        $this->rules[$ruleName] = $text;
+            $ruleText = "{$begin}{$ruleName}{$end}";
+        }
+
+        $text = "{$ruleText} " . $this->symbols["ASSIGN"] . "$childText .";
+
+        $this->rules[$ruleName] = $this->decorate($node, $text);
     }
 
     public function visitSequence(DOMElement $node)
@@ -126,7 +162,7 @@ class ParserGrammar
         if ($node->hasAttribute("name"))
             $factorname = $node->getAttribute("name") . "=";
 
-        $this->sendToParent("{$factorname}$childText");
+        $this->sendToParent($node, "{$factorname}$childText");
     }
 
     public function visitRepeat(DOMElement $node)
@@ -140,7 +176,7 @@ class ParserGrammar
         if ($node->hasAttribute("name"))
             $factorname = $node->getAttribute("name") . "=";
 
-        $this->sendToParent("{$factorname}{ $childText }" . (($min_repeat == 0) ? "*" : "+"));
+        $this->sendToParent($node, "{$factorname}{ $childText }" . (($min_repeat == 0) ? "*" : "+"));
     }
 
     public function visitGroup(DOMElement $node)
@@ -153,7 +189,7 @@ class ParserGrammar
         if ($node->hasAttribute("name"))
             $factorname = $node->getAttribute("name") . "=";
 
-        $this->sendToParent("{$factorname}( $childText )");
+        $this->sendToParent($node, "{$factorname}( $childText )");
     }
 
     public function visitUserdef(DOMElement $node)
@@ -164,7 +200,7 @@ class ParserGrammar
 
         $text = trim($node->getAttribute("value"), " ");
 
-        $this->sendToParent("{$factorname}< $text >");
+        $this->sendToParent($node, "{$factorname}< $text >");
     }
 
     public function visitOption(DOMElement $node)
@@ -177,7 +213,7 @@ class ParserGrammar
         if ($node->hasAttribute("name"))
             $factorname = $node->getAttribute("name") . "=";
 
-        $this->sendToParent("{$factorname}[ $childText ]");
+        $this->sendToParent($node, "{$factorname}[ $childText ]");
     }
 
     public function visitChoice(DOMElement $node)
@@ -196,17 +232,29 @@ class ParserGrammar
             $lastText = $chunkText;
         }
 
-        $this->sendToParent($childText);
+        $this->sendToParent($node, $childText);
     }
 
     public function visitTerminal(DOMElement $node)
     {
         $text = $node->getAttribute("value");
         if (trim($text, "A..Za..z0..9'") == "") {
-            $this->sendToParent("\"$text\"");
+            $this->sendToParent($node, "\"$text\"");
         } else {
-            $this->sendToParent("'$text'");
+            $this->sendToParent($node, "'$text'");
         }
+    }
+
+    private function sendToParent(DOMElement $node, string $str)
+    {
+        $str = $this->decorate($node, $str);
+
+        array_push($this->parentStack[count($this->parentStack) - 1], $str);
+    }
+
+    private function extractForMe()
+    {
+        return array_pop($this->parentStack);
     }
 
 }

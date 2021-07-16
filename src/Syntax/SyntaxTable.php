@@ -8,6 +8,7 @@ use DOMDocument;
 use DOMElement;
 use DOMXPath;
 use IGrammar\Input\Token;
+use IGrammar\Lang\ebnf\ParserGrammar;
 use ItiCps\Support\Facades\Config;
 use ItiCps\Support\Facades\Log;
 use Psr\Log\LogLevel;
@@ -39,6 +40,9 @@ class SyntaxTable
     /** @var SyntaxItem[] */
     protected $nextItems = [];
 
+    /** @var ParserGrammar */
+    protected $grammar;
+
     /** @var string[][] */
     protected array $nextAlias = [];
 
@@ -49,7 +53,9 @@ class SyntaxTable
         $this->dom = $dom;
         $this->process = new DOMVisitor($this);
         $this->xpath = new DOMXPath($dom);
-        $this->maxK = Config::get("code.options.max-k", 1);
+        $this->maxK = Config::get("code.options.max-k");
+
+        $this->grammar = new ParserGrammar($dom);
     }
 
     public function computeSyntax()
@@ -296,8 +302,7 @@ class SyntaxTable
                     // echo "Resolving '$nodeId' [{$typeItem->getType()} -> '{$valueItem->getValue()}'] ($laLevel)\n";
                     // This node cannot be resolved with current k lookahead level
                     if ($laLevel >= $this->maxK) {
-                        Log::error("Considered tokens ($laLevel): ". $typeItem->toString());
-                        Log::critical("Required lookahead for node '$nodeId' is higher than maximum K allowed ({$this->maxK})");
+                        $this->grammarError($nodeId, "Required lookahead for node '$nodeId' is higher than maximum K allowed ({$this->maxK})");
                     }
 
                     // Go a step forward
@@ -348,10 +353,42 @@ class SyntaxTable
         $nodeId = $node->getAttribute("nodeId");
 
         if (!isset($this->firstItems[$nodeId])) {
-            Log::critical($node->getAttribute("position") . ": Node '$nodeId' first syntax is not resolved!");
+            $this->grammarError($node, "Node '$nodeId' first syntax is not resolved!");
         }
 
         return $this->firstItems[$nodeId];
+    }
+
+    private function findContainingRule(DOMElement $node)
+    {
+        if ($node->tagName == Type::RULE) {
+            $name = $node->getAttribute("name");
+        } else {
+            $name = $this->findContainingRule($node->parentNode);
+        }
+        return $name;
+    }
+
+    /**
+     * @param DOMElement|string $node
+     * @param string $message
+     */
+    protected function grammarError($node, string $message)
+    {
+        if (is_string($node)) {
+            $node = $this->dom->getElementById($node);
+        }
+
+        $ruleName = $this->findContainingRule($node);
+        $this->grammar->setColor(true);
+        $this->grammar->setErrorTokenId($node->getAttribute("nodeId"));
+        $this->grammar->process();
+
+        $text = $this->grammar->getRuleText($ruleName);
+
+        Log::error("IMPLIED RULE =>\n{$text}\n");
+
+        Log::critical($node->getAttribute("position") . ": {$message}");
     }
 
 }
