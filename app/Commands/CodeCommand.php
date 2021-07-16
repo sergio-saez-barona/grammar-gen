@@ -37,6 +37,8 @@ class CodeCommand extends IGrammarCommand
 
     public function boot()
     {
+        Config::load("code");
+
         // Options
         $this->addGrammarOptions();
 
@@ -65,6 +67,11 @@ class CodeCommand extends IGrammarCommand
         $factoryOpt->setDefault(Config::get("code.options.model-factory", false));
         $this->options->addOption($factoryOpt);
 
+        $maxKOpt = new Value("max-k", "k");
+        $maxKOpt->setDescription("Maximum allowed lookahead value for a valid LL(k) grammar");
+        $maxKOpt->setDefault(Config::get("code.options.max-k", 2));
+        $this->options->addOption($maxKOpt);
+
         $outputDir = new OutputDirectory("outputdir", "o", false);
         $outputDir->setRequired(true);
         $this->options->addOption($outputDir);
@@ -81,8 +88,6 @@ class CodeCommand extends IGrammarCommand
         $console = app();
         $console->showInfo();
 
-        Config::load("code");
-
         $args = $this->getActualArguments();
 
         $grammarfile = $args[0];
@@ -92,8 +97,7 @@ class CodeCommand extends IGrammarCommand
         $syntax = new SyntaxTable($dom);
         $syntax->computeSyntax();
 
-        $langs = load_config("lang");
-        $builderClass = $langs[$this->config->get("lang")];
+        $builderClass = $this->langs[$this->config->get("lang")];
 
         /** @var CodeBuilder $builder */
         $builder = new $builderClass($this->config->get("outputdir"));

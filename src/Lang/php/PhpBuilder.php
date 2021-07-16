@@ -34,8 +34,9 @@ class PhpBuilder extends CodeBuilder
         $namespace = $config->get("ns");
         $modelNs = $config->get("model");
 
-        Config::set("code.options.model-factory", $config->get("model-factory", false));
-        Config::set("code.options.rule-process", $config->get("rule-process", false));
+        Config::set("code.options.model-factory", $config->get("model-factory"));
+        Config::set("code.options.rule-process", $config->get("rule-process"));
+        Config::set("code.options.max-k", $config->get("max-k"));
 
         Code::setCurrentLanguage("php");
         Buffer::setTabSize(4);
