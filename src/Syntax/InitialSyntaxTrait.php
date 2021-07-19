@@ -62,7 +62,8 @@ trait InitialSyntaxTrait
             $repeatItem->setEmpty(true);
         }
 
-        $this->setNodeSyntax($node, $repeatItem);
+        // Reasigna el ownerId
+        $this->mergeNodeSyntax($node, $repeatItem);
     }
 
     public function initialSyntaxOption(DOMElement $node)
@@ -75,7 +76,8 @@ trait InitialSyntaxTrait
         // Adds an empty token since the first child is optional
         $optionItem->setEmpty(true);
 
-        $this->setNodeSyntax($node, $optionItem);
+        // Reasigna el ownerId
+        $this->mergeNodeSyntax($node, $optionItem);
     }
 
     public function initialSyntaxGroup(DOMElement $node)

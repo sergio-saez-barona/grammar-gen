@@ -35,9 +35,9 @@ trait NextSyntaxTrait
         $this->addNextAlias($node->firstChild, $nodeId);
 
         // As its child is in a loop, the child's first syntax item is also part of the next set
-        $repeatItem = $this->getNodeSyntax($node->firstChild);
+        // $repeatItem = $this->getNodeSyntax($node->firstChild);
 
-        $this->addNextItem($node->firstChild, $repeatItem);
+        // $this->addNextItem($node->firstChild, $repeatItem);
     }
 
     public function nextSyntaxOption(DOMElement $node)

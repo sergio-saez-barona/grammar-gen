@@ -105,6 +105,15 @@ class SyntaxTable
         $this->syntax[$nodeId] = $value;
     }
 
+    protected function mergeNodeSyntax(DOMElement $node, ?SyntaxItem $value)
+    {
+        $nodeId = $node->getAttribute("nodeId");
+        if (!isset($this->syntax[$nodeId])) {
+            $this->syntax[$nodeId] = new SyntaxItem();
+        }
+        $this->syntax[$nodeId]->mergeItem($value, $nodeId);
+    }
+
     /**
      * @param DOMElement $node
      * @return SyntaxItem
