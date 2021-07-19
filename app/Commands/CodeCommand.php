@@ -45,16 +45,19 @@ class CodeCommand extends IGrammarCommand
         $langOpt = new Value("lang", "L");
         $langOpt->setDescription("Language for the generated code")->setRequired(true);
         $langOpt->setValidValues(array_keys($this->langs));
+        $langOpt->setLabel("lang");
         $this->options->addOption($langOpt);
 
         $nsOpt = new Value("ns");
         $nsOpt->setDescription("Parser namespace");
         $nsOpt->setRequired(true);
+        $nsOpt->setLabel("namespace");
         $this->options->addOption($nsOpt);
 
         $modelOpt = new Value("model");
         $modelOpt->setDescription("Model namespace");
         $modelOpt->setRequired(true);
+        $modelOpt->setLabel("namespace");
         $this->options->addOption($modelOpt);
 
         $ruleOpt = new Flag("rule-process");
@@ -70,10 +73,12 @@ class CodeCommand extends IGrammarCommand
         $maxKOpt = new Value("max-k", "k");
         $maxKOpt->setDescription("Maximum allowed lookahead value for a valid LL(k) grammar");
         $maxKOpt->setDefault(Config::get("code.options.max-k", 2));
+        $maxKOpt->setLabel("number");
         $this->options->addOption($maxKOpt);
 
         $outputDir = new OutputDirectory("outputdir", "o", false);
         $outputDir->setRequired(true);
+        $outputDir->setLabel("path");
         $this->options->addOption($outputDir);
 
         $this->setOptionList($this->options);

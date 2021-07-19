@@ -386,7 +386,9 @@ class SyntaxTable
 
         $text = $this->grammar->getRuleText($ruleName);
 
-        Log::error("IMPLIED RULE =>\n{$text}\n");
+        Log::error("-------------------");
+        Log::error($text);
+        Log::error("-------------------");
 
         Log::critical($node->getAttribute("position") . ": {$message}");
     }

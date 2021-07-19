@@ -78,7 +78,7 @@
             "source": {
                 "type": "git",
                 "url": "git@gitlab.iti.upv.es:cps/repositories/app-support.git",
-                "reference": "38305d7ae723f7bba68ce1b959be38c7b9d81a29"
+                "reference": "bf48a2010927d0ac95a91f4f9cedb273148cb4a8"
             },
             "require": {
                 "php": "^7.2",
@@ -99,7 +99,7 @@
                     "ItiCps\\Utilities\\": "src/Utilities"
                 }
             },
-            "time": "2021-05-31T16:13:03+00:00"
+            "time": "2021-07-19T08:53:29+00:00"
         },
         {
             "name": "iticps/phpfastcode",
@@ -107,7 +107,7 @@
             "source": {
                 "type": "git",
                 "url": "git@gitlab.iti.upv.es:cps/repositories/php-fast-code.git",
-                "reference": "548b8ec4619a70418160f8d1faf04a4835f77711"
+                "reference": "1f5c14b860869c60577f44679a926e6c668db6d1"
             },
             "require": {
                 "iticps/appsupport": "dev-master"
@@ -121,7 +121,7 @@
                     "ItiCps\\Test\\Code\\": "test/Code"
                 }
             },
-            "time": "2021-06-22T15:16:38+00:00"
+            "time": "2021-07-08T11:38:58+00:00"
         },
         {
             "name": "phpoption/phpoption",

@@ -86,7 +86,8 @@ class ParserGrammar
         $nodeId = $node->getAttribute("nodeId");
 
         if ($this->color && $nodeId == $this->errorTokenId) {
-            $begin = Terminal::getColor(Terminal::Red);
+            $begin = Terminal::getColor(Terminal::Red) .
+                Terminal::getColor(Terminal::Underline);
             $end = Terminal::getReset();
 
             $text = "{$begin}{$text}{$end}";
@@ -122,7 +123,8 @@ class ParserGrammar
 
         $ruleText = $ruleName;
         if ($this->color) {
-            $begin = Terminal::getColor(Terminal::Blue);
+            $begin = Terminal::getColor(Terminal::Blue) .
+                Terminal::getColor(Terminal::Bold);
             $end = Terminal::getReset();
 
             $ruleText = "{$begin}{$ruleName}{$end}";
@@ -238,11 +240,21 @@ class ParserGrammar
     public function visitTerminal(DOMElement $node)
     {
         $text = $node->getAttribute("value");
+
         if (trim($text, "A..Za..z0..9'") == "") {
-            $this->sendToParent($node, "\"$text\"");
+            $text= "\"$text\"";
         } else {
-            $this->sendToParent($node, "'$text'");
+            $text= "'$text'";
         }
+
+        if ($this->color) {
+            $begin = Terminal::getColor(Terminal::Bold);
+            $end = Terminal::getReset();
+
+            $text = "{$begin}{$text}{$end}";
+        }
+
+        $this->sendToParent($node, $text);
     }
 
     private function sendToParent(DOMElement $node, string $str)
