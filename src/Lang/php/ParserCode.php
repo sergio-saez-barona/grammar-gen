@@ -123,7 +123,7 @@ class ParserCode
         $this->methods->addCommentBlock($text);
         /** @var PhpMethod $code */
         $code = $this->methods->addMethod($functionName);
-        $code->setVisibility("public");
+        $code->setVisibility("protected");
 
         $code->addText("\$stream = \$this->getStream();");
         $code->addEmptyLine();
