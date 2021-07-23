@@ -57,7 +57,7 @@ class PhpBuilder extends CodeBuilder
         // Scanner
         $scannerFile = $rootDirectory->addFile("Scanner", $namespace);
         $scannerText = $scannerFile->addClass("Scanner");
-        $scannerText->setSuperclass("ScannerBase");
+        $scannerText->setSuperclass("\\ItiCps\\Input\\Parser\\ScannerBase");
         $this->addScannerMainCode($scannerText);
         $scannerCode->addSymbols($scannerText);
 
@@ -68,9 +68,13 @@ class PhpBuilder extends CodeBuilder
 
         // Parser
         $parserFile = $rootDirectory->addFile("Parser", $namespace);
-        $parserFile->addTextBlock()->as("imports");
+        $imports= $parserFile->addTextBlock()->as("imports");
+        $imports->addText("use ItiCps\\Input\\Parser\\ScannerBase;");
+        $imports->addText("use ItiCps\\Input\\Parser\\Token;");
+        $imports->addEmptyLine();
+
         $parserText = $parserFile->addClass("Parser");
-        $parserText->setSuperclass("ParserBase");
+        $parserText->setSuperclass("\\ItiCps\\Input\\Parser\\ParserBase");
 
         $this->addParserMainCode($parserText, $dom->firstChild->firstChild->getAttribute("name"));
 
@@ -123,6 +127,18 @@ class PhpBuilder extends CodeBuilder
         $method->addEmptyLine();
 
         $method->addText("\$stream->expect(Token::EOF);");
+
+        // GetScanner
+        /** @var PhpMethod $method */
+        $method = $code->at("methods")->addMethod("getScanner");
+        $method->setVisibility("protected");
+        $method->setReturn("ScannerBase");
+
+        $ifCode = $method->addIf("!isset(\$this->scanner)");
+        $ifCode->addText("\$this->scanner = new Scanner();");
+        $method->addEmptyLine();
+
+        $method->addText("return \$this->scanner;");
     }
 
 }
