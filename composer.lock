@@ -107,7 +107,7 @@
             "source": {
                 "type": "git",
                 "url": "git@gitlab.iti.upv.es:cps/repositories/php-fast-code.git",
-                "reference": "1f5c14b860869c60577f44679a926e6c668db6d1"
+                "reference": "173a4f4005961024881cf550b9a256ef367294eb"
             },
             "require": {
                 "iticps/appsupport": "dev-master"
@@ -121,7 +121,7 @@
                     "ItiCps\\Test\\Code\\": "test/Code"
                 }
             },
-            "time": "2021-07-08T11:38:58+00:00"
+            "time": "2021-07-19T13:06:56+00:00"
         },
         {
             "name": "phpoption/phpoption",

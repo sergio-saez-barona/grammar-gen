@@ -383,10 +383,8 @@ class Parser extends BaseParser
 
         $stream->expect(Token::SYMBOL, '=');
 
-        $tokenValue = $stream->expect(Token::STRING)->value;
-
-        // TODO: Crear el nodo hijo oportuno
-        $tokenDef->setAttribute('value', addslashes($tokenValue));
+        $tokenValue = $stream->expect([Token::STRING, Token::REGEXP])->value;
+        $tokenDef->setAttribute('value', $tokenValue);
 
         Log::decTab();
         Log::debug("END: tokenDef");

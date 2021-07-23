@@ -9,14 +9,17 @@ class Token
     const STRING = 2;
     const RSTRING = 3;
     const SYMBOL = 4;
-    const LINE_COMMENT = 5;
-    const BLOCK_COMMENT = 6;
-    const WHITESPACE = 7;
-    const EOL = 8;
-    const EOF = 9;
+    const REGEXP = 5;
+    const REGEXP2 = 6;
+    const REGEXP3 = 7;
+    const LINE_COMMENT = 8;
+    const BLOCK_COMMENT = 9;
+    const WHITESPACE = 10;
+    const EOL = 11;
+    const EOF = 12;
 
     // Other application specific tokens
-    const TOKENID = 11;
+    const TOKENID = 13;
 
     static public $name = [
         Token::IDENT => "IDENT",
@@ -24,6 +27,9 @@ class Token
         Token::STRING => "STRING",
         Token::RSTRING => "RAW-STRING",
         Token::SYMBOL => "SYMBOL",
+        Token::REGEXP => "REGEXP-1",
+        Token::REGEXP2 => "REGEXP-2",
+        Token::REGEXP3 => "REGEXP-3",
         Token::LINE_COMMENT => "LINE-COMMENT",
         Token::BLOCK_COMMENT => "BLOCK-COMMENT",
         Token::WHITESPACE => "WHITESPACE",

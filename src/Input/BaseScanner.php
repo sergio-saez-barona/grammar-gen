@@ -7,7 +7,9 @@ use ItiCps\Support\Facades\Log;
 class BaseScanner
 {
     private $tokenAlias = array(
-        Token::RSTRING => Token::STRING
+        Token::RSTRING => Token::STRING,
+        Token::REGEXP2 => Token::REGEXP,
+        Token::REGEXP3 => Token::REGEXP,
     );
 
     private $tokenTypes = array(
@@ -24,11 +26,23 @@ class BaseScanner
             "store" => true
         ),
         Token::STRING => array(
-            "regex" => '/^"[^"\v]*"/',
+            "regex" => '/^"([^"\v]*)"/',
             "store" => true
         ),
         Token::RSTRING => array(
-            "regex" => '/^\'[^\'\v]*\'/',
+            "regex" => '/^\'([^\'\v]*)\'/',
+            "store" => true
+        ),
+        Token::REGEXP => array(
+            "regex" => '/^\/([^\/\v]*)\//',
+            "store" => true
+        ),
+        Token::REGEXP2 => array(
+            "regex" => '/^#([^#\v]*)#/',
+            "store" => true
+        ),
+        Token::REGEXP3 => array(
+            "regex" => '/^%([^%\v]*)%/',
             "store" => true
         ),
         Token::LINE_COMMENT => array(
@@ -122,13 +136,13 @@ class BaseScanner
         while (!empty($text)) {
             $token = null;
             foreach ($this->tokenTypes as $tokenType => $property) {
-                if (preg_match($property['regex'], $text, $group)) {
-                    $pointer = strlen($group[0]);
+                if (preg_match($property['regex'], $text, $matches)) {
+                    $pointer = strlen($matches[0]);
                     $text = substr($text, $pointer);
 
                     $token = new Token;
                     $token->type = $tokenType;
-                    $token->value = $group[0];
+                    $token->value = $matches[0];
                     $token->line = $line;
                     $token->column = $column;
 
@@ -136,23 +150,20 @@ class BaseScanner
                         $token->type = $this->tokenAlias[$token->type];
                     }
 
-                    if ($token->type == Token::STRING) {
-                        $token->value = substr($token->value, 1, -1);
+                    if (isset($matches[1])) {
+                        $token->value = $matches[1];
                     }
 
-                    $store = $property['store'];
-
-                    if ($store) {
+                    if ($property['store']) {
                         $tokens[] = $token;
-                        // Log::debug("Token {$token->line}:{$token->column}: ". Token::getName($token) . " {$token->value}" );
                     }
 
-                    if (preg_match_all('/\R/', $group[0], $linefeeds)) {
+                    if (preg_match_all('/\R/', $matches[0], $linefeeds)) {
                         $line += count($linefeeds[0]);
                         $column = 1;
                     }
 
-                    if (preg_match('/(.*\n)?([^\n]*)$/', $group[0], $columnfeeds)) {
+                    if (preg_match('/(.*\n)?([^\n]*)$/', $matches[0], $columnfeeds)) {
                         $sizeof = count($columnfeeds) - 1;
                         $column += \strlen($columnfeeds[$sizeof]);
                     }
