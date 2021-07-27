@@ -77,7 +77,6 @@ class PhpBuilder extends CodeBuilder
         $parserFile = $rootDirectory->addFile("Parser", $namespace);
         $imports= $parserFile->addTextBlock()->as("imports");
         $imports->addText("use ItiCps\\Input\\Parser\\ScannerBase;");
-        $imports->addText("use ItiCps\\Input\\Parser\\Token;");
         $imports->addEmptyLine();
 
         $parserText = $parserFile->addClass("Parser");

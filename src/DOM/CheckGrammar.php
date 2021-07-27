@@ -49,20 +49,20 @@ function linecmp($a, $b)
 class CheckGrammar
 {
 
-    private $dom; /* Original grammar */
+    private static $predefinedTokens = ["IDENT", "STRING", "INTEGER"];
+    private static $internalTokens = ["SYMBOL", "LINE_COMMENT", "BLOCK_COMMENT", "WHITESPACE", "EOL", "EOF"];
 
-    private $rootname = "first-rule"; /* Name of the root rule */
+    /** Original grammar */
+    private $dom;
+    /** Name of the root rule */
+    private $rootname = "first-rule";
     private $rules = array();
     private $tokendefs = array();
     private $identifiers = array();
     private $tokenids = array();
     private $report = array();
-
     private $used_identifiers = array();
     private $used_tokenids = array();
-
-    private $predefinedTokens = ["IDENT", "STRING", "INTEGER"];
-    private $internalTokens = ["SYMBOL", "LINE_COMMENT", "BLOCK_COMMENT", "WHITESPACE", "EOL", "EOF"];
 
     public function __construct(DOMDocument $dom)
     {
@@ -80,6 +80,16 @@ class CheckGrammar
             $rules = $this->dom->getElementsByTagName(Type::RULE);
             $this->rootname = $rules->item(0)->getAttribute("name");
         }
+    }
+
+    public static function checkInternalToken(string $tokenName): bool
+    {
+        return in_array($tokenName, self::$internalTokens);
+    }
+
+    public static function checkPredefinedToken(string $tokenName): bool
+    {
+        return in_array($tokenName, self::$predefinedTokens);
     }
 
     public function getReport()

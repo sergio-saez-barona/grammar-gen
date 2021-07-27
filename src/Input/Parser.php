@@ -13,6 +13,7 @@ use \DOMDocument;
 use \DOMElement;
 use \DOMNode;
 
+use IGrammar\DOM\CheckGrammar;
 use IGrammar\Input\Type;
 use ItiCps\Support\Facades\Log;
 
@@ -375,7 +376,12 @@ class Parser extends BaseParser
 
         $location = $this->getLocation($stream->current());
 
-        $tokenName = $stream->expect(Token::TOKENID)->value;
+        $token = $stream->expect(Token::TOKENID);
+        $tokenName = $token->value;
+
+        if (CheckGrammar::checkInternalToken($tokenName)) {
+            $this->syntaxError($token, "Token name '$tokenName' is reserved and cannot be redefined!");
+        }
 
         $tokenDef = $this->createNode(Type::TOKENDEF);
         $tokenDef->setAttribute('id', $tokenName);
@@ -386,6 +392,11 @@ class Parser extends BaseParser
 
         $tokenValue = $stream->expect([Token::STRING, Token::REGEXP])->value;
         $tokenDef->setAttribute('value', $tokenValue);
+
+        if ($stream->test(Token::IDENT)) {
+            $tokenModifier = $stream->expect(Token::IDENT)->value;
+            $tokenDef->setAttribute('modifier', $tokenModifier);
+        }
 
         $stream->expect(Token::SYMBOL, '.');
 

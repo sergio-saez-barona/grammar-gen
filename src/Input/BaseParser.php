@@ -49,7 +49,7 @@ abstract class BaseParser
     {
         // debug_print_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS);
         Log::error($this->getLocation($token) . ": Syntax error. $message.");
-        die("Parsing of '{$this->filename}' stopped.");
+        die("\nParsing of '{$this->filename}' stopped.\n");
     }
 
 }

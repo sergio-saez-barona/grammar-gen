@@ -9,6 +9,7 @@
 
 namespace IGrammar\Lang\php;
 
+use IGrammar\DOM\CheckGrammar;
 use IGrammar\Input\Type;
 use IGrammar\DOM\DOMVisitor;
 use DOMDocument;
@@ -31,6 +32,11 @@ class ScannerCode
     {
         $this->dom = $dom;
         $this->process = new DOMVisitor($this);
+    }
+
+    private static function escape($str)
+    {
+        return addcslashes($str, "'\\");
     }
 
     public function process()
@@ -72,57 +78,56 @@ class ScannerCode
         // $place->addText($text);
     }
 
-    public function addTokens(TextBlock $place) {
+    public function addTokens(TextBlock $place)
+    {
         $i_token = 0;
-        foreach ($this->tokens as $token => $regex) {
-            $value = "self::USERDEF + {$i_token}";
-            $place->at("constants")->addConst("{$token}")->setValue("{$value}");
-            $i_token++;
+        foreach ($this->tokens as $info) {
+            if (!CheckGrammar::checkPredefinedToken($info['name'])) {
+                $value = "self::USERDEF + {$i_token}";
+                $place->at("constants")->addConst("{$info['name']}")->setValue("{$value}");
+                $i_token++;
+            }
         }
     }
 
-    public function addExternalTokens(TextBlock $place) {
+    public function addExternalTokens(TextBlock $place)
+    {
 
         $code = $place->addMethod("addExternalTokens");
         $code->setVisibility("protected");
 
-        foreach ($this->tokens as $token => $regex) {
-            $label = str_replace("_", "-", $token);
-            $code->addText("Token::addName(Token::{$token}, \"$label\");");
-
+        foreach ($this->tokens as $token => $info) {
+            $name = $info['name'];
+            $regex = $info['regex'];
             if ($regex[0] != "^") {
                 $regex = "^$regex";
             }
-            $code->addText("\$this->addToken(Token::{$token}, '/{$regex}/');");
+            $modifier = "";
+            if (isset($info['modifier'])) {
+                $modifier = $info['modifier'];
+            }
+
+            if (CheckGrammar::checkPredefinedToken($name)) {
+                $code->addCommentLine("Redefining the '$name' token");
+                $code->addText("\$this->getToken(Token::{$name})->setRegex('/{$regex}/{$modifier}');");
+            } else {
+                $label = str_replace("_", "-", $name);
+                $code->addText("Token::addName(Token::{$name}, \"$label\");");
+                $code->addText("\$this->addToken(Token::{$name}, '/{$regex}/{$modifier}');");
+            }
             $code->addEmptyLine();
         }
     }
 
-    private static function escape($str) {
-        return addcslashes($str, "'\\");
-    }
-
-    public function addSymbols(TextBlock $place) {
+    public function addSymbols(TextBlock $place)
+    {
         /** @var PhpMember $symbolMember */
         $symbolMember = $place->at("members")->addMember("symbols");
 
         $symbols = array_map(ScannerCode::class . "::escape", $this->symbols);
         $symbolMember->setVisibility("protected")
-            ->setValue("['" . implode("', '",  $symbols) . "']");
+            ->setValue("['" . implode("', '", $symbols) . "']");
 
-    }
-
-    private function ruleToString($str)
-    {
-
-        $id = preg_replace("/([A-Z][a-z])/", " \\1", $str);
-        $id = str_replace("-", " ", $id);
-        $id = str_replace("_", " ", $id);
-        $id = trim($id);
-        $id = ucwords($id);
-        $id = str_replace(" ", "", $id);
-
-        return $id;
     }
 
     public function getParser()
@@ -159,8 +164,28 @@ class ScannerCode
     public function visitTokendef(DOMElement $node)
     {
         $key = $node->getAttribute("name");
+        $this->tokens[$key]["name"] = $key;
+
         $value = $node->getAttribute("value");
-        $this->tokens[$key] = $value;
+        $this->tokens[$key]["regex"] = $value;
+
+        if ($node->hasAttribute("modifier")) {
+            $modifier = $node->getAttribute("modifier");
+            $this->tokens[$key]["modifier"] = $modifier;
+        }
+    }
+
+    private function ruleToString($str)
+    {
+
+        $id = preg_replace("/([A-Z][a-z])/", " \\1", $str);
+        $id = str_replace("-", " ", $id);
+        $id = str_replace("_", " ", $id);
+        $id = trim($id);
+        $id = ucwords($id);
+        $id = str_replace(" ", "", $id);
+
+        return $id;
     }
 
 }
