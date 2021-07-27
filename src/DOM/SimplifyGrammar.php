@@ -26,7 +26,7 @@ namespace IGrammar\DOM;
 
 use \DOMDocument;
 use \DOMElement;
-use IGrammar\EBNF\Type;
+use IGrammar\Input\Type;
 use ItiCps\Support\Facades\Log;
 
 /**

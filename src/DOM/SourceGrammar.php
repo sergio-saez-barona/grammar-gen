@@ -8,7 +8,7 @@ namespace IGrammar\DOM;
 
 use \DOMDocument;
 use \DOMElement;
-use IGrammar\EBNF\Type;
+use IGrammar\Input\Type;
 
 /**
  * Converts a DOM EBNF grammar back to ebnf format.

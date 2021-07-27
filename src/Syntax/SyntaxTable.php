@@ -3,7 +3,7 @@
 namespace IGrammar\Syntax;
 
 use IGrammar\DOM\DOMVisitor;
-use IGrammar\EBNF\Type;
+use IGrammar\Input\Type;
 use DOMDocument;
 use DOMElement;
 use DOMXPath;

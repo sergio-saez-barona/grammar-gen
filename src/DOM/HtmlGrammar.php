@@ -6,7 +6,7 @@ use \DOMDocument;
 use \DOMElement;
 use \DOMXPath;
 
-use IGrammar\EBNF\Type;
+use IGrammar\Input\Type;
 use IGrammar\Support\HtmlHelper;
 use IGrammar\Support\Tags;
 use ItiCps\Support\Facades\Log;

@@ -26,7 +26,7 @@ namespace IGrammar\DOM;
 
 use \DOMDocument;
 use \DOMElement;
-use IGrammar\EBNF\Type;
+use IGrammar\Input\Type;
 
 /**
  * Converts a DOM EBNF grammar in a single rule grammar with all the non-terminals inlined

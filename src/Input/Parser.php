@@ -13,7 +13,7 @@ use \DOMDocument;
 use \DOMElement;
 use \DOMNode;
 
-use IGrammar\EBNF\Type;
+use IGrammar\Input\Type;
 use ItiCps\Support\Facades\Log;
 
 class Parser extends BaseParser
@@ -47,7 +47,8 @@ class Parser extends BaseParser
         $syntax->setAttribute('type', "ebnf");
         $syntax->setAttribute('meta', self::$DEFAULT_META);
 
-        while ($stream->test(Token::IDENT) && $stream->test(Token::SYMBOL, ['::=', '<', '='], 1)) {
+        while (($stream->test(Token::IDENT) && $stream->test(Token::SYMBOL, ['::=', '<'], 1)) ||
+            ($stream->test(Token::TOKENID) && $stream->test(Token::SYMBOL, '=', 1))) {
 
             switch ($stream->look(1)->value) {
                 case '::=':
@@ -374,7 +375,7 @@ class Parser extends BaseParser
 
         $location = $this->getLocation($stream->current());
 
-        $tokenName = $stream->expect(Token::IDENT)->value;
+        $tokenName = $stream->expect(Token::TOKENID)->value;
 
         $tokenDef = $this->createNode(Type::TOKENDEF);
         $tokenDef->setAttribute('id', $tokenName);
@@ -385,6 +386,8 @@ class Parser extends BaseParser
 
         $tokenValue = $stream->expect([Token::STRING, Token::REGEXP])->value;
         $tokenDef->setAttribute('value', $tokenValue);
+
+        $stream->expect(Token::SYMBOL, '.');
 
         Log::decTab();
         Log::debug("END: tokenDef");

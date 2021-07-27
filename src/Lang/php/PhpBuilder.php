@@ -60,6 +60,13 @@ class PhpBuilder extends CodeBuilder
         $scannerText->setSuperclass("\\ItiCps\\Input\\Parser\\ScannerBase");
         $this->addScannerMainCode($scannerText);
         $scannerCode->addSymbols($scannerText);
+        $scannerCode->addExternalTokens($scannerText);
+
+        // Tokens
+        $tokenFile = $rootDirectory->addFile("Token", $namespace);
+        $tokenText = $tokenFile->addClass("Token");
+        $tokenText->setSuperclass("\\ItiCps\\Input\\Parser\\TokenBase");
+        $scannerCode->addTokens($tokenText);
 
         // Keywords
         $keywordsFile = $rootDirectory->addFile("Keywords", $namespace);
@@ -105,8 +112,6 @@ class PhpBuilder extends CodeBuilder
         $method = $code->addMethod("__construct");
         $method->setVisibility("public");
         $method->addText('parent::__construct($this->symbols);');
-        $method->addNewLine();
-        $method->addText('$this->init();');
     }
 
     public function addParserMainCode(TextBlock $code, $firstRule)

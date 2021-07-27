@@ -26,8 +26,7 @@ namespace IGrammar\DOM;
 
 use \DOMDocument;
 use \DOMElement;
-use IGrammar\EBNF\Type;
-
+use IGrammar\Input\Type;
 
 function linecmp($a, $b)
 {
@@ -61,6 +60,9 @@ class CheckGrammar
 
     private $used_identifiers = array();
     private $used_tokenids = array();
+
+    private $predefinedTokens = ["IDENT", "STRING", "INTEGER"];
+    private $internalTokens = ["SYMBOL", "LINE_COMMENT", "BLOCK_COMMENT", "WHITESPACE", "EOL", "EOF"];
 
     public function __construct(DOMDocument $dom)
     {

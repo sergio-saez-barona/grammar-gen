@@ -7,7 +7,7 @@ require_once "code-helpers.php";
 use \DOMDocument;
 use \DOMElement;
 
-use IGrammar\EBNF\Type;
+use IGrammar\Input\Type;
 use IGrammar\Lang\ebnf\ParserGrammar;
 use IGrammar\Syntax\SyntaxTable;
 use IGrammar\Syntax\TokenTypeItem;

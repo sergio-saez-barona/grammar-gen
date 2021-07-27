@@ -9,7 +9,7 @@
 
 namespace IGrammar\Lang\php;
 
-use IGrammar\EBNF\Type;
+use IGrammar\Input\Type;
 use IGrammar\DOM\DOMVisitor;
 use DOMDocument;
 use DOMElement;
@@ -25,6 +25,7 @@ class ScannerCode
     private $keywords = [];
     private $symbols = [];
     private $rules = [];
+    private $tokens = [];
 
     public function __construct(DOMDocument $dom)
     {
@@ -42,6 +43,11 @@ class ScannerCode
         $rules = $this->dom->getElementsByTagName(Type::RULE);
         foreach ($rules as $rule) {
             $this->process->visit($rule);
+        } // endfor
+
+        $tokendefs = $this->dom->getElementsByTagName(Type::TOKENDEF);
+        foreach ($tokendefs as $tokendef) {
+            $this->process->visit($tokendef);
         } // endfor
     }
 
@@ -64,6 +70,32 @@ class ScannerCode
 
         // $text = 'public $keywords = ' . "[\"" . implode("\", \n\t\"", $this->keywords) . "\"];\n";
         // $place->addText($text);
+    }
+
+    public function addTokens(TextBlock $place) {
+        $i_token = 0;
+        foreach ($this->tokens as $token => $regex) {
+            $value = "self::USERDEF + {$i_token}";
+            $place->at("constants")->addConst("{$token}")->setValue("{$value}");
+            $i_token++;
+        }
+    }
+
+    public function addExternalTokens(TextBlock $place) {
+
+        $code = $place->addMethod("addExternalTokens");
+        $code->setVisibility("protected");
+
+        foreach ($this->tokens as $token => $regex) {
+            $label = str_replace("_", "-", $token);
+            $code->addText("Token::addName(Token::{$token}, \"$label\");");
+
+            if ($regex[0] != "^") {
+                $regex = "^$regex";
+            }
+            $code->addText("\$this->addToken(Token::{$token}, '/{$regex}/');");
+            $code->addEmptyLine();
+        }
     }
 
     private static function escape($str) {
@@ -122,6 +154,13 @@ class ScannerCode
     {
         $text = $node->getAttribute("name");
         $this->rules[] = $text;
+    }
+
+    public function visitTokendef(DOMElement $node)
+    {
+        $key = $node->getAttribute("name");
+        $value = $node->getAttribute("value");
+        $this->tokens[$key] = $value;
     }
 
 }

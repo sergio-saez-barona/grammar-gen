@@ -28,7 +28,7 @@ namespace IGrammar\DOM;
 use App\Console;
 use \DOMDocument;
 use \DOMElement;
-use IGrammar\EBNF\Type;
+use IGrammar\Input\Type;
 use IGrammar\Support\BBox;
 
 use IGrammar\Svg\Anchor;

@@ -5,7 +5,7 @@ namespace IGrammar\Lang\ebnf;
 use DOMDocument;
 use DOMElement;
 
-use IGrammar\EBNF\Type;
+use IGrammar\Input\Type;
 use IGrammar\DOM\DOMVisitor;
 use ItiCps\Console\Terminal;
 use ItiCps\Support\Facades\Log;

@@ -4,7 +4,7 @@
 namespace IGrammar\Syntax;
 
 use DOMElement;
-use IGrammar\EBNF\Type;
+use IGrammar\Input\Type;
 
 trait SyntaxDebug
 {
