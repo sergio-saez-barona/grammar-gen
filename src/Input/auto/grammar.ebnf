@@ -1,5 +1,5 @@
 
-syntax      ::= { rule }* .
+syntax      ::= { rule | token_def }* .
 
 rule        ::= IDENT type '::=' expression '.' .
 
@@ -15,4 +15,4 @@ factor      ::=
 
 literal     ::= STRING .
 
--- token_def   ::= IDENT '=' STRING .
+token_def   ::= IDENT '=' STRING .

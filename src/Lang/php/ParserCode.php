@@ -181,6 +181,7 @@ class ParserCode
                 }
 
                 switch ($type) {
+                    case "float":
                     case "int":
                         if ($node->hasAttribute("default")) {
                             $defaultValue = ident_to_type($node->getAttribute("default"));
@@ -201,7 +202,16 @@ class ParserCode
                         }
                         break;
                     case "string":
-                    case "float":
+                        if ($node->hasAttribute("default")) {
+                            $defaultValue = $node->getAttribute("default");
+                            if ($this->aliasType) {
+                                $defaultValue = ident_to_type($defaultValue);
+                                $code->addText("\${$this->currentVar} = {$this->aliasType}::{$defaultValue};");
+                            } else {
+                                $code->addText("\${$this->currentVar} = \"$defaultValue\";");
+                            }
+                            $code->addEmptyLine();
+                        }
                         break;
                     default:
                         if (!$node->hasAttribute("implicit")) {

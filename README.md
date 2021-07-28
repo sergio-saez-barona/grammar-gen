@@ -8,7 +8,9 @@ The tool is able to:
 
 * Export the EBNF grammar in DOM/XML format. 
 
-* Generate a skeleton of the parser/scanner in PHP. 
+* Generate a full of the parser/scanner in PHP for LL(k) grammars. 
+
+* It is able to fill a AST datamodel compatible with the interface generated using IDML. 
 
 It also has several filters and commands to check the grammar correctness, simplify the grammar in several ways and/or discard unused rules. 
  

@@ -14,7 +14,6 @@ use \DOMElement;
 use \DOMNode;
 
 use IGrammar\DOM\CheckGrammar;
-use IGrammar\Input\Type;
 use ItiCps\Support\Facades\Log;
 
 class Parser extends BaseParser
@@ -73,7 +72,7 @@ class Parser extends BaseParser
     /**
      * @rule:
      * rule ::=
-     *     IDENT '::=' expression '.' .
+     *     IDENT [ rule_type ] '::=' expression '.' .
      */
     private function parseRule(): DOMNode
     {
@@ -92,7 +91,9 @@ class Parser extends BaseParser
         $rule->setAttribute('name', $ruleName);
         $rule->setAttribute('position', $location);
 
-        $this->parseRuleType($rule);
+        if ($stream->test(Token::SYMBOL, '<')) {
+            $this->parseRuleType($rule);
+        }
 
         $stream->expect(Token::SYMBOL, '::=');
 
@@ -110,8 +111,8 @@ class Parser extends BaseParser
     /**
      * @rule:
      * rule_type ::=
-     *     [ '<' [ '$' varname=IDENT | reference='&' | implicit='!' ]
-     *       [ type=IDENT ] [ '|' alias=IDENT ] [ '=' default=IDENT ] '>' ] .
+     *     '<' [ '$' varname=IDENT | reference='&' | implicit='!' ]
+     *       [ type=IDENT ] [ '|' alias=IDENT ] [ '=' default=IDENT ] '>' .
      */
     private function parseRuleType(DOMElement $rule)
     {
@@ -123,43 +124,42 @@ class Parser extends BaseParser
 
         $ruleName = $rule->getAttribute('name');
 
-        if ($stream->check(Token::SYMBOL, '<')) {
+        $stream->expect(Token::SYMBOL, '<');
 
-            if ($stream->check(Token::SYMBOL, '$')) {
-                $ruleVar = $stream->expect(Token::IDENT)->value;
-                $rule->setAttribute('varname', $ruleVar);
-            } elseif ($stream->check(Token::SYMBOL, '&')) {
-                $rule->setAttribute('reference', true);
-            } elseif ($stream->check(Token::SYMBOL, '!')) {
-                $rule->setAttribute('implicit', true);
-            }
-
-            if ($stream->test(Token::IDENT)) {
-                $ruleType = $stream->expect(Token::IDENT)->value;
-                $rule->setAttribute('type', $ruleType);
-
-                if ($stream->check(Token::SYMBOL, '|')) {
-                    if ($stream->test(Token::IDENT)) {
-                        $typeAlias = $stream->expect(Token::IDENT)->value;
-                    } else {
-                        $typeAlias = $ruleName;
-                    }
-                    $rule->setAttribute('alias', $typeAlias);
-                }
-
-                if ($stream->check(Token::SYMBOL, '=')) {
-                    $defaultValue = $stream->expect(Token::IDENT)->value;
-                    $rule->setAttribute('default', $defaultValue);
-                }
-
-            } else {
-                if (!$rule->hasAttribute("varname")) {
-                    $rule->setAttribute('type', $ruleName);
-                }
-            }
-
-            $stream->expect(Token::SYMBOL, '>');
+        if ($stream->check(Token::SYMBOL, '$')) {
+            $ruleVar = $stream->expect(Token::IDENT)->value;
+            $rule->setAttribute('varname', $ruleVar);
+        } elseif ($stream->check(Token::SYMBOL, '&')) {
+            $rule->setAttribute('reference', true);
+        } elseif ($stream->check(Token::SYMBOL, '!')) {
+            $rule->setAttribute('implicit', true);
         }
+
+        if ($stream->test(Token::IDENT)) {
+            $ruleType = $stream->expect(Token::IDENT)->value;
+            $rule->setAttribute('type', $ruleType);
+
+            if ($stream->check(Token::SYMBOL, '|')) {
+                if ($stream->test(Token::IDENT)) {
+                    $typeAlias = $stream->expect(Token::IDENT)->value;
+                } else {
+                    $typeAlias = $ruleName;
+                }
+                $rule->setAttribute('alias', $typeAlias);
+            }
+
+            if ($stream->check(Token::SYMBOL, '=')) {
+                $defaultValue = $stream->expect(Token::IDENT)->value;
+                $rule->setAttribute('default', $defaultValue);
+            }
+
+        } else {
+            if (!$rule->hasAttribute("varname")) {
+                $rule->setAttribute('type', $ruleName);
+            }
+        }
+
+        $stream->expect(Token::SYMBOL, '>');
 
         Log::decTab();
         Log::debug("END: rule_type");
@@ -202,7 +202,7 @@ class Parser extends BaseParser
     /**
      * @rule:
      * term ::=
-     *     { [ IDENT '=' ] factor }+ .
+     *     { factor }+ .
      */
     private function parseTerm(): DOMNode
     {
@@ -238,9 +238,7 @@ class Parser extends BaseParser
     /**
      * @rule:
      *  factor ::=
-     *      IDENT |
-     *      STRING |
-     *      TOKENID |
+     *      item |
      *      [ expression ] |
      *      ( expression ) |
      *      { expression }(+|*) .
@@ -254,117 +252,139 @@ class Parser extends BaseParser
 
         $factor = null;
 
-        $factorName = "";
-        $checkItem = "";
-        $isMultiple = false;
-        if ($stream->test(Token::IDENT) && $stream->test(Token::SYMBOL, '=', 1)) {
-            $factorName = $stream->expect(Token::IDENT)->value;
+        if ($stream->test([Token::IDENT, Token::TOKENID, Token::STRING])) {
+            $factor = $this->parseItem();
+        } elseif ($stream->test(Token::SYMBOL)) {
+            switch ($stream->current()->value) {
+                case '[':
+                    $factor = $this->createNode(Type::OPTION);
 
-            $stream->expect(Token::SYMBOL, '=');
+                    $stream->expect(Token::SYMBOL, '[');
 
-            if ($stream->check(Token::SYMBOL, '?')) {
-                $checkItem = $stream->expect(Token::IDENT)->value;
-            }
+                    $expression = $this->parseExpression();
+                    $factor->appendChild($expression);
 
-            if ($stream->check(Token::SYMBOL, '+')) {
-                $isMultiple = true;
-            }
-        }
-
-        $location = $this->getLocation($stream->current());
-
-        if ($stream->test([Token::IDENT, Token::TOKENID, Token::STRING, Token::SYMBOL])) {
-            switch ($stream->current()->type) {
-                case Token::IDENT:
-                    $factor = $this->createNode(Type::IDENTIFIER);
-
-                    $value = $stream->next()->value;
-                    $factor->setAttribute('value', $value);
-                    $factor->setAttribute('position', $location);
+                    $stream->expect(Token::SYMBOL, ']');
 
                     break;
-                case Token::TOKENID:
-                    $factor = $this->createNode(Type::TOKENID);
+                case '(':
+                    $factor = $this->createNode(Type::GROUP);
 
-                    $value = $stream->next()->value;
-                    $factor->setAttribute('value', $value);
-                    $factor->setAttribute('position', $location);
+                    $stream->expect(Token::SYMBOL, '(');
 
-                    break;
-                case Token::STRING:
-                    $factor = $this->createNode(Type::TERMINAL);
+                    $expression = $this->parseExpression();
+                    $factor->appendChild($expression);
 
-                    $value = $stream->next()->value;
-                    $factor->setAttribute('value', $value);
-                    $factor->setAttribute('position', $location);
+                    $stream->expect(Token::SYMBOL, ')');
 
                     break;
-                case Token::SYMBOL:
-                    switch ($stream->current()->value) {
-                        case '[':
-                            $factor = $this->createNode(Type::OPTION);
+                case '{':
+                    $factor = $this->createNode(Type::REPEAT);
 
-                            $stream->expect(Token::SYMBOL, '[');
+                    $stream->expect(Token::SYMBOL, '{');
 
-                            $expression = $this->parseExpression();
-                            $factor->appendChild($expression);
+                    $expression = $this->parseExpression();
+                    $factor->appendChild($expression);
 
-                            $stream->expect(Token::SYMBOL, ']');
+                    $stream->expect(Token::SYMBOL, '}');
 
+                    switch ($stream->expect(Token::SYMBOL, ['+', '*'])->value) {
+                        case '+':
+                            $factor->setAttribute('min', 1);
                             break;
-                        case '(':
-                            $factor = $this->createNode(Type::GROUP);
-
-                            $stream->expect(Token::SYMBOL, '(');
-
-                            $expression = $this->parseExpression();
-                            $factor->appendChild($expression);
-
-                            $stream->expect(Token::SYMBOL, ')');
-
+                        case '*':
+                            $factor->setAttribute('min', 0);
                             break;
-                        case '{':
-                            $factor = $this->createNode(Type::REPEAT);
-
-                            $stream->expect(Token::SYMBOL, '{');
-
-                            $expression = $this->parseExpression();
-                            $factor->appendChild($expression);
-
-                            $stream->expect(Token::SYMBOL, '}');
-
-                            switch ($stream->expect(Token::SYMBOL, ['+', '*'])->value) {
-                                case '+':
-                                    $factor->setAttribute('min', 1);
-                                    break;
-                                case '*':
-                                    $factor->setAttribute('min', 0);
-                                    break;
-                            }
-                            break;
-                        default:
-                            $stream->expect(Token::SYMBOL, ['[', '(', '{']);
                     }
                     break;
+                default:
+                    $stream->expect(Token::SYMBOL, ['[', '(', '{']);
             }
         } else {
             $stream->expect([Token::IDENT, Token::TOKENID, Token::STRING, Token::SYMBOL]);
-        }
-
-        if ($factorName) {
-            $factor->setAttribute('name', $factorName);
-            if ($isMultiple) {
-                $factor->setAttribute('multiple', true);
-            }
-            if ($checkItem) {
-                $factor->setAttribute('check', $checkItem);
-            }
         }
 
         Log::decTab();
         Log::debug("END: factor");
 
         return $factor;
+    }
+
+    /**
+     * @rule:
+     *  item ::=
+     *      [ IDENT '=' [ '?' IDENT ] ['+'] ] ( IDENT | STRING | TOKENID ) .
+     */
+    private function parseItem(): DOMNode
+    {
+        Log::debug("BEGIN: item");
+        Log::incTab();
+
+        $stream = $this->getStream();
+
+        $itemName = "";
+        $checkItem = "";
+        $isMultiple = false;
+        if ($stream->test(Token::IDENT) && $stream->test(Token::SYMBOL, '=', 1)) {
+            $itemName = $stream->expect(Token::IDENT)->value;
+
+            $stream->expect(Token::SYMBOL, '=');
+
+            if ($stream->check(Token::SYMBOL, '?')) {
+                $checkItem = $stream->expect(Token::IDENT)->value;
+
+                $stream->expect(Token::SYMBOL, '+');
+                $isMultiple = true;
+            } elseif ($stream->check(Token::SYMBOL, '+')) {
+                $isMultiple = true;
+            }
+        }
+
+        $location = $this->getLocation($stream->current());
+
+        switch ($stream->current()->type) {
+            case Token::IDENT:
+                $item = $this->createNode(Type::IDENTIFIER);
+
+                $value = $stream->next()->value;
+                $item->setAttribute('value', $value);
+                $item->setAttribute('position', $location);
+
+                break;
+            case Token::TOKENID:
+                $item = $this->createNode(Type::TOKENID);
+
+                $value = $stream->next()->value;
+                $item->setAttribute('value', $value);
+                $item->setAttribute('position', $location);
+
+                break;
+            case Token::STRING:
+                $item = $this->createNode(Type::TERMINAL);
+
+                $value = $stream->next()->value;
+                $item->setAttribute('value', $value);
+                $item->setAttribute('position', $location);
+
+                break;
+            default:
+                $stream->expect([Token::IDENT, Token::TOKENID, Token::STRING]);
+        }
+
+        if ($itemName) {
+            $item->setAttribute('name', $itemName);
+            if ($isMultiple) {
+                $item->setAttribute('multiple', true);
+                if ($checkItem) {
+                    $item->setAttribute('check', $checkItem);
+                }
+            }
+        }
+
+        Log::decTab();
+        Log::debug("END: item");
+
+        return $item;
     }
 
     private function parseTokenDef(): DOMNode
