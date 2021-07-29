@@ -154,9 +154,7 @@ class Parser extends BaseParser
             }
 
         } else {
-            if (!$rule->hasAttribute("varname")) {
-                $rule->setAttribute('type', $ruleName);
-            }
+            $rule->setAttribute('type', $ruleName);
         }
 
         $stream->expect(Token::SYMBOL, '>');
