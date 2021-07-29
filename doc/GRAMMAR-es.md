@@ -12,16 +12,19 @@ La sintaxis de las gramáticas EBNF expresada en su propio formato sería:
 syntax      ::= { rule | token_def }+ .
 
 rule        ::= IDENT '::=' expression '.' .
+
 expression  ::= term { '|' term }* .
+
 term        ::= { factor }+ .
+
 factor      ::= item
                 | '[' expression ']'
                 | '(' expression ')'
                 | '{' expression '}' ('+' | '*') .
+                
 item        ::= literal
                 | TOKENID 
                 | IDENT .
-
 
 literal     ::= STRING | RSTRING .
 
