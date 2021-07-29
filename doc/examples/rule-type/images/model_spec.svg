@@ -1,0 +1,29 @@
+
+<svg id="model_spec" viewBox="0 0 201 98" width="201" height="98" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+   <g id="rule:model_spec" style="font-family: FreeSans, Sans-serif;" font-size="14pt" stroke="black" stroke-width="1px" stroke-linecap="round" stroke-dasharray="none" >
+      <polygon id="model_spec:barrow" fill="black" points="0,63 8,67 8,63 16,67 8,71 8,67 0,71 " >
+      </polygon>
+      <polygon id="model_spec:earrow" fill="black" points="185,63 193,67 201,63 201,71 193,67 185,71 " >
+      </polygon>
+      <g id="model_spec:0" >
+         <path id="model_spec:0:upath" fill="none" d="M 16 67 h 24 m 121 0 h 24 M 40 67 q -12 0 -12 -12 v -23 q 0 -12 12 -12 h 121 q 12 0 12 12 v 23 q 0 12 -12 12 " >
+         </path>
+         <polygon id="model_spec:0:backarrow" fill="black" points="100.5,16 92.5,20 100.5,24 " >
+         </polygon>
+         <g id="model_spec:0:0" >
+            <text id="model_spec:0:0:name" x="52" y="45.6" fill="#666" font-size="10.5pt" stroke="none" >
+               class
+            </text>
+            <line id="model_spec:0:0:bline" x1="40" x2="46" y1="67" y2="67" >
+            </line>
+            <rect id="model_spec:0:0:box" x="46" y="52" width="109" height="30" fill="#fd8" >
+            </rect>
+            <text id="model_spec:0:0:text" x="54" y="72.3" stroke="none" >
+               class_spec
+            </text>
+            <line id="model_spec:0:0:eline" x1="161" x2="155" y1="67" y2="67" >
+            </line>
+         </g>
+      </g>
+   </g>
+</svg>

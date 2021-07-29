@@ -1,0 +1,50 @@
+
+<svg id="attribute_spec" viewBox="0 0 236 78" width="236" height="78" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+   <g id="rule:attribute_spec" style="font-family: FreeSans, Sans-serif;" font-size="14pt" stroke="black" stroke-width="1px" stroke-linecap="round" stroke-dasharray="none" >
+      <polygon id="attribute_spec:barrow" fill="black" points="0,43 8,47 8,43 16,47 8,51 8,47 0,51 " >
+      </polygon>
+      <polygon id="attribute_spec:earrow" fill="black" points="220,43 228,47 236,43 236,51 228,47 220,51 " >
+      </polygon>
+      <g id="attribute_spec:0" >
+         <g id="attribute_spec:0:0" >
+            <text id="attribute_spec:0:0:name" x="28" y="25.6" fill="#666" font-size="10.5pt" stroke="none" >
+               name
+            </text>
+            <line id="attribute_spec:0:0:bline" x1="16" x2="22" y1="47" y2="47" >
+            </line>
+            <polygon id="attribute_spec:0:0:shape" fill="#fd8" points="22,47 26,32 91,32 95,47 91,62 26,62 " >
+            </polygon>
+            <text id="attribute_spec:0:0:text" x="30" y="53" stroke="none" >
+               IDENT
+            </text>
+            <line id="attribute_spec:0:0:eline" x1="101" x2="95" y1="47" y2="47" >
+            </line>
+         </g>
+         <g id="attribute_spec:0:1" >
+            <line id="attribute_spec:0:1:bline" x1="101" x2="107" y1="47" y2="47" >
+            </line>
+            <rect id="attribute_spec:0:1:box" x="107" y="32" width="22" height="30" fill="#fa4" rx="8" ry="8" >
+            </rect>
+            <text id="attribute_spec:0:1:text" x="115" y="52.6" stroke="none" >
+               :
+            </text>
+            <line id="attribute_spec:0:1:eline" x1="135" x2="129" y1="47" y2="47" >
+            </line>
+         </g>
+         <g id="attribute_spec:0:2" >
+            <text id="attribute_spec:0:2:name" x="147" y="25.6" fill="#666" font-size="10.5pt" stroke="none" >
+               type
+            </text>
+            <line id="attribute_spec:0:2:bline" x1="135" x2="141" y1="47" y2="47" >
+            </line>
+            <polygon id="attribute_spec:0:2:shape" fill="#fd8" points="141,47 145,32 210,32 214,47 210,62 145,62 " >
+            </polygon>
+            <text id="attribute_spec:0:2:text" x="149" y="53" stroke="none" >
+               IDENT
+            </text>
+            <line id="attribute_spec:0:2:eline" x1="220" x2="214" y1="47" y2="47" >
+            </line>
+         </g>
+      </g>
+   </g>
+</svg>

@@ -1,0 +1,82 @@
+
+<svg id="class_def" viewBox="0 0 605 106" width="605" height="106" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+   <g id="rule:class_def" style="font-family: FreeSans, Sans-serif;" font-size="14pt" stroke="black" stroke-width="1px" stroke-linecap="round" stroke-dasharray="none" >
+      <polygon id="class_def:barrow" fill="black" points="0,43 8,47 8,43 16,47 8,51 8,47 0,51 " >
+      </polygon>
+      <polygon id="class_def:earrow" fill="black" points="589,43 597,47 605,43 605,51 597,47 589,51 " >
+      </polygon>
+      <g id="class_def:0" >
+         <g id="class_def:0:0" >
+            <line id="class_def:0:0:bline" x1="16" x2="22" y1="47" y2="47" >
+            </line>
+            <rect id="class_def:0:0:box" x="22" y="32" width="59" height="30" fill="#fa4" rx="8" ry="8" >
+            </rect>
+            <text id="class_def:0:0:text" x="30" y="52.6" stroke="none" >
+               class
+            </text>
+            <line id="class_def:0:0:eline" x1="87" x2="81" y1="47" y2="47" >
+            </line>
+         </g>
+         <g id="class_def:0:1" >
+            <text id="class_def:0:1:name" x="99" y="25.6" fill="#666" font-size="10.5pt" stroke="none" >
+               name
+            </text>
+            <line id="class_def:0:1:bline" x1="87" x2="93" y1="47" y2="47" >
+            </line>
+            <polygon id="class_def:0:1:shape" fill="#fd8" points="93,47 97,32 162,32 166,47 162,62 97,62 " >
+            </polygon>
+            <text id="class_def:0:1:text" x="101" y="53" stroke="none" >
+               IDENT
+            </text>
+            <line id="class_def:0:1:eline" x1="172" x2="166" y1="47" y2="47" >
+            </line>
+         </g>
+         <g id="class_def:0:2" >
+            <path id="class_def:0:2:path" fill="none" d="M 172 47 h 24 m 179 0 h 24 M 172 47 q 12 0 12 12 v 7 q 0 12 12 12 h 179 q 12 0 12 -12 v -7 q 0 -12 12 -12 " >
+            </path>
+            <g id="class_def:0:2:0" >
+               <g id="class_def:0:2:0:0" >
+                  <line id="class_def:0:2:0:0:bline" x1="196" x2="202" y1="47" y2="47" >
+                  </line>
+                  <rect id="class_def:0:2:0:0:box" x="202" y="32" width="82" height="30" fill="#fa4" rx="8" ry="8" >
+                  </rect>
+                  <text id="class_def:0:2:0:0:text" x="210" y="52.6" stroke="none" >
+                     extends
+                  </text>
+                  <line id="class_def:0:2:0:0:eline" x1="290" x2="284" y1="47" y2="47" >
+                  </line>
+               </g>
+               <g id="class_def:0:2:0:1" >
+                  <text id="class_def:0:2:0:1:name" x="302" y="25.6" fill="#666" font-size="10.5pt" stroke="none" >
+                     superclass
+                  </text>
+                  <line id="class_def:0:2:0:1:bline" x1="290" x2="296" y1="47" y2="47" >
+                  </line>
+                  <polygon id="class_def:0:2:0:1:shape" fill="#fd8" points="296,47 300,32 365,32 369,47 365,62 300,62 " >
+                  </polygon>
+                  <text id="class_def:0:2:0:1:text" x="304" y="53" stroke="none" >
+                     IDENT
+                  </text>
+                  <line id="class_def:0:2:0:1:eline" x1="375" x2="369" y1="47" y2="47" >
+                  </line>
+               </g>
+            </g>
+         </g>
+         <g id="class_def:0:3" >
+            <path id="class_def:0:3:path" fill="none" d="M 399 47 h 24 m 142 0 h 24 M 399 47 q 12 0 12 12 v 7 q 0 12 12 12 h 142 q 12 0 12 -12 v -7 q 0 -12 12 -12 " >
+            </path>
+            <g id="class_def:0:3:0" >
+               <line id="class_def:0:3:0:bline" x1="423" x2="429" y1="47" y2="47" >
+               </line>
+               <rect id="class_def:0:3:0:box" x="429" y="32" width="130" height="30" fill="#fd8" >
+               </rect>
+               <text id="class_def:0:3:0:text" x="437" y="52.3" stroke="none" >
+                  interfaces_list
+               </text>
+               <line id="class_def:0:3:0:eline" x1="565" x2="559" y1="47" y2="47" >
+               </line>
+            </g>
+         </g>
+      </g>
+   </g>
+</svg>

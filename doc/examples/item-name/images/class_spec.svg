@@ -1,0 +1,177 @@
+
+<svg id="class_spec" viewBox="0 0 1151 154" width="1151" height="154" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+   <g id="rule:class_spec" style="font-family: FreeSans, Sans-serif;" font-size="14pt" stroke="black" stroke-width="1px" stroke-linecap="round" stroke-dasharray="none" >
+      <polygon id="class_spec:barrow" fill="black" points="0,63 8,67 8,63 16,67 8,71 8,67 0,71 " >
+      </polygon>
+      <polygon id="class_spec:earrow" fill="black" points="1135,63 1143,67 1151,63 1151,71 1143,67 1135,71 " >
+      </polygon>
+      <g id="class_spec:0" >
+         <g id="class_spec:0:0" >
+            <line id="class_spec:0:0:bline" x1="16" x2="22" y1="67" y2="67" >
+            </line>
+            <rect id="class_spec:0:0:box" x="22" y="52" width="59" height="30" fill="#fa4" rx="8" ry="8" >
+            </rect>
+            <text id="class_spec:0:0:text" x="30" y="72.6" stroke="none" >
+               class
+            </text>
+            <line id="class_spec:0:0:eline" x1="87" x2="81" y1="67" y2="67" >
+            </line>
+         </g>
+         <g id="class_spec:0:1" >
+            <text id="class_spec:0:1:name" x="99" y="45.6" fill="#666" font-size="10.5pt" stroke="none" >
+               name
+            </text>
+            <line id="class_spec:0:1:bline" x1="87" x2="93" y1="67" y2="67" >
+            </line>
+            <polygon id="class_spec:0:1:shape" fill="#fd8" points="93,67 97,52 162,52 166,67 162,82 97,82 " >
+            </polygon>
+            <text id="class_spec:0:1:text" x="101" y="73" stroke="none" >
+               IDENT
+            </text>
+            <line id="class_spec:0:1:eline" x1="172" x2="166" y1="67" y2="67" >
+            </line>
+         </g>
+         <g id="class_spec:0:2" >
+            <path id="class_spec:0:2:path" fill="none" d="M 172 67 h 24 m 179 0 h 24 M 172 67 q 12 0 12 12 v 7 q 0 12 12 12 h 179 q 12 0 12 -12 v -7 q 0 -12 12 -12 " >
+            </path>
+            <g id="class_spec:0:2:0" >
+               <g id="class_spec:0:2:0:0" >
+                  <line id="class_spec:0:2:0:0:bline" x1="196" x2="202" y1="67" y2="67" >
+                  </line>
+                  <rect id="class_spec:0:2:0:0:box" x="202" y="52" width="82" height="30" fill="#fa4" rx="8" ry="8" >
+                  </rect>
+                  <text id="class_spec:0:2:0:0:text" x="210" y="72.6" stroke="none" >
+                     extends
+                  </text>
+                  <line id="class_spec:0:2:0:0:eline" x1="290" x2="284" y1="67" y2="67" >
+                  </line>
+               </g>
+               <g id="class_spec:0:2:0:1" >
+                  <text id="class_spec:0:2:0:1:name" x="302" y="45.6" fill="#666" font-size="10.5pt" stroke="none" >
+                     superclass
+                  </text>
+                  <line id="class_spec:0:2:0:1:bline" x1="290" x2="296" y1="67" y2="67" >
+                  </line>
+                  <polygon id="class_spec:0:2:0:1:shape" fill="#fd8" points="296,67 300,52 365,52 369,67 365,82 300,82 " >
+                  </polygon>
+                  <text id="class_spec:0:2:0:1:text" x="304" y="73" stroke="none" >
+                     IDENT
+                  </text>
+                  <line id="class_spec:0:2:0:1:eline" x1="375" x2="369" y1="67" y2="67" >
+                  </line>
+               </g>
+            </g>
+         </g>
+         <g id="class_spec:0:3" >
+            <path id="class_spec:0:3:path" fill="none" d="M 399 67 h 24 m 399 0 h 24 M 399 67 q 12 0 12 12 v 35 q 0 12 12 12 h 399 q 12 0 12 -12 v -35 q 0 -12 12 -12 " >
+            </path>
+            <g id="class_spec:0:3:0" >
+               <g id="class_spec:0:3:0:0" >
+                  <line id="class_spec:0:3:0:0:bline" x1="423" x2="429" y1="67" y2="67" >
+                  </line>
+                  <rect id="class_spec:0:3:0:0:box" x="429" y="52" width="111" height="30" fill="#fa4" rx="8" ry="8" >
+                  </rect>
+                  <text id="class_spec:0:3:0:0:text" x="437" y="72.6" stroke="none" >
+                     implements
+                  </text>
+                  <line id="class_spec:0:3:0:0:eline" x1="546" x2="540" y1="67" y2="67" >
+                  </line>
+               </g>
+               <g id="class_spec:0:3:0:1" >
+                  <text id="class_spec:0:3:0:1:name" x="558" y="45.6" fill="#666" font-size="10.5pt" stroke="none" >
+                     interface
+                  </text>
+                  <line id="class_spec:0:3:0:1:bline" x1="546" x2="552" y1="67" y2="67" >
+                  </line>
+                  <polygon id="class_spec:0:3:0:1:shape" fill="#fd8" points="552,67 556,52 621,52 625,67 621,82 556,82 " >
+                  </polygon>
+                  <text id="class_spec:0:3:0:1:text" x="560" y="73" stroke="none" >
+                     IDENT
+                  </text>
+                  <line id="class_spec:0:3:0:1:eline" x1="631" x2="625" y1="67" y2="67" >
+                  </line>
+               </g>
+               <g id="class_spec:0:3:0:2" >
+                  <path id="class_spec:0:3:0:2:upath" fill="none" d="M 631 67 h 36 m 119 0 h 48 M 667 67 q -12 0 -12 -12 v -23 q 0 -12 12 -12 h 119 q 12 0 12 12 v 23 q 0 12 -12 12 " >
+                  </path>
+                  <polygon id="class_spec:0:3:0:2:backarrow" fill="black" points="726.5,16 718.5,20 726.5,24 " >
+                  </polygon>
+                  <path id="class_spec:0:3:0:2:lpath" fill="none" d="M 631 67 q 12 0 12 12 v 7 q 0 12 12 12 h 143 q 12 0 12 -12 v -7 q 0 -12 12 -12 " >
+                  </path>
+                  <g id="class_spec:0:3:0:2:0" >
+                     <g id="class_spec:0:3:0:2:0:0" >
+                        <line id="class_spec:0:3:0:2:0:0:bline" x1="667" x2="673" y1="67" y2="67" >
+                        </line>
+                        <rect id="class_spec:0:3:0:2:0:0:box" x="673" y="52" width="22" height="30" fill="#fa4" rx="8" ry="8" >
+                        </rect>
+                        <text id="class_spec:0:3:0:2:0:0:text" x="681" y="72.6" stroke="none" >
+                           ,
+                        </text>
+                        <line id="class_spec:0:3:0:2:0:0:eline" x1="701" x2="695" y1="67" y2="67" >
+                        </line>
+                     </g>
+                     <g id="class_spec:0:3:0:2:0:1" >
+                        <text id="class_spec:0:3:0:2:0:1:name" x="713" y="45.6" fill="#666" font-size="10.5pt" stroke="none" >
+                           interface
+                        </text>
+                        <line id="class_spec:0:3:0:2:0:1:bline" x1="701" x2="707" y1="67" y2="67" >
+                        </line>
+                        <polygon id="class_spec:0:3:0:2:0:1:shape" fill="#fd8" points="707,67 711,52 776,52 780,67 776,82 711,82 " >
+                        </polygon>
+                        <text id="class_spec:0:3:0:2:0:1:text" x="715" y="73" stroke="none" >
+                           IDENT
+                        </text>
+                        <line id="class_spec:0:3:0:2:0:1:eline" x1="786" x2="780" y1="67" y2="67" >
+                        </line>
+                     </g>
+                  </g>
+               </g>
+            </g>
+         </g>
+         <g id="class_spec:0:4" >
+            <line id="class_spec:0:4:bline" x1="846" x2="852" y1="67" y2="67" >
+            </line>
+            <rect id="class_spec:0:4:box" x="852" y="52" width="23" height="30" fill="#fa4" rx="8" ry="8" >
+            </rect>
+            <text id="class_spec:0:4:text" x="860" y="72.6" stroke="none" >
+               {
+            </text>
+            <line id="class_spec:0:4:eline" x1="881" x2="875" y1="67" y2="67" >
+            </line>
+         </g>
+         <g id="class_spec:0:5" >
+            <path id="class_spec:0:5:upath" fill="none" d="M 881 67 h 36 m 146 0 h 48 M 917 67 q -12 0 -12 -12 v -23 q 0 -12 12 -12 h 146 q 12 0 12 12 v 23 q 0 12 -12 12 " >
+            </path>
+            <polygon id="class_spec:0:5:backarrow" fill="black" points="990,16 982,20 990,24 " >
+            </polygon>
+            <path id="class_spec:0:5:lpath" fill="none" d="M 881 67 q 12 0 12 12 v 7 q 0 12 12 12 h 170 q 12 0 12 -12 v -7 q 0 -12 12 -12 " >
+            </path>
+            <g id="class_spec:0:5:0" >
+               <text id="class_spec:0:5:0:name" x="929" y="45.6" fill="#666" font-size="10.5pt" stroke="none" >
+                  member
+               </text>
+               <line id="class_spec:0:5:0:bline" x1="917" x2="923" y1="67" y2="67" >
+               </line>
+               <rect id="class_spec:0:5:0:box" x="923" y="52" width="134" height="30" fill="#fd8" >
+               </rect>
+               <text id="class_spec:0:5:0:text" x="931" y="72.3" stroke="none" >
+                  member_spec
+               </text>
+               <line id="class_spec:0:5:0:eline" x1="1063" x2="1057" y1="67" y2="67" >
+               </line>
+            </g>
+         </g>
+         <g id="class_spec:0:6" >
+            <line id="class_spec:0:6:bline" x1="1099" x2="1105" y1="67" y2="67" >
+            </line>
+            <rect id="class_spec:0:6:box" x="1105" y="52" width="24" height="30" fill="#fa4" rx="8" ry="8" >
+            </rect>
+            <text id="class_spec:0:6:text" x="1113" y="72.6" stroke="none" >
+               }
+            </text>
+            <line id="class_spec:0:6:eline" x1="1135" x2="1129" y1="67" y2="67" >
+            </line>
+         </g>
+      </g>
+   </g>
+</svg>

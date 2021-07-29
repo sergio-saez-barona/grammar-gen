@@ -1,0 +1,27 @@
+
+model_spec <$model> ::= { class=?name+class_spec }+ .
+
+class_spec <> ::= class_def "{" class_body "}" .
+
+class_def <&class_spec> ::=
+        "class" name=IDENT
+        [ "extends" superclass=IDENT ]
+        [ interfaces_list ] .
+
+interfaces_list <&class_spec> ::=
+        "implements" interface=?name+interface_spec { ","  interface=?name+interface_spec }* .
+
+interface_spec <> ::= visibility=interface_visibility name=+IDENT .
+
+interface_visibility <int|visibility=public> ::=
+        [ public="public" | protected="protected" ] .
+
+class_body <&class_spec> ::=
+        { member=?name+member_spec }* .
+
+member_spec <!> ::= member_spec=attribute_spec
+                    | member_spec=reference_spec .
+
+attribute_spec <> ::= name=IDENT ":" type=IDENT .
+
+reference_spec <> ::= name=IDENT "->" type=IDENT .

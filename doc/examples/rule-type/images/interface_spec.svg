@@ -1,0 +1,39 @@
+
+<svg id="interface_spec" viewBox="0 0 291 78" width="291" height="78" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+   <g id="rule:interface_spec" style="font-family: FreeSans, Sans-serif;" font-size="14pt" stroke="black" stroke-width="1px" stroke-linecap="round" stroke-dasharray="none" >
+      <polygon id="interface_spec:barrow" fill="black" points="0,43 8,47 8,43 16,47 8,51 8,47 0,51 " >
+      </polygon>
+      <polygon id="interface_spec:earrow" fill="black" points="275,43 283,47 291,43 291,51 283,47 275,51 " >
+      </polygon>
+      <g id="interface_spec:0" >
+         <g id="interface_spec:0:0" >
+            <text id="interface_spec:0:0:name" x="28" y="25.6" fill="#666" font-size="10.5pt" stroke="none" >
+               visibility
+            </text>
+            <line id="interface_spec:0:0:bline" x1="16" x2="22" y1="47" y2="47" >
+            </line>
+            <rect id="interface_spec:0:0:box" x="22" y="32" width="162" height="30" fill="#fd8" >
+            </rect>
+            <text id="interface_spec:0:0:text" x="30" y="52.3" stroke="none" >
+               interface_visibility
+            </text>
+            <line id="interface_spec:0:0:eline" x1="190" x2="184" y1="47" y2="47" >
+            </line>
+         </g>
+         <g id="interface_spec:0:1" >
+            <text id="interface_spec:0:1:name" x="202" y="25.6" fill="#666" font-size="10.5pt" stroke="none" >
+               name
+            </text>
+            <line id="interface_spec:0:1:bline" x1="190" x2="196" y1="47" y2="47" >
+            </line>
+            <polygon id="interface_spec:0:1:shape" fill="#fd8" points="196,47 200,32 265,32 269,47 265,62 200,62 " >
+            </polygon>
+            <text id="interface_spec:0:1:text" x="204" y="53" stroke="none" >
+               IDENT
+            </text>
+            <line id="interface_spec:0:1:eline" x1="275" x2="269" y1="47" y2="47" >
+            </line>
+         </g>
+      </g>
+   </g>
+</svg>

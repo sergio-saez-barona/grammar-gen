@@ -103,6 +103,8 @@ donde `rule_type` define el tipo del objeto devuelto o manipulado por la regla `
 
 Veamos la gramática de ambas reglas.
 
+### *item_name*
+
 Comenzamos con la más sencilla, `item_name`, que permite especificar en qué campo de un objeto alojaremos el valor de `item`. 
 
 ```
@@ -117,7 +119,113 @@ Hemos utilizados su propia notación para identificar los atributos relevantes d
 
 Si el atributo es sencillo se usará el método del tipo `setAtributo(valor)` para asiganr el valor. Si el atributo representa una lista, se usará el método del tipo `addToAtributos(valor)`, constuyéndose el plural a partir del nombre del atributo, que se supone en inglés. Las reglas para el plural están bastante completas (sacadas de github), pero seguro que algún caso falla. Eran mucho más simples, pero me he picado al documentar esto y he buscado algo más potente por internet ;-)
 
-Por otro lado, `rule_name` nos permite especificar el tipo del objeto manejado por una regla y como lo maneja. 
+Vamos a ver con un ejemplo las diferentes versiones del código generado según la expresión de `item_name` utilizada.
+
+```
+class_spec <> ::= "class" name=IDENT
+               [ "extends" superclass=IDENT ]
+               [ "implements" interface=+IDENT { "," interface=+IDENT }* ]
+               "{" { member=?name+member_spec }* "}" .
+
+```
+
+La regla `class_spec` define de forma muy sencilla la especificación de una clase. Vemos que se usa la asignación de un atributo simple para *name* y para *superclass*, de un argumento múltiple para *interface* y de un argumento múltiple con comprobación de unicidad para el atributo *member*.
+
+Vemaos el código que se generaría para está regla en PHP:
+
+```php
+    protected function parseClassSpec(): ClassSpec
+    {
+        $stream = $this->getStream();
+
+        $classSpec = new ClassSpec();
+
+        $this->beginRule(Rules::CLASS_SPEC, $classSpec, true);
+
+        $stream->expect(Token::IDENT, Keywords::K_CLASS);
+
+        $name = $stream->expect(Token::IDENT)->value;
+        $classSpec->setName($name);
+
+        if ($stream->test(Token::IDENT, Keywords::K_EXTENDS)) {
+            $stream->expect(Token::IDENT, Keywords::K_EXTENDS);
+
+            $superclass = $stream->expect(Token::IDENT)->value;
+            $classSpec->setSuperclass($superclass);
+        }
+
+        if ($stream->test(Token::IDENT, Keywords::K_IMPLEMENTS)) {
+            $stream->expect(Token::IDENT, Keywords::K_IMPLEMENTS);
+
+            $interface = $stream->expect(Token::IDENT)->value;
+            $classSpec->addToInterfaces($interface);
+
+            while ($stream->test(Token::SYMBOL, ',')) {
+                $stream->expect(Token::SYMBOL, ',');
+
+                $interface = $stream->expect(Token::IDENT)->value;
+                $classSpec->addToInterfaces($interface);
+            }
+        }
+        
+        $stream->expect(Token::SYMBOL, '{');
+
+        while ($stream->test(Token::IDENT)) {
+            $member = $this->parseMemberSpec();
+            if (!is_null($classSpec->findInMembers($member->getName()))) {
+                $this->semanticError($member, "An entry '{$member->getName()}' already exists in the 'members' list");
+            }
+            $classSpec->addToMembers($member);
+        }
+
+        $stream->expect(Token::SYMBOL, '}');
+
+        $this->endRule(Rules::CLASS_SPEC, $classSpec, true);
+
+        return $classSpec;
+    }
+```
+
+Ignoramos por el momento los detalles sobre la creación del objeto ` $classSpec` y los *hooks* insertados para el posterior procesamiento del mismo. Estos se aordarán más adelante. 
+
+Se puede observar como el nombre de la clase, que es un atributo sencillo, se establece a partir del valor del primer identificador en las líneas:
+
+```php
+        $name = $stream->expect(Token::IDENT)->value;
+        $classSpec->setName($name);
+```
+
+De igual forma se establece, de manera opcional, el valor de la superclase en el código siguiente:
+
+```php
+        $superclass = $stream->expect(Token::IDENT)->value;
+        $classSpec->setSuperclass($superclass);
+```
+
+Sin embargo, para los atributos de valor múltiple el código generado difiere ligeramente. Si no se debe comprobar la unicidad (o no se puede) el código es el siguiente:
+
+```php
+        $interface = $stream->expect(Token::IDENT)->value;
+        $classSpec->addToInterfaces($interface);
+```
+
+Nos podemos fijar que para la generación del método `addToInterfaces()` la herramienta ha convertido el valor de atributo `interface` al plural. En este caso, dado que el valor insertado es una simple cadena, la unicidad no se podría comprobar, ya que la implementación del atributo `interfaces` es una lista de cadenas y no un mapa/diccionario. Este tipo de comprobaciones de unicidad todavía no está soportada. 
+
+Sin embargo, al insertar la especificación de un nuevo miembro en la lista `members` la comprobación de unicidad sí que está disponible, dado que lo que se inserta en la lista son objetos. En este caso, se utiliza el atributo `name` de los objetos del tipo `MemberSpec` para indexar la lista y el método `findInMembers($name)` para averiguar si ya existe un objeto con el mismo nombre en la lista.  
+
+A continuación se muestra el código resultante:
+
+```php 
+        $member = $this->parseMemberSpec();
+        if (!is_null($classSpec->findInMembers($member->getName()))) {
+            $this->semanticError($member, "An entry '{$member->getName()}' already exists in the 'members' list");
+        }
+        $classSpec->addToMembers($member);
+```
+
+### *rule_name*
+
+Por otro lado, `rule_type` nos permite especificar el tipo del objeto manejado por una regla y como lo maneja. 
 
 ```
 rule_type ::= '<' [ '$' varname=IDENT | reference='&' | implicit='!' ]
@@ -147,11 +255,264 @@ Veamos los casos posibles.
     * `&` (*reference*) indica que no se debe crear un objeto de dicho tipo sino que la regla invocante nos lo pasará por referencia. 
     * `!` (*implicit*) indica que no se debe crear un objeto nuevo, sino que se devolverá el objeto devuelto por alguno de los elementos utilizados dentro de la regla. Es decir, esta regla sólo hace de tunel del dato real. 
 
-3. Si el tipo que se ha especificado y es básico (bool, int, float o string) se pueden establecer alias, es decir, se puede devolver el valor de una constante que defina el valor. Además con `default` se puede definir el valor por omisión. En caso de que se use con `alias` será el nombre de una constante. Las constantes, al igual que los tipos se transformarán de *snake case* a *camel case*. Si alias no se especifica, se supone que la constante está definida en el propio tipo de la regla. Dado que como `default` sólo se pueden usar identificadores, los únicos tipos que se pueden usar sin alias son `bool` (el valor será *true* o *false*) y `string` (el valor será "default" ).
+3. Si el tipo que se ha especificado y es básico (bool, int, float o string) se pueden establecer alias, es decir, se puede devolver el valor de una constante que defina el valor. Además con `default` se puede definir el valor por omisión. En caso de que se use con `alias` será el nombre de una constante. Las constantes, al igual que los tipos se transformarán de *snake case* a *camel case*. Si *alias* no se especifica, se supone que la constante está definida en un tipo derivado del nombre de la regla. Dado que como valor `default` sólo se pueden usar identificadores, los únicos tipos que se pueden usar sin alias son `bool` (el valor será *true* o *false*) y `string` (el valor será "default" ).
 
      En este caso, los valores de `name` definidos en los `item_name` no especificarán el nombre del atributo, sino la constante o valor que se debe devolver. 
 
-Vamos a poner algunos ejemplos de los casos anteriores y el código que se generaría. 
+Vamos a poner algunos ejemplos de los casos anteriores y el código que se generaría.  
 
-POR HACER.
+Como ejemplo utilizaremos una versión más completa del ejemplo anterior.
+
+```
+model_spec <$model> ::= { class=?name+class_spec }+ .
+
+class_spec <> ::= class_def "{" class_body "}" .
+
+class_def <&class_spec> ::=
+        "class" name=IDENT
+        [ "extends" superclass=IDENT ]
+        [ interfaces_list ] .
+
+interfaces_list <&class_spec> ::=
+        "implements" interface=?name+interface_spec { ","  interface=?name+interface_spec }* .
+
+interface_spec <> ::= visibility=interface_visibility name=+IDENT .
+
+interface_visibility <int|visibility=public> ::=
+        [ public="public" | protected="protected" ] .
+
+class_body <&class_spec> ::=
+        { member=?name+member_spec }* .
+
+member_spec <!> ::= member_spec=attribute_spec
+                    | member_spec=reference_spec .
+
+attribute_spec <> ::= name=IDENT ":" type=IDENT .
+
+reference_spec <> ::= name=IDENT "->" type=IDENT .
+```
+
+#### Modificador de asignación a atributo `$`
+
+Comencemos por el modificador de asignación a atributo `$` utilizado en la regla `model_spec`. 
+
+```
+model_spec <$model> ::= { class=?name+class_spec }+ .
+```
+
+La especificación del tipo indica que se debe asignar el resultado al atributo `model` en vez de devolverlo. El tipo de la regla se deriva en este caso del nombre de la propia reglas y sera `ModelSpec`. Sería equivalente a la definición: 
+
+```
+model_spec <$model model_spec> ::= { class=?name+class_spec }+ .
+```
+
+Veamos el código generado:
+
+```php 
+   protected function parseModelSpec()
+    {
+        $stream = $this->getStream();
+
+        $this->model = new ModelSpec();
+
+        $this->beginRule(Rules::MODEL_SPEC, $this->model, true);
+
+        do {
+            $class = $this->parseClassSpec();
+            if (!is_null($this->model->findInClasses($class->getName()))) {
+                $this->semanticError($class, "An entry '{$class->getName()}' already exists in the 'classes' list");
+            }
+            $this->model->addToClasses($class);
+
+        } while ($stream->test(Token::IDENT, Keywords::K_CLASS));
+
+        $this->endRule(Rules::MODEL_SPEC, $this->model, true);
+    }
+```
+
+Vemos que se crea el objeto del tipo `ModelSpec` y se le asigna al atributo `model` del propio analizador. El objeto no es devuelto por la propia función. 
+Este tipo de comportamiento parece únicamente adecuado para la regla raiz o primera regla de la gramática. 
+
+#### Modificador de tipo por referencia `&`
+
+Vamos a continuación con el modificador de tipo por referencia `&` que afecta a la regla `class_spec` y sus *descendientes*.
+
+```
+class_spec <> ::= class_def "{" class_body "}" .
+
+class_def <&class_spec> ::=
+        "class" name=IDENT
+        [ "extends" superclass=IDENT ]
+        [ interfaces_list ] .
+...
+
+class_body <&class_spec> ::=
+        { member=?name+member_spec }* .
+...
+```
+
+La regla `class_spec` tiene el tipo implícito, igual que tenía en el ejemplo original, pero las dos reglas *descendientes* usan un tipo pasado por referencia (`&class_spec`). Veamos qué consecuencias tiene esta definición.
+
+La regla `class_spec` creará un objeto del tipo `ClassSpec` que devolverá al finalizar la función. Sin embargo, dado que sus descendientes esperan ese tipo por referencia la regla cliente se lo pasará a las funciones correspondientes como un parámetro. 
+
+Veamos el código generado para la regla `class_spec`:
+
+```php 
+    protected function parseClassSpec(): ClassSpec
+    {
+        $stream = $this->getStream();
+
+        $classSpec = new ClassSpec();
+
+        $this->beginRule(Rules::CLASS_SPEC, $classSpec, true);
+
+        $this->parseClassDef($classSpec);
+
+        $stream->expect(Token::SYMBOL, '{');
+
+        $this->parseClassBody($classSpec);
+
+        $stream->expect(Token::SYMBOL, '}');
+
+        $this->endRule(Rules::CLASS_SPEC, $classSpec, true);
+
+        return $classSpec;
+    }
+```
+
+El código de las reglas que esperan el tipo por referencia tienen el aspecto siguiente:
+
+```php 
+    protected function parseClassDef(ClassSpec $classSpec)
+    {
+        ...
+    }
+```
+
+En este caso, las funciones que implementan las reglas oportunas reciben el objeto como un parámetro desde la regla cliente que modificarán de la forma oportuna.
+
+#### Modificador de tipo implícito `!`
+
+El último modificador que nos queda por ver es el modificador de tipo implícito `!`. En este caso, lo que indica es que la regla afectada no debe crear un objeto del tipo oportuno, sino que debe devolver el objeto devuelto por una las reglas descendientes. Se supone que las reglas descendientes crearán objetos de un clase derivada del tipo de la regla actual. 
+
+Veamos este ejemplo con la regla `member_spec`. 
+
+```
+member_spec <!> ::= member_spec=attribute_spec
+                    | member_spec=reference_spec .
+                    
+attribute_spec <> ::= name=IDENT ":" type=IDENT .
+
+reference_spec <> ::= name=IDENT "->" type=IDENT .        
+```
+
+El tipo de la regla `member_spec` es `MemberSpec`, sin embargo la función que implementa la regla no creará ningún objeto de este tipo (que podría ser abstracto) sino que devolverá el valor devuelto por la regla `attribute_spec` o  `reference_spec`. 
+
+Nos fijamos que para que esto tenga lugar, el *item name* de ambas reglas debe coincidir con el nombre del tipo de la regla, en este caso, `member_spec`.
+
+A continuación se muestra la implementación de la regla `member_spec`:
+
+```php
+    protected function parseMemberSpec(): MemberSpec
+    {
+        $stream = $this->getStream();
+
+        $memberSpec = null;
+
+        $this->beginRule(Rules::MEMBER_SPEC, null, false);
+
+        if ($stream->test(Token::IDENT, null)) {
+            if ($stream->look(1)->type == Token::SYMBOL) {
+                switch ($stream->look(1)->value) {
+                    case ':':
+                        $memberSpec = $this->parseAttributeSpec();
+                        break;
+                    case '->':
+                        $memberSpec = $this->parseReferenceSpec();
+                        break;
+                    default:
+                        $stream->unexpectedToken($stream->look(1), "':' | '->'");
+                }
+            } else {
+                $stream->unexpectedToken($stream->look(1), "':' | '->'");
+            }
+        } else {
+            $stream->unexpectedToken($stream->look(0), "<ident>");
+        }
+
+        $this->endRule(Rules::MEMBER_SPEC, null, false);
+
+        return $memberSpec;
+    }
+```
+
+Se puede observar que la variable que contendrá el objeto `$memberSpec` se inicializa a `null`, para posteriormente asignarle un objeto del tipo `AttributeSpec` o  `ReferenceSpec`, siempre y cuando no haya errores sintácticos en el texto que se está analizando. 
+
+La implementación de las reglas `attribute_spec` o  `reference_spec` es la convencional con el tipo por defecto derivado del nombre de la regla.
+
+#### Constantes y valores por omisión
+
+Para las reglas que devuelven un tipo básico (bool, int, float o string) se puede establecer el valor por omisión que debe devolver la regla y si se debe usar algún tipo de constante predefinida.
+
+El ejemplo se puede observar en la regla `interface_visibility`. 
+
+```
+interface_visibility <int|visibility=public> ::=
+        [ public="public" | protected="protected" ] .
+```
+
+Enesta regla se está indicando que el tipo devuelto será de tipo entero (`int`), pero que para devolver los valores se utilizarán las constantes definidas en la clase `Visiblity`. En este caso las constantes serán `public` y `protected`, siendo  `public` el valor por omisión. 
+
+Se muestra a continuación el código que implementa dicha regla:
+
+```php 
+    protected function parseInterfaceVisibility(): int
+    {
+        $stream = $this->getStream();
+
+        $interfaceVisibility = Visibility::Public;
+
+        $this->beginRule(Rules::INTERFACE_VISIBILITY, null, false);
+
+        if ($stream->test(Token::IDENT, [Keywords::K_PUBLIC, Keywords::K_PROTECTED])) {
+            switch ($stream->current()->value) {
+                case Keywords::K_PUBLIC:
+                    $stream->expect(Token::IDENT, Keywords::K_PUBLIC);
+                    $interfaceVisibility = Visibility::Public;
+                    break;
+                case Keywords::K_PROTECTED:
+                    $stream->expect(Token::IDENT, Keywords::K_PROTECTED);
+                    $interfaceVisibility = Visibility::Protected;
+                    break;
+                default:
+                    $stream->unexpectedToken($stream->look(0), "'public' | 'protected'");
+            }
+        }
+
+        $this->endRule(Rules::INTERFACE_VISIBILITY, null, false);
+
+        return $interfaceVisibility;
+    }
+```
+
+Como se puede observar, el valor por omisión es necesario dado que la especificación de la visibilidad *public* o *protected* es opcional, en cuyo caso se utilizará la visibilidad *public*.
+
+Si las constantes se hubierna definido en la clase `InterfaceVisibility`, la declaración de la regla seráin un poco más sencilla, como se muestra a continuación:
+
+```
+interface_visibility <int|=public> ::=
+        [ public="public" | protected="protected" ] .
+```
+
+Se debe hacer notar que para el uso de constantes el símbolo `|` debe estar presente. 
+
+Si la especificación de la visibilidad no fuera opcional, la definición de la regla no requeriría el valor por omisión y quedaría como sigue:
+
+```
+interface_visibility <int|> ::=
+        public="public" | protected="protected" .
+```
+
+El uso de valores por omisión sin incluir el uso de constantes sólo es posible para las reglas de tipo `bool` o `string`, como ya se ha mencionado con anterioridad.
+
 

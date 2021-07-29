@@ -1,0 +1,12 @@
+
+class_spec <> ::= "class" name=IDENT
+               [ "extends" superclass=IDENT ]
+               [ "implements" interface=+IDENT { "," interface=+IDENT }* ]
+               "{" { member=?name+member_spec }* "}" .
+
+member_spec <!> ::= member_spec=attribute_spec
+                    | member_spec=reference_spec .
+
+attribute_spec <> ::= name=IDENT ":" type=IDENT .
+
+reference_spec <> ::= name=IDENT "->" type=IDENT .
