@@ -1,0 +1,73 @@
+
+<svg id="item" viewBox="0 0 386 186" width="386" height="186" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+   <g id="rule:item" style="font-family: FreeSans, Sans-serif;" font-size="14pt" stroke="black" stroke-width="1px" stroke-linecap="round" stroke-dasharray="none" >
+      <polygon id="item:barrow" fill="black" points="0,43 8,47 8,43 16,47 8,51 8,47 0,51 " >
+      </polygon>
+      <polygon id="item:earrow" fill="black" points="370,43 378,47 386,43 386,51 378,47 370,51 " >
+      </polygon>
+      <g id="item:0" >
+         <g id="item:0:0" >
+            <path id="item:0:0:path" fill="none" d="M 16 47 h 24 m 121 0 h 24 M 16 47 q 12 0 12 12 v 7 q 0 12 12 12 h 121 q 12 0 12 -12 v -7 q 0 -12 12 -12 " >
+            </path>
+            <g id="item:0:0:0" >
+               <line id="item:0:0:0:bline" x1="40" x2="46" y1="47" y2="47" >
+               </line>
+               <rect id="item:0:0:0:box" x="46" y="32" width="109" height="30" fill="#fd8" >
+               </rect>
+               <text id="item:0:0:0:text" x="54" y="52.3" stroke="none" >
+                  item_name
+               </text>
+               <line id="item:0:0:0:eline" x1="161" x2="155" y1="47" y2="47" >
+               </line>
+            </g>
+         </g>
+         <g id="item:0:1" >
+            <line id="item:0:1:bline" x1="185" x2="197" y1="47" y2="47" >
+            </line>
+            <g id="item:0:1:0" >
+               <path id="item:0:1:0:path0" fill="none" d="M 197 47 h 24 m 73 0 h 64 " >
+               </path>
+               <g id="item:0:1:0:0" >
+                  <line id="item:0:1:0:0:bline" x1="221" x2="227" y1="47" y2="47" >
+                  </line>
+                  <rect id="item:0:1:0:0:box" x="227" y="32" width="61" height="30" fill="#fd8" >
+                  </rect>
+                  <text id="item:0:1:0:0:text" x="235" y="52.3" stroke="none" >
+                     literal
+                  </text>
+                  <line id="item:0:1:0:0:eline" x1="294" x2="288" y1="47" y2="47" >
+                  </line>
+               </g>
+               <path id="item:0:1:0:path1" fill="none" d="M 197 47 q 12 0 12 12 v 22 q 0 12 12 12 m 113 0 h 0 q 12 0 12 -12 v -22 q 0 -12 12 -12 " >
+               </path>
+               <g id="item:0:1:0:1" >
+                  <line id="item:0:1:0:1:bline" x1="221" x2="227" y1="93" y2="93" >
+                  </line>
+                  <polygon id="item:0:1:0:1:shape" fill="#fd8" points="227,93 231,78 324,78 328,93 324,108 231,108 " >
+                  </polygon>
+                  <text id="item:0:1:0:1:text" x="235" y="99" stroke="none" >
+                     TOKENID
+                  </text>
+                  <line id="item:0:1:0:1:eline" x1="334" x2="328" y1="93" y2="93" >
+                  </line>
+               </g>
+               <path id="item:0:1:0:path2" fill="none" d="M 209 81 v 46 q 0 12 12 12 m 85 0 h 28 q 12 0 12 -12 v -46 " >
+               </path>
+               <g id="item:0:1:0:2" >
+                  <line id="item:0:1:0:2:bline" x1="221" x2="227" y1="139" y2="139" >
+                  </line>
+                  <polygon id="item:0:1:0:2:shape" fill="#fd8" points="227,139 231,124 296,124 300,139 296,154 231,154 " >
+                  </polygon>
+                  <text id="item:0:1:0:2:text" x="235" y="145" stroke="none" >
+                     IDENT
+                  </text>
+                  <line id="item:0:1:0:2:eline" x1="306" x2="300" y1="139" y2="139" >
+                  </line>
+               </g>
+            </g>
+            <line id="item:0:1:eline" x1="370" x2="358" y1="47" y2="47" >
+            </line>
+         </g>
+      </g>
+   </g>
+</svg>

@@ -1,0 +1,54 @@
+
+<svg id="expression" viewBox="0 0 272 110" width="272" height="110" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+   <g id="rule:expression" style="font-family: FreeSans, Sans-serif;" font-size="14pt" stroke="black" stroke-width="1px" stroke-linecap="round" stroke-dasharray="none" >
+      <polygon id="expression:barrow" fill="black" points="0,47 8,51 8,47 16,51 8,55 8,51 0,55 " >
+      </polygon>
+      <polygon id="expression:earrow" fill="black" points="256,47 264,51 272,47 272,55 264,51 256,55 " >
+      </polygon>
+      <g id="expression:0" >
+         <g id="expression:0:0" >
+            <line id="expression:0:0:bline" x1="16" x2="22" y1="51" y2="51" >
+            </line>
+            <rect id="expression:0:0:box" x="22" y="36" width="55" height="30" fill="#fd8" >
+            </rect>
+            <text id="expression:0:0:text" x="30" y="56.3" stroke="none" >
+               term
+            </text>
+            <line id="expression:0:0:eline" x1="83" x2="77" y1="51" y2="51" >
+            </line>
+         </g>
+         <g id="expression:0:1" >
+            <path id="expression:0:1:upath" fill="none" d="M 83 51 h 36 m 101 0 h 48 M 119 51 q -12 0 -12 -12 v -7 q 0 -12 12 -12 h 101 q 12 0 12 12 v 7 q 0 12 -12 12 " >
+            </path>
+            <polygon id="expression:0:1:backarrow" fill="black" points="169.5,16 161.5,20 169.5,24 " >
+            </polygon>
+            <path id="expression:0:1:lpath" fill="none" d="M 83 51 q 12 0 12 12 v 7 q 0 12 12 12 h 125 q 12 0 12 -12 v -7 q 0 -12 12 -12 " >
+            </path>
+            <g id="expression:0:1:0" >
+               <g id="expression:0:1:0:0" >
+                  <line id="expression:0:1:0:0:bline" x1="119" x2="125" y1="51" y2="51" >
+                  </line>
+                  <rect id="expression:0:1:0:0:box" x="125" y="36" width="22" height="30" fill="#fa4" rx="8" ry="8" >
+                  </rect>
+                  <text id="expression:0:1:0:0:text" x="133" y="56.6" stroke="none" >
+                     |
+                  </text>
+                  <line id="expression:0:1:0:0:eline" x1="153" x2="147" y1="51" y2="51" >
+                  </line>
+               </g>
+               <g id="expression:0:1:0:1" >
+                  <line id="expression:0:1:0:1:bline" x1="153" x2="159" y1="51" y2="51" >
+                  </line>
+                  <rect id="expression:0:1:0:1:box" x="159" y="36" width="55" height="30" fill="#fd8" >
+                  </rect>
+                  <text id="expression:0:1:0:1:text" x="167" y="56.3" stroke="none" >
+                     term
+                  </text>
+                  <line id="expression:0:1:0:1:eline" x1="220" x2="214" y1="51" y2="51" >
+                  </line>
+               </g>
+            </g>
+         </g>
+      </g>
+   </g>
+</svg>

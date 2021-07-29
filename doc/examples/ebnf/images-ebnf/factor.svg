@@ -1,0 +1,169 @@
+
+<svg id="factor" viewBox="0 0 382 278" width="382" height="278" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+   <g id="rule:factor" style="font-family: FreeSans, Sans-serif;" font-size="14pt" stroke="black" stroke-width="1px" stroke-linecap="round" stroke-dasharray="none" >
+      <polygon id="factor:barrow" fill="black" points="0,27 8,31 8,27 16,31 8,35 8,31 0,35 " >
+      </polygon>
+      <polygon id="factor:earrow" fill="black" points="366,27 374,31 382,27 382,35 374,31 366,35 " >
+      </polygon>
+      <g id="factor:0" >
+         <path id="factor:0:path0" fill="none" d="M 16 31 h 24 m 64 0 h 262 " >
+         </path>
+         <g id="factor:0:0" >
+            <line id="factor:0:0:bline" x1="40" x2="46" y1="31" y2="31" >
+            </line>
+            <rect id="factor:0:0:box" x="46" y="16" width="52" height="30" fill="#fd8" >
+            </rect>
+            <text id="factor:0:0:text" x="54" y="36.3" stroke="none" >
+               item
+            </text>
+            <line id="factor:0:0:eline" x1="104" x2="98" y1="31" y2="31" >
+            </line>
+         </g>
+         <path id="factor:0:path1" fill="none" d="M 16 31 q 12 0 12 12 v 22 q 0 12 12 12 m 188 0 h 114 q 12 0 12 -12 v -22 q 0 -12 12 -12 " >
+         </path>
+         <g id="factor:0:1" >
+            <g id="factor:0:1:0" >
+               <line id="factor:0:1:0:bline" x1="40" x2="46" y1="77" y2="77" >
+               </line>
+               <rect id="factor:0:1:0:box" x="46" y="62" width="22" height="30" fill="#fa4" rx="8" ry="8" >
+               </rect>
+               <text id="factor:0:1:0:text" x="54" y="82.6" stroke="none" >
+                  [
+               </text>
+               <line id="factor:0:1:0:eline" x1="74" x2="68" y1="77" y2="77" >
+               </line>
+            </g>
+            <g id="factor:0:1:1" >
+               <line id="factor:0:1:1:bline" x1="74" x2="80" y1="77" y2="77" >
+               </line>
+               <rect id="factor:0:1:1:box" x="80" y="62" width="107" height="30" fill="#fd8" >
+               </rect>
+               <text id="factor:0:1:1:text" x="88" y="82.3" stroke="none" >
+                  expression
+               </text>
+               <line id="factor:0:1:1:eline" x1="193" x2="187" y1="77" y2="77" >
+               </line>
+            </g>
+            <g id="factor:0:1:2" >
+               <line id="factor:0:1:2:bline" x1="193" x2="199" y1="77" y2="77" >
+               </line>
+               <rect id="factor:0:1:2:box" x="199" y="62" width="23" height="30" fill="#fa4" rx="8" ry="8" >
+               </rect>
+               <text id="factor:0:1:2:text" x="207" y="82.6" stroke="none" >
+                  ]
+               </text>
+               <line id="factor:0:1:2:eline" x1="228" x2="222" y1="77" y2="77" >
+               </line>
+            </g>
+         </g>
+         <path id="factor:0:path2" fill="none" d="M 28 65 v 46 q 0 12 12 12 m 189 0 h 113 q 12 0 12 -12 v -46 " >
+         </path>
+         <g id="factor:0:2" >
+            <g id="factor:0:2:0" >
+               <line id="factor:0:2:0:bline" x1="40" x2="46" y1="123" y2="123" >
+               </line>
+               <rect id="factor:0:2:0:box" x="46" y="108" width="23" height="30" fill="#fa4" rx="8" ry="8" >
+               </rect>
+               <text id="factor:0:2:0:text" x="54" y="128.6" stroke="none" >
+                  (
+               </text>
+               <line id="factor:0:2:0:eline" x1="75" x2="69" y1="123" y2="123" >
+               </line>
+            </g>
+            <g id="factor:0:2:1" >
+               <line id="factor:0:2:1:bline" x1="75" x2="81" y1="123" y2="123" >
+               </line>
+               <rect id="factor:0:2:1:box" x="81" y="108" width="107" height="30" fill="#fd8" >
+               </rect>
+               <text id="factor:0:2:1:text" x="89" y="128.3" stroke="none" >
+                  expression
+               </text>
+               <line id="factor:0:2:1:eline" x1="194" x2="188" y1="123" y2="123" >
+               </line>
+            </g>
+            <g id="factor:0:2:2" >
+               <line id="factor:0:2:2:bline" x1="194" x2="200" y1="123" y2="123" >
+               </line>
+               <rect id="factor:0:2:2:box" x="200" y="108" width="23" height="30" fill="#fa4" rx="8" ry="8" >
+               </rect>
+               <text id="factor:0:2:2:text" x="208" y="128.6" stroke="none" >
+                  )
+               </text>
+               <line id="factor:0:2:2:eline" x1="229" x2="223" y1="123" y2="123" >
+               </line>
+            </g>
+         </g>
+         <path id="factor:0:path3" fill="none" d="M 28 111 v 62 q 0 12 12 12 m 302 0 h 0 q 12 0 12 -12 v -62 " >
+         </path>
+         <g id="factor:0:3" >
+            <g id="factor:0:3:0" >
+               <line id="factor:0:3:0:bline" x1="40" x2="46" y1="185" y2="185" >
+               </line>
+               <rect id="factor:0:3:0:box" x="46" y="170" width="23" height="30" fill="#fa4" rx="8" ry="8" >
+               </rect>
+               <text id="factor:0:3:0:text" x="54" y="190.6" stroke="none" >
+                  {
+               </text>
+               <line id="factor:0:3:0:eline" x1="75" x2="69" y1="185" y2="185" >
+               </line>
+            </g>
+            <g id="factor:0:3:1" >
+               <line id="factor:0:3:1:bline" x1="75" x2="81" y1="185" y2="185" >
+               </line>
+               <rect id="factor:0:3:1:box" x="81" y="170" width="107" height="30" fill="#fd8" >
+               </rect>
+               <text id="factor:0:3:1:text" x="89" y="190.3" stroke="none" >
+                  expression
+               </text>
+               <line id="factor:0:3:1:eline" x1="194" x2="188" y1="185" y2="185" >
+               </line>
+            </g>
+            <g id="factor:0:3:2" >
+               <line id="factor:0:3:2:bline" x1="194" x2="200" y1="185" y2="185" >
+               </line>
+               <rect id="factor:0:3:2:box" x="200" y="170" width="24" height="30" fill="#fa4" rx="8" ry="8" >
+               </rect>
+               <text id="factor:0:3:2:text" x="208" y="190.6" stroke="none" >
+                  }
+               </text>
+               <line id="factor:0:3:2:eline" x1="230" x2="224" y1="185" y2="185" >
+               </line>
+            </g>
+            <g id="factor:0:3:3" >
+               <line id="factor:0:3:3:bline" x1="230" x2="242" y1="185" y2="185" >
+               </line>
+               <g id="factor:0:3:3:0" >
+                  <path id="factor:0:3:3:0:path0" fill="none" d="M 242 185 h 24 m 40 0 h 24 " >
+                  </path>
+                  <g id="factor:0:3:3:0:0" >
+                     <line id="factor:0:3:3:0:0:bline" x1="266" x2="272" y1="185" y2="185" >
+                     </line>
+                     <rect id="factor:0:3:3:0:0:box" x="272" y="170" width="28" height="30" fill="#fa4" rx="8" ry="8" >
+                     </rect>
+                     <text id="factor:0:3:3:0:0:text" x="280" y="190.6" stroke="none" >
+                        +
+                     </text>
+                     <line id="factor:0:3:3:0:0:eline" x1="306" x2="300" y1="185" y2="185" >
+                     </line>
+                  </g>
+                  <path id="factor:0:3:3:0:path1" fill="none" d="M 242 185 q 12 0 12 12 v 22 q 0 12 12 12 m 37 0 h 3 q 12 0 12 -12 v -22 q 0 -12 12 -12 " >
+                  </path>
+                  <g id="factor:0:3:3:0:1" >
+                     <line id="factor:0:3:3:0:1:bline" x1="266" x2="272" y1="231" y2="231" >
+                     </line>
+                     <rect id="factor:0:3:3:0:1:box" x="272" y="216" width="25" height="30" fill="#fa4" rx="8" ry="8" >
+                     </rect>
+                     <text id="factor:0:3:3:0:1:text" x="280" y="236.6" stroke="none" >
+                        *
+                     </text>
+                     <line id="factor:0:3:3:0:1:eline" x1="303" x2="297" y1="231" y2="231" >
+                     </line>
+                  </g>
+               </g>
+               <line id="factor:0:3:3:eline" x1="342" x2="330" y1="185" y2="185" >
+               </line>
+            </g>
+         </g>
+      </g>
+   </g>
+</svg>

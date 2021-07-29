@@ -13,4 +13,6 @@ The tool is able to:
 * It is able to fill a AST datamodel compatible with the interface generated using IDML. 
 
 It also has several filters and commands to check the grammar correctness, simplify the grammar in several ways and/or discard unused rules. 
+
+The ocumentation about the input grammar can be found [here](doc/GRAMMAR-es.md) (in Spanish).
  

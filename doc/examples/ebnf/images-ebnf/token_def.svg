@@ -1,0 +1,82 @@
+
+<svg id="token_def" viewBox="0 0 532 140" width="532" height="140" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+   <g id="rule:token_def" style="font-family: FreeSans, Sans-serif;" font-size="14pt" stroke="black" stroke-width="1px" stroke-linecap="round" stroke-dasharray="none" >
+      <polygon id="token_def:barrow" fill="black" points="0,43 8,47 8,43 16,47 8,51 8,47 0,51 " >
+      </polygon>
+      <polygon id="token_def:earrow" fill="black" points="516,43 524,47 532,43 532,51 524,47 516,51 " >
+      </polygon>
+      <g id="token_def:0" >
+         <g id="token_def:0:0" >
+            <line id="token_def:0:0:bline" x1="16" x2="22" y1="47" y2="47" >
+            </line>
+            <polygon id="token_def:0:0:shape" fill="#fd8" points="22,47 26,32 119,32 123,47 119,62 26,62 " >
+            </polygon>
+            <text id="token_def:0:0:text" x="30" y="53" stroke="none" >
+               TOKENID
+            </text>
+            <line id="token_def:0:0:eline" x1="129" x2="123" y1="47" y2="47" >
+            </line>
+         </g>
+         <g id="token_def:0:1" >
+            <line id="token_def:0:1:bline" x1="129" x2="135" y1="47" y2="47" >
+            </line>
+            <rect id="token_def:0:1:box" x="135" y="32" width="28" height="30" fill="#fa4" rx="8" ry="8" >
+            </rect>
+            <text id="token_def:0:1:text" x="143" y="52.6" stroke="none" >
+               =
+            </text>
+            <line id="token_def:0:1:eline" x1="169" x2="163" y1="47" y2="47" >
+            </line>
+         </g>
+         <g id="token_def:0:2" >
+            <line id="token_def:0:2:bline" x1="169" x2="181" y1="47" y2="47" >
+            </line>
+            <g id="token_def:0:2:0" >
+               <path id="token_def:0:2:0:path0" fill="none" d="M 181 47 h 24 m 99 0 h 32 " >
+               </path>
+               <g id="token_def:0:2:0:0" >
+                  <line id="token_def:0:2:0:0:bline" x1="205" x2="211" y1="47" y2="47" >
+                  </line>
+                  <polygon id="token_def:0:2:0:0:shape" fill="#fd8" points="211,47 215,32 294,32 298,47 294,62 215,62 " >
+                  </polygon>
+                  <text id="token_def:0:2:0:0:text" x="219" y="53" stroke="none" >
+                     STRING
+                  </text>
+                  <line id="token_def:0:2:0:0:eline" x1="304" x2="298" y1="47" y2="47" >
+                  </line>
+               </g>
+               <path id="token_def:0:2:0:path1" fill="none" d="M 181 47 q 12 0 12 12 v 22 q 0 12 12 12 m 107 0 h 0 q 12 0 12 -12 v -22 q 0 -12 12 -12 " >
+               </path>
+               <g id="token_def:0:2:0:1" >
+                  <line id="token_def:0:2:0:1:bline" x1="205" x2="211" y1="93" y2="93" >
+                  </line>
+                  <polygon id="token_def:0:2:0:1:shape" fill="#fd8" points="211,93 215,78 302,78 306,93 302,108 215,108 " >
+                  </polygon>
+                  <text id="token_def:0:2:0:1:text" x="219" y="99" stroke="none" >
+                     REGEXP
+                  </text>
+                  <line id="token_def:0:2:0:1:eline" x1="312" x2="306" y1="93" y2="93" >
+                  </line>
+               </g>
+            </g>
+            <line id="token_def:0:2:eline" x1="348" x2="336" y1="47" y2="47" >
+            </line>
+         </g>
+         <g id="token_def:0:3" >
+            <path id="token_def:0:3:path" fill="none" d="M 348 47 h 24 m 120 0 h 24 M 348 47 q 12 0 12 12 v 7 q 0 12 12 12 h 120 q 12 0 12 -12 v -7 q 0 -12 12 -12 " >
+            </path>
+            <g id="token_def:0:3:0" >
+               <line id="token_def:0:3:0:bline" x1="372" x2="378" y1="47" y2="47" >
+               </line>
+               <polygon id="token_def:0:3:0:shape" fill="#fd8" points="378,47 382,32 482,32 486,47 482,62 382,62 " >
+               </polygon>
+               <text id="token_def:0:3:0:text" x="386" y="53" stroke="none" >
+                  MODIFIER
+               </text>
+               <line id="token_def:0:3:0:eline" x1="492" x2="486" y1="47" y2="47" >
+               </line>
+            </g>
+         </g>
+      </g>
+   </g>
+</svg>

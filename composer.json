@@ -2,7 +2,8 @@
   "require": {
     "iticps/appsupport": "dev-master",
     "iticps/phpfastcode": "dev-master",
-    "ext-dom": "*"
+    "ext-dom": "*",
+    "ext-gd": "*"
   },
   "repositories": [
     {

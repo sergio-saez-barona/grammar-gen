@@ -204,8 +204,8 @@ class HtmlGrammar
     {
         $t = $this->tags;
 
-        $chunks = $this->extractForMe();
-        $childText = implode(" ", $chunks);
+
+        $childText = $node->getAttribute("value");
         $name = $node->getAttribute("name");
 
         $lc_name = strtolower($name);

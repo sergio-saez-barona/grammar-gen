@@ -1,0 +1,30 @@
+syntax      ::= { rule | token_def }+ .
+
+rule        ::= IDENT [ rule_type ] '::=' expression '.' .
+
+rule_type ::= '<' [ '$' varname=IDENT | reference='&' | implicit='!' ]
+                  [ type=IDENT [ '|' [ alias=IDENT ] ] ['=' default=IDENT ] ] '>' .
+
+expression  ::= term { '|' term }* .
+
+term        ::= { factor }+ .
+
+factor      ::= item
+                | '[' expression ']'
+                | '(' expression ')'
+                | '{' expression '}' ('+' | '*') .
+
+item        ::= [ item_name ] ( literal | TOKENID | IDENT ) .
+
+item_name   ::= name=IDENT '=' [ [ '?' check=IDENT ] multiple='+'] .
+
+literal     ::= STRING | RSTRING .
+
+token_def   ::= TOKENID '=' ( STRING | REGEXP ) [ MODIFIER ] .
+
+IDENT       = /[a-z][a-z0-9_]*/ .
+TOKENID     = /[A-Z][A-Z0-9_]*/ .
+STRING      = /"(.*?)"/ .
+RSTRING     = /'(.*?)'/ .
+MODIFIER    = /[a-z]+/ .
+REGEXP      = "\/(.*?)\/" .

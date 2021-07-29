@@ -1,0 +1,55 @@
+
+<svg id="rule" viewBox="0 0 320 62" width="320" height="62" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+   <g id="rule:rule" style="font-family: FreeSans, Sans-serif;" font-size="14pt" stroke="black" stroke-width="1px" stroke-linecap="round" stroke-dasharray="none" >
+      <polygon id="rule:barrow" fill="black" points="0,27 8,31 8,27 16,31 8,35 8,31 0,35 " >
+      </polygon>
+      <polygon id="rule:earrow" fill="black" points="304,27 312,31 320,27 320,35 312,31 304,35 " >
+      </polygon>
+      <g id="rule:0" >
+         <g id="rule:0:0" >
+            <line id="rule:0:0:bline" x1="16" x2="22" y1="31" y2="31" >
+            </line>
+            <polygon id="rule:0:0:shape" fill="#fd8" points="22,31 26,16 91,16 95,31 91,46 26,46 " >
+            </polygon>
+            <text id="rule:0:0:text" x="30" y="37" stroke="none" >
+               IDENT
+            </text>
+            <line id="rule:0:0:eline" x1="101" x2="95" y1="31" y2="31" >
+            </line>
+         </g>
+         <g id="rule:0:1" >
+            <line id="rule:0:1:bline" x1="101" x2="107" y1="31" y2="31" >
+            </line>
+            <rect id="rule:0:1:box" x="107" y="16" width="38" height="30" fill="#fa4" rx="8" ry="8" >
+            </rect>
+            <text id="rule:0:1:text" x="115" y="36.6" stroke="none" >
+               ::=
+            </text>
+            <line id="rule:0:1:eline" x1="151" x2="145" y1="31" y2="31" >
+            </line>
+         </g>
+         <g id="rule:0:2" >
+            <line id="rule:0:2:bline" x1="151" x2="157" y1="31" y2="31" >
+            </line>
+            <rect id="rule:0:2:box" x="157" y="16" width="107" height="30" fill="#fd8" >
+            </rect>
+            <text id="rule:0:2:text" x="165" y="36.3" stroke="none" >
+               expression
+            </text>
+            <line id="rule:0:2:eline" x1="270" x2="264" y1="31" y2="31" >
+            </line>
+         </g>
+         <g id="rule:0:3" >
+            <line id="rule:0:3:bline" x1="270" x2="276" y1="31" y2="31" >
+            </line>
+            <rect id="rule:0:3:box" x="276" y="16" width="22" height="30" fill="#fa4" rx="8" ry="8" >
+            </rect>
+            <text id="rule:0:3:text" x="284" y="36.6" stroke="none" >
+               .
+            </text>
+            <line id="rule:0:3:eline" x1="304" x2="298" y1="31" y2="31" >
+            </line>
+         </g>
+      </g>
+   </g>
+</svg>
