@@ -16,6 +16,8 @@ La herramienta es capaz de:
 
 La herramienta también tiene varios filtros y órdenes que permiten verificar la corrección de la gramática, simplificarla, eliminar las reglas sin usar, etc. 
 
+Para ver las órdenes disponibles usar `iti-grammar-tool [list]`, donde la orden `list` es opcional.  
+
 La documentación sobre la gramática de entrada se puede encontrar [aquí](doc/GRAMMAR-es.md).
 
 La documentación sobre el uso del código generado se puede encontrar [aquí](doc/USAGE-es.md).

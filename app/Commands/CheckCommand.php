@@ -21,7 +21,7 @@ class CheckCommand extends IGrammarCommand
         parent::__construct();
 
         $this->setName("check");
-        $this->setDescription("Checks that he provided EBNF grammar is correct");
+        $this->setDescription("Checks that the input EBNF grammar is correct");
         $this->setUsage("check");
 
     }

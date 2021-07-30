@@ -13,7 +13,6 @@ class Scanner extends \ItiCps\Input\Parser\ScannerBase
 {
     use ScannerCode;
 
-
     protected $symbols = ['{', '}', ',', ':', '->'];
 
     public function __construct()

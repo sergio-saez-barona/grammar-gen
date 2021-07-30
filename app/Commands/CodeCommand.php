@@ -30,7 +30,7 @@ class CodeCommand extends IGrammarCommand
         $this->langs = load_config("lang");
 
         $this->setName("code");
-        $this->setDescription("Generates parser template code in the selected high level language");
+        $this->setDescription("Generates parser and scanner code in the selected high level language");
         $this->setUsage("code [options]");
 
     }
@@ -60,15 +60,20 @@ class CodeCommand extends IGrammarCommand
         $modelOpt->setLabel("namespace");
         $this->options->addOption($modelOpt);
 
-        $ruleOpt = new Flag("rule-process");
-        $ruleOpt->setDescription("Add code to call the beginRule/endRule method before/after each rule");
-        $ruleOpt->setDefault(Config::get("code.options.rule-process", true));
-        $this->options->addOption($ruleOpt);
-
         $factoryOpt = new Flag("model-factory");
         $factoryOpt->setDescription("Use a factory method to create model objects");
         $factoryOpt->setDefault(Config::get("code.options.model-factory", false));
         $this->options->addOption($factoryOpt);
+
+        $scannerOpt = new Flag("scanner-code");
+        $scannerOpt->setDescription("Includes code for extending the scanner behaviour");
+        $scannerOpt->setDefault(Config::get("code.options.scanner-code", true));
+        $this->options->addOption($scannerOpt);
+
+        $parserOpt = new Flag("parser-code");
+        $parserOpt->setDescription("Includes code for extending the parser behaviour");
+        $parserOpt->setDefault(Config::get("code.options.parser-code", true));
+        $this->options->addOption($parserOpt);
 
         $maxKOpt = new Value("max-k", "k");
         $maxKOpt->setDescription("Maximum allowed lookahead value for a valid LL(k) grammar");

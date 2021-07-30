@@ -22,7 +22,7 @@ class DomCommand extends IGrammarCommand
         parent::__construct();
 
         $this->setName("dom");
-        $this->setDescription("Generates the DOM of the provided grammar");
+        $this->setDescription("Generates a DOM representation of the input EBNF grammar");
         $this->setUsage("dom [options]");
 
     }
