@@ -35,8 +35,13 @@ class PhpBuilder extends CodeBuilder
         $modelNs = $config->get("model");
 
         Config::set("code.options.model-factory", $config->get("model-factory"));
-        Config::set("code.options.rule-process", $config->get("rule-process"));
         Config::set("code.options.max-k", $config->get("max-k"));
+        Config::set("code.options.scanner-code", $config->get("scanner-code"));
+        Config::set("code.options.parser-code", $config->get("parser-code"));
+
+        if ($config->get("model-factory") && !$config->get("parser-code")) {
+            Log::critical("The 'model-factory' option requires the 'parser-code' option to be enabled.");
+        }
 
         Code::setCurrentLanguage("php");
         Buffer::setTabSize(4);
@@ -73,6 +78,13 @@ class PhpBuilder extends CodeBuilder
         $keywordsText = $keywordsFile->addClass("Keywords");
         $scannerCode->addKeywords($keywordsText);
 
+        // Objects
+        if ($config->get("model-factory")) {
+            $objectsFile = $rootDirectory->addFile("Objects", $namespace);
+            $objectsText = $objectsFile->addClass("Objects");
+            $parserCode->addObjects($objectsText);
+        }
+
         // Parser
         $parserFile = $rootDirectory->addFile("Parser", $namespace);
         $imports= $parserFile->addTextBlock()->as("imports");
@@ -103,9 +115,10 @@ class PhpBuilder extends CodeBuilder
 
     public function addScannerMainCode(TextBlock $code)
     {
-        $traits = $code->at("prolog");
-        $traits->addText("use ScannerCode;");
-        $traits->addEmptyLine();
+        if (Config::get("code.options.scanner-code")) {
+            $traits = $code->at("prolog");
+            $traits->addText("use ScannerCode;");
+        }
 
         /** @var PhpMethod $method */
         $method = $code->addMethod("__construct");
@@ -115,8 +128,10 @@ class PhpBuilder extends CodeBuilder
 
     public function addParserMainCode(TextBlock $code, $firstRule)
     {
-        $traits = $code->at("prolog");
-        $traits->addText("use ParserCode;");
+        if (Config::get("code.options.parser-code")) {
+            $traits = $code->at("prolog");
+            $traits->addText("use ParserCode;");
+        }
 
         $firstRule = rule_to_string($firstRule);
 

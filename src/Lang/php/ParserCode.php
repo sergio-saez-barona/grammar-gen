@@ -41,6 +41,7 @@ class ParserCode
     private $ruleIsReference = [];
 
     private $imports = [];
+    private $objects = [];
 
     private $currentVar = "";
     private $implicitVar = "";
@@ -96,6 +97,15 @@ class ParserCode
         }
 
         $place->addEmptyLine();
+    }
+
+    public function addObjects(TextBlock $place)
+    {
+        sort($this->objects);
+        foreach ($this->objects as $object) {
+            $name = str_replace("-", "_", $object);
+            $place->at("constants")->addConst("c_{$name}")->setValue("\"{$object}\"");
+        }
     }
 
     protected function processNode(DOMElement $node, ...$args)
@@ -242,7 +252,7 @@ class ParserCode
             $objectStr = "\${$this->currentVar}";
         }
 
-        if (Config::get("code.options.rule-process", false)) {
+        if (Config::get("code.options.parser-code")) {
             $freshObject = ($objectNew) ? "true" : "false";
             $ruleConst = $this->identToRule($ruleName);
             $code->addText("\$this->beginRule({$ruleConst}, {$objectStr}, {$freshObject});");
@@ -557,6 +567,12 @@ class ParserCode
         return "Keywords::K_" . strtoupper(trim($ident, '"'));
     }
 
+    private function identToObject($ident)
+    {
+        $name = strtoupper(str_replace("-", "_", $ident));
+        return "Objects::C_{$name}";
+    }
+
     private function getNameCode(DOMElement $node)
     {
         $codeText = "";
@@ -597,7 +613,9 @@ class ParserCode
 
         if (Config::get("code.options.model-factory", false)) {
             $typeId = Str::capsCase2Slug($typeName);
-            $code = "\$this->modelCreate(\"{$typeId}\")";
+            $this->objects[] = $typeId;
+            $name = $this->identToObject($typeId);
+            $code = "\$this->createObject($name)";
         }
 
         return $code;
