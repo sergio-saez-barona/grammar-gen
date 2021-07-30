@@ -1,10 +1,14 @@
 # Formato de la gramática EBNF de entrada
 
-El formato de la grámatica que se utilzia como entrada es una versión enriquecida del formato EBNF. La extensiones se corresponden con la notación necesaria para crear y rellenar el modelo de datos durante el análisis. 
+[[_TOC_]]
+
+## Introducción
+
+El formato de la gramática que se utiliza como entrada es una versión enriquecida del formato EBNF. Las extensiones se corresponden con la notación necesaria para crear y rellenar el modelo de datos durante el análisis. 
 
 ## Gramática EBNF
 
-La gramática EBNF se compone de reglas y *tokens*. Los nombres de las reglas se especifican en minusculas y los de los *tokens* en mayusculas, ambos en formato *snake*. Por ejemplo `esto_es_una_regla` y `ESTO_UN_TOKEN`. 
+La gramática EBNF se compone de reglas y *tokens*. Los nombres de las reglas se especifican en minúsculas y los de los *tokens* en mayúsculas, ambos en formato *snake*. Por ejemplo `esto_es_una_regla` y `ESTO_UN_TOKEN`. 
 
 La sintaxis de las gramáticas EBNF expresada en su propio formato sería:
 
@@ -37,7 +41,7 @@ RSTRING     = /'(.*?)'/ .
 MODIFIER    = /[a-z]+/ .
 ```
 
-donde `IDENT` sería el nombre de una regla y `TOKENID` sería el nombre de un *token*. Los literales son cadenas de comillas dobles (`STRING`) o simples (`RSTRING`) que se utilizan para especificar los terminales (palabras clave o símbolos). En general se recomienda usar las comilas dobles para las palabras clave y las comillas simples para los símbolos. `REGEXP` es una expresión regular compatible con Perl. 
+donde `IDENT` sería el nombre de una regla y `TOKENID` sería el nombre de un *token*. Los literales son cadenas de comillas dobles (`STRING`) o simples (`RSTRING`) que se utilizan para especificar los terminales (palabras clave o símbolos). En general se recomienda usar las comillas dobles para las palabras clave y las comillas simples para los símbolos. `REGEXP` es una expresión regular compatible con Perl. 
 
 La vista de *railroad* de la gramática puede encontrarse [aquí](examples/ebnf/ebnf-grammar.md).
 

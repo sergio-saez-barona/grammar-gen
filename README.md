@@ -10,9 +10,11 @@ The tool is able to:
 
 * Generate a full of the parser/scanner in PHP for LL(k) grammars. 
 
-* It is able to fill a AST datamodel compatible with the interface generated using IDML. 
+* It is able to fill an AST data model compatible with the interface generated using IDML. 
 
 It also has several filters and commands to check the grammar correctness, simplify the grammar in several ways and/or discard unused rules. 
 
-The ocumentation about the input grammar can be found [here](doc/GRAMMAR-es.md) (in Spanish).
+The documentation about the input grammar can be found [here](doc/GRAMMAR-es.md) (in Spanish).
+
+Teh documentation about how to use the generated code can be found [here](doc/USAGE-es.md) (in Spanish).
  
