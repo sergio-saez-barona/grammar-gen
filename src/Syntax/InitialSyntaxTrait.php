@@ -49,13 +49,16 @@ trait InitialSyntaxTrait
     public function initialSyntaxRepeat(DOMElement $node)
     {
         $nodeId = $node->getAttribute("nodeId");
+        $repeatItem = new SyntaxItem();
 
         // Sets the 'first' from its first child
-        $repeatItem = $this->getNodeSyntax($node->firstChild);
+        $childItem = $this->getNodeSyntax($node->firstChild);
 
-        if ($repeatItem->hasEmpty()) {
+        if ($childItem->hasEmpty()) {
             Log::critical("Repeat node '{$nodeId}' has an empty body.\nThe grammar is ambiguous.\nLook into the DOM file to locate the problem!");
         }
+
+        $repeatItem->mergeItem($childItem);
 
         if ($node->getAttribute("min") == 0) {
             // Adds an empty token since the minimum number of repetitions is zero
@@ -93,6 +96,7 @@ trait InitialSyntaxTrait
     {
         $sequenceItem = new SyntaxItem();
 
+        $hasEmpty = false;
         foreach ($node->childNodes as $child) {
             $hasEmpty = false;
 
@@ -157,6 +161,15 @@ trait InitialSyntaxTrait
         $terminalItem->addToken($terminalToken);
 
         $this->setNodeSyntax($node, $terminalItem);
+    }
+
+    private function dumpNode(DOMElement $node): string
+    {
+        if ($node->tagName == "rule") {
+            return "Rule: {$node->getAttribute("nodeId")}";
+        } else {
+            return $this->dumpNode($node->parentNode) . " -> " . $node->getAttribute("nodeId");
+        }
     }
 
 }

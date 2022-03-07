@@ -33,9 +33,8 @@ class DOMVisitor
 {
 
     const DEBUG = false;
-    private $visitor;
-
     public $depth = 0;
+    private $visitor;
 
     public function __construct($visitor)
     {
@@ -90,7 +89,8 @@ class DOMVisitor
     {
         echo str_repeat("   ", $this->depth);
         $name = ($node->hasAttribute("name")) ? $node->getAttribute("name") . "(" . $node->getAttribute("nodeId") . ")" : $node->getAttribute("nodeId");
-        echo "$str " . $node->tagName . " '$name'\n";
+        $info = ($node->hasAttribute("value")) ? $node->getAttribute("value") : "" ;
+        echo "$str " . $node->tagName . " '$name' [$info]\n";
     }
 
 }
