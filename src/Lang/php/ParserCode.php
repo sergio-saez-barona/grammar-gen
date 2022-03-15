@@ -413,7 +413,6 @@ class ParserCode
             $code->addText("{$nameCode}\$this->{$functionName}();");
             $this->addAssignCode($node, $code);
         }
-        $code->addEmptyLine();
 
         return $code;
     }
