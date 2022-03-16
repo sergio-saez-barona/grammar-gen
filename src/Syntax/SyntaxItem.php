@@ -3,8 +3,6 @@
 
 namespace IGrammar\Syntax;
 
-use IGrammar\Input\Token;
-
 class SyntaxItem
 {
     /** @var TokenTypeItem[] */
@@ -124,6 +122,8 @@ class SyntaxItem
         foreach ($item->getTokens() as $token) {
             $this->addToken($token, $ownerId);
         }
+
+        if ($item->hasEmpty()) $this->setEmpty(true);
     }
 
     public function __clone()

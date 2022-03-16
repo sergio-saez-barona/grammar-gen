@@ -73,13 +73,23 @@ trait ParserChoiceCode
             $switchCondition = $this->getSwitchCondition($typeItem);
             $choiceCode = $rootCode->addSwitch($switchCondition);
 
+            $lastCaseId = null;
+            $lastCase = null;
             foreach ($values_l as $valueItem) {
                 $value = $this->convertValue($typeItem->getType(), $valueItem);
-                $case = $choiceCode->addCase($value);
+                $caseId = $this->getValueNodeId($valueItem);
 
-                $caseCode = $this->getValueCode($valueItem);
+                if ($caseId !== $lastCaseId) {
+                    $case = $choiceCode->addCase($value);
 
-                $case->appendContents($caseCode);
+                    $caseCode = $this->getValueCode($valueItem);
+
+                    $case->appendContents($caseCode);
+                    $lastCase = $case;
+                    $lastCaseId = $caseId;
+                } else {
+                    $lastCase->addLabel($value);
+                }
             }
 
             $choiceCode->at("default")->addText($defaultCode);
@@ -174,6 +184,11 @@ trait ParserChoiceCode
         $switchCode->at("default")->addText($defaultCode);
 
         return $code;
+    }
+
+    protected function getValueNodeId(TokenValueItem $valueItem): string
+    {
+        return array_key_first($valueItem->getNodeIds());
     }
 
     /**

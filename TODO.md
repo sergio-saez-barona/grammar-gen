@@ -1,11 +1,16 @@
 
 # Gramática
 
-* Poder especificar que una regla la implementa el usuario final. 
-  Interesante para cuando se quiera hacer algún truco que no se pueda definir con una gramática, v.g. las macros.
+[ ] Poder especificar que una regla la implementa el usuario final. 
+    Interesante para cuando se quiera hacer algún truco que no se pueda definir con una gramática, v.g. las macros.
 
 # Modelo de datos
 
 # Generador de código
 
-* Optimizar las múltiples opciones en un switch cuando múltiples generan el mismo código.  
+[X] Optimizar las múltiples opciones en un switch cuando múltiples generan el mismo código.  
+    * Parece que funciona. 
+
+[X] Revisar la generación de código para choices con un elemento con opción inicial.
+    * Ahora SyntaxItem->mergeItem propaga empty. Parece que funciona, pero hay ir con cuidado. 
+  

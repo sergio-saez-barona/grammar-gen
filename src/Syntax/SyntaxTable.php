@@ -126,7 +126,6 @@ class SyntaxTable
             // The referred rule is not resolved yet, but it is needed
 
             $name = $node->getAttribute("value");
-            // Log::debug("Resolving '$name'");
 
             if (array_key_exists($name, $this->rules) && is_null($this->rules[$name])) {
                 // The required identifier references a rule that is already marked as ongoing,
@@ -146,14 +145,16 @@ class SyntaxTable
             /** @var DOMElement $rule */
             $rule = $nodeList->item(0);
 
-            Log::debug("BEGIN Rule '$name'");
+            Log::debug("BEGIN Rule '$name' ($nodeId)");
             Log::incTab(LogLevel::DEBUG);
             // Resolve the rule syntax first
             $this->process->visit($rule, "initialSyntax");
             Log::decTab(LogLevel::DEBUG);
-            Log::debug("END Rule '$name'");
+            Log::debug("END Rule '$name' ($nodeId)");
 
-            $this->syntax[$nodeId] = $this->rules[$name];
+            $this->setNodeSyntax($node, $this->rules[$name]);
+
+            Log::debug("IDENTIFIER {$nodeId} -> RULE {$rule->getAttribute('nodeId')}");
         }
 
         if (!isset($this->syntax[$nodeId])) {
@@ -257,7 +258,7 @@ class SyntaxTable
             foreach ($this->nextAlias as $nodeId => $list) {
                 if (!empty($list)) {
                     foreach ($list as $alias) {
-                        // echo "ALIAS: {$nodeId} resolving '{$alias}'\n";
+                        Log::debug( "ALIAS: {$nodeId} resolving '{$alias}'");
                         // If the alias is already solved
                         if (empty($this->nextAlias[$alias])) {
                             // The next item of my alias is my next item

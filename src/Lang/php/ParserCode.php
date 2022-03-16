@@ -587,8 +587,7 @@ class ParserCode
                     $cond = "!is_null(\${$this->currentVar}->findIn" .
                         ident_to_uc_member(name_to_plural($varName)) . "(\${$varName}->get{$index}()))";
                     $then = $code->addIf($cond);
-                    $then->addText("\$this->semanticError(\${$varName}, \"An entry '{\${$varName}->get{$index}()}' already exists in the '" .
-                        name_to_plural($varName) . "' list\");");
+                    $then->addText("\$this->uniquenessError(\${$varName}, \"" . name_to_plural($varName) . "\", \${$varName}->get{$index}());");
                 }
                 $methodName = "addTo" . ident_to_uc_member(name_to_plural($varName));
             } else {

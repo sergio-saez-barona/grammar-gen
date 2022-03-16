@@ -5,9 +5,30 @@ namespace IGrammar\Syntax;
 
 use DOMElement;
 use ItiCps\Support\Facades\Log;
+use Psr\Log\LogLevel;
 
 trait InitialSyntaxTrait
 {
+    public function beforeInitialSyntax(DOMElement $node)
+    {
+        $nodeId = $node->getAttribute('nodeId');
+        $nodeTag = strtoupper($node->tagName);
+
+        $value = ($node->hasAttribute("value")) ? " : " . $node->getAttribute("value") : "";
+
+        Log::debug("{$nodeTag} ({$nodeId}){$value} {");
+        Log::incTab(LogLevel::DEBUG);
+    }
+
+    public function afterInitialSyntax(DOMElement $node)
+    {
+        $nodeId = $node->getAttribute('nodeId');
+        $nodeTag = strtoupper($node->tagName);
+
+        Log::decTab(LogLevel::DEBUG);
+        Log::debug("} {$nodeTag} ({$nodeId})");
+    }
+
     public function initialSyntaxRule(DOMElement $node)
     {
         $name = $node->getAttribute("name");
@@ -15,6 +36,8 @@ trait InitialSyntaxTrait
         // Visitor pattern ensures that child nodes are visited first
         $firstChildSyntax = $this->getNodeSyntax($node->firstChild);
         $this->rules[$name] = $firstChildSyntax;
+
+        Log::debug("RULE: {$node->getAttribute('nodeId')} -> {$node->firstChild->getAttribute('nodeId')}");
 
         $this->setNodeSyntax($node, $firstChildSyntax);
     }
