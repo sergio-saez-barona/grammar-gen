@@ -309,6 +309,9 @@ class ParserCode
         if ($node->hasChildNodes()) {
             $index = 0;
             foreach ($node->childNodes as $childNode) {
+                if ($index > 0) {
+                    $code->addEmptyLine();
+                }
                 // consumeIfTerminal only applies to the first child
                 $childCode = $this->processNode($childNode);
                 $code->appendContents($childCode);
@@ -349,8 +352,6 @@ class ParserCode
             Log::alert("Repeat without child node");
         }
 
-        $code->addNewLine();
-
         return $code;
     }
 
@@ -382,8 +383,6 @@ class ParserCode
         } else {
             Log::alert("Option without child node");
         }
-
-        $code->addNewLine();
 
         return $code;
     }
@@ -429,8 +428,6 @@ class ParserCode
         $code->addText("{$nameCode}\$stream->expect(Token::{$token})->value;");
         $this->addAssignCode($node, $code);
 
-        $code->addEmptyLine();
-
         return $code;
     }
 
@@ -470,8 +467,6 @@ class ParserCode
                     $code->addText("// {$this->currentType}");
             }
         }
-
-        $code->addEmptyLine();
 
         return $code;
     }

@@ -33,10 +33,6 @@ trait ParserChoiceCode
             $code = $this->getChoiceSingleTypeItem($typeItem);
         }
 
-        if ($this->choiceLevel == 0) {
-            $code->addEmptyLine();
-        }
-
         return $code;
     }
 
