@@ -11,22 +11,18 @@ trait InitialSyntaxTrait
 {
     public function beforeInitialSyntax(DOMElement $node)
     {
-        $nodeId = $node->getAttribute('nodeId');
-        $nodeTag = strtoupper($node->tagName);
+        $nodeInfo = $this->nodeInfo($node);
 
-        $value = ($node->hasAttribute("value")) ? " : " . $node->getAttribute("value") : "";
-
-        Log::debug("{$nodeTag} ({$nodeId}){$value} {");
+        Log::debug("BEGIN initial $nodeInfo {");
         Log::incTab(LogLevel::DEBUG);
     }
 
     public function afterInitialSyntax(DOMElement $node)
     {
-        $nodeId = $node->getAttribute('nodeId');
-        $nodeTag = strtoupper($node->tagName);
+        $nodeInfo = $this->nodeInfo($node, false);
 
         Log::decTab(LogLevel::DEBUG);
-        Log::debug("} {$nodeTag} ({$nodeId})");
+        Log::debug("} END $nodeInfo");
     }
 
     public function initialSyntaxRule(DOMElement $node)
@@ -37,7 +33,7 @@ trait InitialSyntaxTrait
         $firstChildSyntax = $this->getNodeSyntax($node->firstChild);
         $this->rules[$name] = $firstChildSyntax;
 
-        Log::debug("RULE: {$node->getAttribute('nodeId')} -> {$node->firstChild->getAttribute('nodeId')}");
+        Log::debug("RULE: {$node->getAttribute('nodeId')} <- {$node->firstChild->getAttribute('nodeId')}");
 
         $this->setNodeSyntax($node, $firstChildSyntax);
     }

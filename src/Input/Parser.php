@@ -15,6 +15,7 @@ use \DOMNode;
 
 use IGrammar\DOM\CheckGrammar;
 use ItiCps\Support\Facades\Log;
+use Psr\Log\LogLevel;
 
 class Parser extends BaseParser
 {
@@ -24,8 +25,12 @@ class Parser extends BaseParser
     {
         $stream = $this->getStream();
 
+        $oldLevel = Log::setLevel(LogLevel::INFO);
+
         $syntax = $this->parseSyntax();
         $this->dom->appendChild($syntax);
+
+        Log::setLevel($oldLevel);
 
         $stream->expect(Token::EOF);
     }
@@ -38,7 +43,7 @@ class Parser extends BaseParser
     private function parseSyntax(): DOMNode
     {
         Log::debug("BEGIN: syntax");
-        Log::incTab();
+        Log::incTab(LogLevel::DEBUG);
 
         $stream = $this->getStream();
 
@@ -63,7 +68,7 @@ class Parser extends BaseParser
             }
         }
 
-        Log::decTab();
+        Log::decTab(LogLevel::DEBUG);
         Log::debug("END: syntax");
 
         return $syntax;
@@ -77,7 +82,7 @@ class Parser extends BaseParser
     private function parseRule(): DOMNode
     {
         Log::debug("BEGIN: rule");
-        Log::incTab();
+        Log::incTab(LogLevel::DEBUG);
 
         /** @var Stream $stream */
         $stream = $this->getStream();
@@ -102,7 +107,7 @@ class Parser extends BaseParser
 
         $stream->expect(Token::SYMBOL, '.');
 
-        Log::decTab();
+        Log::decTab(LogLevel::DEBUG);
         Log::debug("END: rule");
 
         return $rule;
@@ -117,7 +122,7 @@ class Parser extends BaseParser
     private function parseRuleType(DOMElement $rule)
     {
         Log::debug("BEGIN: rule_type");
-        Log::incTab();
+        Log::incTab(LogLevel::DEBUG);
 
         /** @var Stream $stream */
         $stream = $this->getStream();
@@ -159,7 +164,7 @@ class Parser extends BaseParser
 
         $stream->expect(Token::SYMBOL, '>');
 
-        Log::decTab();
+        Log::decTab(LogLevel::DEBUG);
         Log::debug("END: rule_type");
     }
 
@@ -171,7 +176,7 @@ class Parser extends BaseParser
     private function parseExpression(): DOMNode
     {
         Log::debug("BEGIN: expression");
-        Log::incTab();
+        Log::incTab(LogLevel::DEBUG);
 
         $stream = $this->getStream();
 
@@ -187,7 +192,7 @@ class Parser extends BaseParser
             $multiple = true;
         }
 
-        Log::decTab();
+        Log::decTab(LogLevel::DEBUG);
         Log::debug("END: expression");
 
         if ($multiple) {
@@ -205,7 +210,7 @@ class Parser extends BaseParser
     private function parseTerm(): DOMNode
     {
         Log::debug("BEGIN: term");
-        Log::incTab();
+        Log::incTab(LogLevel::DEBUG);
 
         $stream = $this->getStream();
 
@@ -223,7 +228,7 @@ class Parser extends BaseParser
             $multiple = true;
         }
 
-        Log::decTab();
+        Log::decTab(LogLevel::DEBUG);
         Log::debug("END: term");
 
         if ($multiple) {
@@ -244,7 +249,7 @@ class Parser extends BaseParser
     private function parseFactor(): DOMNode
     {
         Log::debug("BEGIN: factor");
-        Log::incTab();
+        Log::incTab(LogLevel::DEBUG);
 
         $stream = $this->getStream();
 
@@ -302,7 +307,7 @@ class Parser extends BaseParser
             $stream->expect([Token::IDENT, Token::TOKENID, Token::STRING, Token::SYMBOL]);
         }
 
-        Log::decTab();
+        Log::decTab(LogLevel::DEBUG);
         Log::debug("END: factor");
 
         return $factor;
@@ -316,7 +321,7 @@ class Parser extends BaseParser
     private function parseItem(): DOMNode
     {
         Log::debug("BEGIN: item");
-        Log::incTab();
+        Log::incTab(LogLevel::DEBUG);
 
         $stream = $this->getStream();
 
@@ -379,7 +384,7 @@ class Parser extends BaseParser
             }
         }
 
-        Log::decTab();
+        Log::decTab(LogLevel::DEBUG);
         Log::debug("END: item");
 
         return $item;
@@ -388,7 +393,7 @@ class Parser extends BaseParser
     private function parseTokenDef(): DOMNode
     {
         Log::debug("BEGIN: tokenDef");
-        Log::incTab();
+        Log::incTab(LogLevel::DEBUG);
 
         $stream = $this->getStream();
 
@@ -418,7 +423,7 @@ class Parser extends BaseParser
 
         $stream->expect(Token::SYMBOL, '.');
 
-        Log::decTab();
+        Log::decTab(LogLevel::DEBUG);
         Log::debug("END: tokenDef");
 
         return $tokenDef;

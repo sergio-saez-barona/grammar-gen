@@ -26,7 +26,7 @@ trait ParserCode
 
         $this->counters[$type]++;
 
-        $nodeId = "{$type}-{$this->counters[$type]}";
+        $nodeId = sprintf("%s-%03d", $type, $this->counters[$type]);
 
         return $nodeId;
     }

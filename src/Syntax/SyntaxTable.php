@@ -37,14 +37,8 @@ class SyntaxTable
     /** @var SyntaxItem[] */
     protected $firstItems = [];
 
-    /** @var SyntaxItem[] */
-    protected $nextItems = [];
-
     /** @var ParserGrammar */
     protected $grammar;
-
-    /** @var string[][] */
-    protected array $nextAlias = [];
 
     protected int $maxK = 1;
 
@@ -91,12 +85,19 @@ class SyntaxTable
         return $this->syntax[$nodeId];
     }
 
-    protected function initNextItems()
+    public function nodeInfo(DOMElement $node, bool $extended = true): string
     {
-        foreach ($this->syntax as $nodeId => $syntax) {
-            $this->nextAlias[$nodeId] = [];
-            $this->nextItems[$nodeId] = new SyntaxItem();
+        $nodeId = $node->getAttribute('nodeId');
+        $nodeTag = strtoupper($node->tagName);
+
+        $value = "";
+        if ($extended) {
+            $value = ($node->hasAttribute("value")) ?
+                " : <" . $node->getAttribute("value") . ">" :
+                (($node->hasAttribute("name")) ? " : [" . $node->getAttribute("name") . "]" : "");
         }
+
+        return "$nodeTag ($nodeId)$value";
     }
 
     protected function setNodeSyntax(DOMElement $node, ?SyntaxItem $value)
@@ -145,12 +146,12 @@ class SyntaxTable
             /** @var DOMElement $rule */
             $rule = $nodeList->item(0);
 
-            Log::debug("BEGIN Rule '$name' ($nodeId)");
+            Log::debug("BEGIN required Rule '$name' ($nodeId)");
             Log::incTab(LogLevel::DEBUG);
             // Resolve the rule syntax first
             $this->process->visit($rule, "initialSyntax");
             Log::decTab(LogLevel::DEBUG);
-            Log::debug("END Rule '$name' ($nodeId)");
+            Log::debug("END required Rule '$name' ($nodeId)");
 
             $this->setNodeSyntax($node, $this->rules[$name]);
 
@@ -168,7 +169,7 @@ class SyntaxTable
     /**
      * Resolve the initial syntax items for each grammar node.
      * It considers it is a LL(1) grammar.
-     * Otherwise, the required additional syntax info is computed in a another step.
+     * Otherwise, the required additional syntax info is computed in another step.
      */
     protected function resolveInitialSyntax(): void
     {
@@ -182,7 +183,7 @@ class SyntaxTable
                 continue;
             }
 
-            Log::debug("BEGIN Rule '$name'");
+            Log::debug("BEGIN initial Rule '$name'");
             Log::incTab(LogLevel::DEBUG);
 
             // This rule is in-progress
@@ -190,7 +191,7 @@ class SyntaxTable
             $this->process->visit($rule, "initialSyntax");
 
             Log::decTab(LogLevel::DEBUG);
-            Log::debug("END Rule '$name'");
+            Log::debug("END initial Rule '$name'");
         }
 
         // Resolve the pending identifiers
@@ -208,13 +209,15 @@ class SyntaxTable
             $identSyntax = $this->syntax[$nodeId] ?? null;
 
             if (is_null($identSyntax)) {
-                $name = $ident->getAttribute("value");
-                if (!isset($this->rules[$name])) {
-                    Log::critical($ident->getAttribute("position") . ": Rule '$name' not found!");
-                }
-                $this->syntax[$nodeId] = $this->rules[$name];
-            }
+                $name = $ident->getAttribute("value") . " ($nodeId)";
+                Log::debug("RESOLVE pending IDENTIFIER '$name'");
 
+                $value = $ident->getAttribute("value");
+                if (!isset($this->rules[$value])) {
+                    Log::critical($ident->getAttribute("position") . ": Rule '$value' not found!");
+                }
+                $this->syntax[$nodeId] = $this->rules[$value];
+            }
         } // endfor
     }
 
@@ -250,22 +253,60 @@ class SyntaxTable
         $this->resolveNextAliases();
     }
 
+    protected function showAliases()
+    {
+        foreach ($this->nextAlias as $nodeId => $list) {
+            if (!empty($list)) {
+                Log::debug("GET ALIAS {$nodeId}");
+                Log::incTab(LogLevel::DEBUG);
+                foreach ($list as $aliasId => $alias) {
+                    Log::debug($this->nodeInfo($alias));
+                }
+                Log::decTab(LogLevel::DEBUG);
+            }
+
+            if (!empty($this->nextItems[$nodeId])) {
+                Log::debug("GET NEXT {$nodeId}");
+                Log::incTab(LogLevel::DEBUG);
+                $this->nextItems[$nodeId]->dump();
+                Log::decTab(LogLevel::DEBUG);
+            }
+        }
+    }
+
     protected function resolveNextAliases()
     {
+        ksort($this->nextAlias);
+
+        Log::debug("\n#### ALIAS Initial status");
+        $this->showAliases();
+
+        $round = 0;
         do {
             $progress = false;
             $pending = false;
             foreach ($this->nextAlias as $nodeId => $list) {
                 if (!empty($list)) {
-                    foreach ($list as $alias) {
-                        Log::debug( "ALIAS: {$nodeId} resolving '{$alias}'");
+                    foreach ($list as $aliasId => $alias) {
                         // If the alias is already solved
-                        if (empty($this->nextAlias[$alias])) {
+                        if (empty($this->nextAlias[$aliasId])) {
+                            Log::debug("ALIAS: {$nodeId} resolving " . $this->nodeInfo($alias));
                             // The next item of my alias is my next item
-                            $this->nextItems[$nodeId]->mergeItem($this->nextItems[$alias]);
+                            $this->nextItems[$nodeId]->mergeItem($this->nextItems[$aliasId]);
                             // Remove the alias, as it is already resolved
-                            unset($this->nextAlias[$nodeId][$alias]);
+                            unset($this->nextAlias[$nodeId][$aliasId]);
                             $progress = true;
+                        } else if (!in_array($alias->tagName, [Type::RULE, Type::IDENTIFIER]) && !empty($this->nextAlias[$aliasId])) {
+                            Log::debug("ALIAS: {$nodeId} simplify " . $this->nodeInfo($alias));
+                            unset($this->nextAlias[$nodeId][$aliasId]);
+                            $progress = true;
+
+                            // The aliases of your alias are your aliases :-D
+                            foreach ($this->nextAlias[$aliasId] as $id => $node) {
+                                Log::debug("  {$nodeId} <- " . $this->nodeInfo($node));
+                                $this->nextAlias[$nodeId][$id] = $node;
+                            }
+
                         }
                     }
 
@@ -275,11 +316,62 @@ class SyntaxTable
                 }
             }
 
-            if (!$progress && $pending) {
-                Log::critical("Next items resolutions is blocked");
-            }
+            $round++;
+            Log::debug("\n#### Resolving aliases. Round $round");
+            $this->showAliases();
+        } while ($pending && $progress);
 
-        } while ($pending);
+        // Check note referenced aliases
+        $referenced = [];
+        foreach ($this->nextAlias as $nodeId => $list) {
+            if (!empty($list)) {
+                foreach ($list as $aliasId => $alias) {
+                    $referenced[$aliasId] = true;
+                }
+            }
+        }
+
+        // Remove unreferenced aliases
+        foreach ($this->nextAlias as $nodeId => $list) {
+            if (!isset($referenced[$nodeId])) {
+                unset($this->nextAlias[$nodeId]);
+            }
+        }
+
+        Log::debug("\n#### Clean up aliases");
+        $this->showAliases();
+
+        // Replace identifiers
+        foreach ($this->nextAlias as $nodeId => $list) {
+            if (!empty($list)) {
+                foreach ($list as $aliasId => $alias) {
+                    if ($alias->tagName == Type::RULE) {
+                        // Remove the rules alias by the rules items
+                        $this->nextItems[$nodeId]->mergeItem($this->nextItems[$aliasId]);
+                        unset($this->nextAlias[$nodeId][$aliasId]);
+                    }
+                }
+            }
+        }
+
+        Log::debug("\n#### Removing aliases");
+        $this->showAliases();
+
+        $resolved = true;
+
+        // Replace identifiers
+        foreach ($this->nextAlias as $nodeId => $list) {
+            if (!empty($list)) {
+                if (!str_starts_with($nodeId, Type::RULE)) {
+                    $resolved = false;
+                }
+            }
+        }
+
+        if (!$resolved) {
+            Log::warning("Next items resolution is blocked");
+            Log::critical("Not implemented yet!");
+        }
     }
 
     protected function markConditionalAndRepeatItems()
@@ -339,21 +431,6 @@ class SyntaxTable
         }
     }
 
-    protected function addNextAlias(DOMElement $node, string $alias)
-    {
-        $nodeId = $node->getAttribute("nodeId");
-        // echo "  ADD ALIAS: $nodeId += '$alias'\n";
-        $this->nextAlias[$nodeId][$alias] = $alias;
-    }
-
-    protected function addNextItem(DOMElement $node, SyntaxItem $value)
-    {
-        $nodeId = $node->getAttribute("nodeId");
-        // echo "  ADD ITEM: $nodeId\n";
-        // $value->dump(1);
-        $this->nextItems[$nodeId]->mergeItem($value);
-    }
-
     /**
      * @param DOMElement $node
      * @return SyntaxItem
@@ -367,16 +444,6 @@ class SyntaxTable
         }
 
         return $this->firstItems[$nodeId];
-    }
-
-    private function findContainingRule(DOMElement $node)
-    {
-        if ($node->tagName == Type::RULE) {
-            $name = $node->getAttribute("name");
-        } else {
-            $name = $this->findContainingRule($node->parentNode);
-        }
-        return $name;
     }
 
     /**
@@ -403,4 +470,13 @@ class SyntaxTable
         Log::critical($node->getAttribute("position") . ": {$message}");
     }
 
+    private function findContainingRule(DOMElement $node)
+    {
+        if ($node->tagName == Type::RULE) {
+            $name = $node->getAttribute("name");
+        } else {
+            $name = $this->findContainingRule($node->parentNode);
+        }
+        return $name;
+    }
 }

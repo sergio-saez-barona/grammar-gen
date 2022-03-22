@@ -3,6 +3,9 @@
 
 namespace IGrammar\Syntax;
 
+use ItiCps\Support\Facades\Log;
+use Psr\Log\LogLevel;
+
 class SyntaxItem
 {
     /** @var TokenTypeItem[] */
@@ -133,30 +136,30 @@ class SyntaxItem
         }
     }
 
-    public function dump(int $depth = 0)
+    public function dump(int $depth = 0, string $verbosityLevel = LogLevel::DEBUG)
     {
         $tab = str_repeat("   ", $depth);
         foreach ($this->getTypeItems() as $typeItem) {
-            echo "{$tab} > SYNTAX: {$typeItem->getType()}\n";
+            Log::log($verbosityLevel, "{$tab} > SYNTAX: {$typeItem->getType()}");
             foreach ($typeItem->getValueItems() as $valueItem) {
-                echo "{$tab}     Value: '" . $valueItem->getValue() . "'\n";
+                Log::log($verbosityLevel, "{$tab}     Value: '" . $valueItem->getValue() . "'");
                 $nodes_l = [];
                 foreach ($valueItem->getNodeIds() as $ownerId => $id_l) {
                     $nodes_l[] = "$ownerId <" . implode(":", $id_l) . ">";
                 }
-                echo "{$tab}     Nodes: " . implode(" | ", $nodes_l) . "\n";
+                Log::log($verbosityLevel, "{$tab}     Nodes: " . implode(" | ", $nodes_l));
 
                 if (!is_null($valueItem->getNext())) {
-                    echo "{$tab}     Resolution:\n";
-                    echo "{$tab}       >>>>>\n";
+                    Log::log($verbosityLevel, "{$tab}     Resolution:");
+                    Log::log($verbosityLevel, "{$tab}       >>>>>");
                     $valueItem->getNext()->dump($depth + 2);
-                    echo "{$tab}       <<<<<\n";
+                    Log::log($verbosityLevel, "{$tab}       <<<<<");
                 }
             }
         }
 
         if ($this->hasEmpty()) {
-            echo "{$tab} > SYNTAX: <EMPTY>\n";
+            Log::log($verbosityLevel, "{$tab} > SYNTAX: <EMPTY>");
         }
     }
 

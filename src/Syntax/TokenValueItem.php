@@ -65,7 +65,10 @@ class TokenValueItem
         }
 
         $ownerId = ($ownerId) ?: $token->getNodeId();
-        $this->nodeIds[$ownerId][] = $token->getNodeId();
+        $tokenId = $token->getNodeId();
+        if (!in_array($tokenId, $this->nodeIds[$ownerId] ?? [])) {
+            $this->nodeIds[$ownerId][] = $tokenId;
+        }
     }
 
     public function hasMultipleNodeIds(): bool
