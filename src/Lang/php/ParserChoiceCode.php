@@ -73,23 +73,25 @@ trait ParserChoiceCode
             $switchCondition = $this->getSwitchCondition($typeItem);
             $choiceCode = $rootCode->addSwitch($switchCondition);
 
-            $lastCaseId = null;
+            $lastCode = "";
             $lastCase = null;
             foreach ($values_l as $valueItem) {
                 $value = $this->convertValue($typeItem->getType(), $valueItem);
-                $caseId = $this->getValueNodeId($valueItem);
 
-                if ($caseId !== $lastCaseId) {
+                $caseCode = $this->getValueCode($valueItem);
+                $codeText = $caseCode->toString();
+
+                if ($lastCode !== $codeText) {
                     $case = $choiceCode->addCase($value);
 
-                    $caseCode = $this->getValueCode($valueItem);
-
                     $case->appendContents($caseCode);
+
                     $lastCase = $case;
-                    $lastCaseId = $caseId;
+                    $lastCode = $codeText;
                 } else {
                     $lastCase->addLabel($value);
                 }
+
             }
 
             $choiceCode->at("default")->addText($defaultCode);
@@ -149,32 +151,57 @@ trait ParserChoiceCode
         if (!is_null($tokenItem)) {
             $tokenValues = $tokenItem->getValueItems();
             if (count($tokenValues) > 1 || !$tokenIdentDeferred) {
+
+                $lastCode = "";
+                $lastCase = null;
                 foreach ($tokenValues as $valueItem) {
                     if ($tokenIdentDeferred && $valueItem->getValue() == "IDENT")
                         continue;
 
                     $value = $this->convertValue(TokenTypeItem::TOKENID, $valueItem);
-                    $case = $switchCode->addCase($value);
 
                     $this->typeChecked = true;
                     $caseCode = $this->getValueCode($valueItem);
+                    $codeText = $caseCode->toString();
 
-                    $case->appendContents($caseCode);
+                    if ($lastCode !== $codeText) {
+                        $case = $switchCode->addCase($value);
+
+                        $case->appendContents($caseCode);
+
+                        $lastCase = $case;
+                        $lastCode = $codeText;
+                    } else {
+                        $lastCase->addLabel($value);
+                    }
+
                 }
             }
         }
 
+        $lastCode = "";
+        $lastCase = null;
         foreach ($syntaxItem->getTypeItems() as $typeItem) {
             if ($typeItem->getType() == TokenTypeItem::TOKENID)
                 continue;
 
             $value = $this->convertType($typeItem);
-            $case = $switchCode->addCase($value);
 
             $this->typeChecked = true;
             $caseCode = $this->getChoiceSingleTypeItem($typeItem);
+            $codeText = $caseCode->toString();
 
-            $case->appendContents($caseCode);
+            if ($lastCode !== $codeText) {
+                $case = $switchCode->addCase($value);
+
+                $case->appendContents($caseCode);
+
+                $lastCase = $case;
+                $lastCode = $codeText;
+            } else {
+                $lastCase->addLabel($value);
+            }
+
         }
 
         $this->typeChecked = false;
@@ -184,11 +211,6 @@ trait ParserChoiceCode
         $switchCode->at("default")->addText($defaultCode);
 
         return $code;
-    }
-
-    protected function getValueNodeId(TokenValueItem $valueItem): string
-    {
-        return array_key_first($valueItem->getNodeIds());
     }
 
     /**

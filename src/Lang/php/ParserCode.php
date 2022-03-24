@@ -150,7 +150,8 @@ class ParserCode
             $type = $this->ruleType[$ruleName];
             $this->currentType = $type;
 
-            $varName = ident_to_varname($ruleName);
+            // $varName = ident_to_varname($ruleName);
+            $varName = ident_to_varname($type);
 
             $basicType = in_array($type, $this->basicTypes);
             $this->currentVar = "";

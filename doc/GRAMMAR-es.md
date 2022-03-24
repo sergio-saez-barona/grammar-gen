@@ -268,9 +268,11 @@ Vamos a poner algunos ejemplos de los casos anteriores y el código que se gener
 Como ejemplo utilizaremos una versión más completa del ejemplo anterior.
 
 ```
-model_spec <$model> ::= { class=?name+class_spec }+ .
+model_spec <$model> ::= 
+        { class=?name+class_spec }+ .
 
-class_spec <> ::= class_def "{" class_body "}" .
+class_spec <> ::= 
+        class_def "{" class_body "}" .
 
 class_def <&class_spec> ::=
         "class" name=IDENT
@@ -278,22 +280,26 @@ class_def <&class_spec> ::=
         [ interfaces_list ] .
 
 interfaces_list <&class_spec> ::=
-        "implements" interface=?name+interface_spec { ","  interface=?name+interface_spec }* .
+        "implements" interface=?name+ interface_spec { ","  interface=?name+ interface_spec }* .
 
-interface_spec <> ::= visibility=interface_visibility name=+IDENT .
+interface_spec <> ::= 
+        visibility=interface_visibility name=+IDENT .
 
 interface_visibility <int|visibility=public> ::=
         [ public="public" | protected="protected" ] .
 
 class_body <&class_spec> ::=
-        { member=?name+member_spec }* .
+        { member=?name+ member_spec }* .
 
-member_spec <!> ::= member_spec=attribute_spec
-                    | member_spec=reference_spec .
+member_spec <!member_element> ::= 
+        member_element=attribute_spec | 
+        member_element=reference_spec .
 
-attribute_spec <> ::= name=IDENT ":" type=IDENT .
+attribute_spec <> ::= 
+        name=IDENT ":" type=IDENT .
 
-reference_spec <> ::= name=IDENT "->" type=IDENT .
+reference_spec <> ::= 
+        name=IDENT "->" type=IDENT .
 ```
 
 #### Modificador de asignación a atributo `$`
@@ -402,26 +408,27 @@ El último modificador que nos queda por ver es el modificador de tipo implícit
 Veamos este ejemplo con la regla `member_spec`. 
 
 ```
-member_spec <!> ::= member_spec=attribute_spec
-                    | member_spec=reference_spec .
+member_spec <!member_element> ::= 
+        member_element=attribute_spec | 
+        member_element=reference_spec .
                     
 attribute_spec <> ::= name=IDENT ":" type=IDENT .
 
 reference_spec <> ::= name=IDENT "->" type=IDENT .        
 ```
 
-El tipo de la regla `member_spec` es `MemberSpec`, sin embargo la función que implementa la regla no creará ningún objeto de este tipo (que podría ser abstracto) sino que devolverá el valor devuelto por la regla `attribute_spec` o  `reference_spec`. 
+El tipo de la regla `member_spec` es `MemberElement`, sin embargo la función que implementa la regla no creará ningún objeto de este tipo (que podría ser abstracto) sino que devolverá el valor devuelto por la regla `attribute_spec` o  `reference_spec`. 
 
-Nos fijamos que para que esto tenga lugar, el *item name* de ambas reglas debe coincidir con el nombre del tipo de la regla, en este caso, `member_spec`.
+Nos fijamos que para que esto tenga lugar, el *item name* de ambas reglas debe coincidir con el nombre del tipo de la regla, en este caso, `member_element`.
 
 A continuación se muestra la implementación de la regla `member_spec`:
 
 ```php
-    protected function parseMemberSpec(): MemberSpec
+    protected function parseMemberSpec(): MemberElement
     {
         $stream = $this->getStream();
 
-        $memberSpec = null;
+        $memberElement = null;
 
         $this->beginRule(Rules::MEMBER_SPEC, null, false);
 
@@ -429,10 +436,10 @@ A continuación se muestra la implementación de la regla `member_spec`:
             if ($stream->look(1)->type == Token::SYMBOL) {
                 switch ($stream->look(1)->value) {
                     case ':':
-                        $memberSpec = $this->parseAttributeSpec();
+                        $memberElement = $this->parseAttributeSpec();
                         break;
                     case '->':
-                        $memberSpec = $this->parseReferenceSpec();
+                        $memberElement = $this->parseReferenceSpec();
                         break;
                     default:
                         $stream->unexpectedToken($stream->look(1), "':' | '->'");
@@ -446,11 +453,11 @@ A continuación se muestra la implementación de la regla `member_spec`:
 
         $this->endRule(Rules::MEMBER_SPEC, null, false);
 
-        return $memberSpec;
+        return $memberElement;
     }
 ```
 
-Se puede observar que la variable que contendrá el objeto `$memberSpec` se inicializa a `null`, para posteriormente asignarle un objeto del tipo `AttributeSpec` o  `ReferenceSpec`, siempre y cuando no haya errores sintácticos en el texto que se está analizando. 
+Se puede observar que la variable que contendrá el objeto `$memberElement` se inicializa a `null`, para posteriormente asignarle un objeto del tipo `AttributeSpec` o  `ReferenceSpec`, siempre y cuando no haya errores sintácticos en el texto que se está analizando. 
 
 La implementación de las reglas `attribute_spec` o  `reference_spec` es la convencional con el tipo por defecto derivado del nombre de la regla.
 
@@ -501,7 +508,7 @@ Se muestra a continuación el código que implementa dicha regla:
 
 Como se puede observar, el valor por omisión es necesario dado que la especificación de la visibilidad *public* o *protected* es opcional, en cuyo caso se utilizará la visibilidad *public*.
 
-Si las constantes se hubierna definido en la clase `InterfaceVisibility`, la declaración de la regla seráin un poco más sencilla, como se muestra a continuación:
+Si las constantes se hubieran definido en la clase `InterfaceVisibility`, la declaración de la regla seráin un poco más sencilla, como se muestra a continuación:
 
 ```
 interface_visibility <int|=public> ::=
