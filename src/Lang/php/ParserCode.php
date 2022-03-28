@@ -47,6 +47,8 @@ class ParserCode
     private $implicitVar = "";
     private $currentType = "";
     private $ruleTypeIsBasic = false;
+    private $ruleTypeIsImplicit = false;
+
     private $aliasType = "";
     private $basicTypes = ["bool", "int", "float", "string"];
 
@@ -121,6 +123,10 @@ class ParserCode
 
     protected function visitRule(DOMElement $node)
     {
+        if ($node->hasAttribute("custom")) {
+            return;
+        }
+
         $ruleName = $node->getAttribute("name");
         $ruleId = str_replace("_", "-", $ruleName);
 
@@ -133,6 +139,7 @@ class ParserCode
         $this->methods->addCommentBlock($text);
         /** @var PhpMethod $code */
         $code = $this->methods->addMethod($functionName);
+        $this->methods->addEmptyLine();
         $code->setVisibility("protected");
 
         $code->addText("\$stream = \$this->getStream();");
@@ -140,7 +147,10 @@ class ParserCode
 
         $this->currentType = "";
         $this->aliasType = "";
+        $this->currentVar = "";
+        $this->implicitVar = "";
         $this->ruleTypeIsBasic = false;
+        $this->ruleTypeIsImplicit = $node->hasAttribute("implicit");
 
         $objectStr = "null";
         $objectNew = false;
@@ -154,10 +164,9 @@ class ParserCode
             $varName = ident_to_varname($type);
 
             $basicType = in_array($type, $this->basicTypes);
-            $this->currentVar = "";
             if ($basicType) {
                 $typeName = $type;
-                $this->currentVar = $varName;
+                $this->currentVar = ident_to_varname($ruleName);
                 $this->ruleTypeIsBasic = true;
             } else {
                 $typeName = ident_to_type($type);
@@ -174,6 +183,12 @@ class ParserCode
             }
 
             if (!$node->hasAttribute("reference")) {
+                if ($node->hasAttribute("alias")) {
+                    $this->aliasType = ident_to_type($node->getAttribute("alias"));
+                    $this->imports[$this->aliasType] = true;
+                    $this->currentVar = ident_to_varname($this->aliasType);
+                }
+
                 // Method return type
                 if (!$node->hasAttribute('varname')) {
                     $code->setReturn($typeName);
@@ -181,14 +196,13 @@ class ParserCode
                     /** @var TextBlock $footer */
                     $footer = CodeFactory::createTextBlock();
                     $footer->addEmptyLine();
-                    $footer->addText("return \${$varName};");
+                    if ($this->implicitVar) {
+                        $footer->addText("return \${$this->implicitVar};");
+                    } else {
+                        $footer->addText("return \${$this->currentVar};");
+                    }
 
                     $code->getFooter()->appendContents($footer);
-                }
-
-                if ($node->hasAttribute("alias")) {
-                    $this->aliasType = ident_to_type($node->getAttribute("alias"));
-                    $this->imports[$this->aliasType] = true;
                 }
 
                 switch ($type) {
@@ -571,8 +585,10 @@ class ParserCode
     private function getNameCode(DOMElement $node)
     {
         $codeText = "";
-        if ($node->hasAttribute("name") && !$this->aliasType && $this->currentType != "bool") {
-            $codeText = "\$" . ident_to_varname($node->getAttribute("name")) . " = ";
+        if ($node->hasAttribute("name") && $this->currentType != "bool") {
+            if (!$this->aliasType || $this->ruleTypeIsImplicit) {
+                $codeText = "\$" . ident_to_varname($node->getAttribute("name")) . " = ";
+            }
         }
 
         return $codeText;
