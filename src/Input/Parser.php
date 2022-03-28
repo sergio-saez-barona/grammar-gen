@@ -104,16 +104,10 @@ class Parser extends BaseParser
 
         if ($stream->check(Token::SYMBOL, '#')) {
             $rule->setAttribute('custom', true);
-
-            $item = $this->createNode(Type::TERMINAL);
-            $item->setAttribute('value', "<TBD>");
-            $item->setAttribute('position', $location);
-
-            $rule->appendChild($item);
-        } else {
-            $expression = $this->parseExpression();
-            $rule->appendChild($expression);
         }
+
+        $expression = $this->parseExpression();
+        $rule->appendChild($expression);
 
         $stream->expect(Token::SYMBOL, '.');
 
