@@ -61,48 +61,61 @@ class PhpBuilder extends CodeBuilder
 
         // Scanner
         $scannerFile = $rootDirectory->addFile("Scanner", $namespace);
+        /** @var PhpClass $scannerText */
         $scannerText = $scannerFile->addClass("Scanner");
         $scannerText->setSuperclass("\\ItiCps\\Input\\Parser\\ScannerBase");
+        $scannerText->setAbstract(true);
+
         $this->addScannerMainCode($scannerText);
         $scannerCode->addSymbols($scannerText);
         $scannerCode->addExternalTokens($scannerText);
 
         // Tokens
         $tokenFile = $rootDirectory->addFile("Token", $namespace);
+        /** @var PhpClass $tokenText */
         $tokenText = $tokenFile->addClass("Token");
         $tokenText->setSuperclass("\\ItiCps\\Input\\Parser\\TokenBase");
         $scannerCode->addTokens($tokenText);
 
         // Keywords
         $keywordsFile = $rootDirectory->addFile("Keywords", $namespace);
+        /** @var PhpClass $keywordsText */
         $keywordsText = $keywordsFile->addClass("Keywords");
         $scannerCode->addKeywords($keywordsText);
 
         // Objects
         if ($config->get("model-factory")) {
+            // Objects file
             $objectsFile = $rootDirectory->addFile("Objects", $namespace);
+            /** @var PhpClass $objectsText */
             $objectsText = $objectsFile->addClass("Objects");
             $parserCode->addObjects($objectsText);
+
+            // Model Factory
+            $factoryFile = $rootDirectory->addFile("ModelFactory", $namespace);
+            /** @var PhpClass $objectsText */
+            $factoryText = $factoryFile->addClass("ModelFactory");
+            $factoryText->setSuperclass("\\ItiCps\\Input\\Parser\\ModelFactoryBase");
+            $parserCode->addClasses($modelNs, $factoryText);
+            $this->addFactoryMainCode($factoryText);
         }
 
         // Parser
         $parserFile = $rootDirectory->addFile("Parser", $namespace);
-        $imports= $parserFile->addTextBlock()->as("imports");
-        $imports->addText("use ItiCps\\Input\\Parser\\ScannerBase;");
-        $imports->addEmptyLine();
+        $imports = $parserFile->addTextBlock()->as("imports");
 
+        /** @var PhpClass $parserText */
         $parserText = $parserFile->addClass("Parser");
         $parserText->setSuperclass("\\ItiCps\\Input\\Parser\\ParserBase");
+        $parserText->setAbstract(true);
 
         $this->addParserMainCode($parserText, $dom->firstChild->firstChild->getAttribute("name"));
 
         $parserCode->addMethods($parserText->at("methods"));
 
-        if (!$config->get("model-factory", false)) {
-            // If we are not going to use an external factory for the model objects,
-            //  we need to import the actual classes.
-            $parserCode->addImports($parserFile->at("imports"), $modelNs);
-        }
+        // If we are going to use an external factory for the model objects,
+        //  we need to import the base classes anyway.
+        $parserCode->addImports($imports, $modelNs);
 
         // Rules
         $rulesFile = $rootDirectory->addFile("Rules", $namespace);
@@ -115,22 +128,32 @@ class PhpBuilder extends CodeBuilder
 
     public function addScannerMainCode(TextBlock $code)
     {
-        if (Config::get("code.options.scanner-code")) {
-            $traits = $code->at("prolog");
-            $traits->addText("use ScannerCode;");
-        }
-
         /** @var PhpMethod $method */
         $method = $code->addMethod("__construct");
         $method->setVisibility("public");
         $method->addText('parent::__construct($this->symbols);');
     }
 
+    public function addFactoryMainCode(TextBlock $code)
+    {
+        /** @var PhpMethod $method */
+        $method = $code->addMethod("__construct");
+        $method->setVisibility("public");
+        $method->addParameter("classes", "array");
+        $method->addText('parent::__construct(array_merge($this->classes, $classes));');
+    }
+
     public function addParserMainCode(TextBlock $code, $firstRule)
     {
+        // Methods to be implemented
+        $prolog = $code->at("prolog");
         if (Config::get("code.options.parser-code")) {
-            $traits = $code->at("prolog");
-            $traits->addText("use ParserCode;");
+            $prolog->addText("abstract protected function beginRule(string \$rule, ?object \$object, bool \$isNew);");
+            $prolog->addText("abstract protected function endRule(string \$rule, ?object \$object, bool \$isNew);");
+        }
+
+        if (Config::get("code.options.model-factory")) {
+            $prolog->addText("abstract protected function createObject(string \$classname) : object;");
         }
 
         $firstRule = rule_to_string($firstRule);
@@ -147,17 +170,6 @@ class PhpBuilder extends CodeBuilder
 
         $method->addText("\$stream->expect(Token::EOF);");
 
-        // GetScanner
-        /** @var PhpMethod $method */
-        $method = $code->at("methods")->addMethod("getScanner");
-        $method->setVisibility("protected");
-        $method->setReturn("ScannerBase");
-
-        $ifCode = $method->addIf("!isset(\$this->scanner)");
-        $ifCode->addText("\$this->scanner = new Scanner();");
-        $method->addEmptyLine();
-
-        $method->addText("return \$this->scanner;");
     }
 
 }

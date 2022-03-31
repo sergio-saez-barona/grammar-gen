@@ -103,11 +103,32 @@ class ParserCode
 
     public function addObjects(TextBlock $place)
     {
-        sort($this->objects);
+        asort($this->objects);
         foreach ($this->objects as $object) {
             $name = str_replace("-", "_", $object);
-            $place->at("constants")->addConst("c_{$name}")->setValue("\"{$object}\"");
+            $type = ident_to_type($object);
+            $place->at("constants")->addConst("c_{$name}")->setValue("\"{$type}\"");
         }
+    }
+
+    public function addClasses(string $namespace, TextBlock $place)
+    {
+        asort($this->objects);
+        $list = [];
+        foreach ($this->objects as $object) {
+            $name = str_replace("-", "_", $object);
+            $index = strtoupper("c_{$name}");
+            $value = ident_to_type(str_replace("-", "_", $object));
+            $list[] = "Objects::$index => \\{$namespace}\\{$value}::class";
+        }
+
+        $place->addText("private \$classes = [");
+        $place->addTab();
+        $place->addText(implode(",\n", $list));
+        $place->addUntab();
+        $place->addText("];");
+
+        $place->addEmptyLine();
     }
 
     protected function processNode(DOMElement $node, ...$args)
@@ -123,9 +144,7 @@ class ParserCode
 
     protected function visitRule(DOMElement $node)
     {
-        if ($node->hasAttribute("custom")) {
-            return;
-        }
+        $userDefined = $node->hasAttribute("custom");
 
         $ruleName = $node->getAttribute("name");
         $ruleId = str_replace("_", "-", $ruleName);
@@ -138,9 +157,26 @@ class ParserCode
 
         $this->methods->addCommentBlock($text);
         /** @var PhpMethod $code */
-        $code = $this->methods->addMethod($functionName);
-        $this->methods->addEmptyLine();
+        $code = $this->methods->addMethod($functionName, !$userDefined);
         $code->setVisibility("protected");
+
+        if ($userDefined) {
+            if (isset($this->ruleType[$ruleName])) {
+                $type = $this->ruleType[$ruleName];
+                $typeName = (in_array($type, $this->basicTypes)) ? $type : ident_to_type($type);
+
+                if (!$node->hasAttribute("reference") &&
+                    !$node->hasAttribute("varname")) {
+
+                    $code->setReturn($typeName);
+                } else {
+                    $varName = ident_to_varname($type);
+                    $code->addParameter($varName, $typeName);
+                }
+            }
+            $code->setPrefix("abstract");
+            return;
+        }
 
         $code->addText("\$stream = \$this->getStream();");
         $code->addEmptyLine();
@@ -241,6 +277,7 @@ class ParserCode
                     default:
                         if (!$node->hasAttribute("implicit")) {
                             $creationCode = $this->createObjectCode($typeName);
+                            $code->addText("/** @var $typeName \${$this->currentVar} */");
                             $code->addText("\${$this->currentVar} = {$creationCode};");
 
                             $objectStr = "\${$this->currentVar}";
@@ -275,6 +312,7 @@ class ParserCode
 
             /** @var TextBlock $footer */
             $footer = CodeFactory::createTextBlock();
+            $footer->addEmptyLine();
             $footer->addText("\$this->endRule({$ruleConst}, {$objectStr}, {$freshObject});");
 
             $code->getFooter()->prependContents($footer);
@@ -623,7 +661,7 @@ class ParserCode
 
         if (Config::get("code.options.model-factory", false)) {
             $typeId = Str::capsCase2Slug($typeName);
-            $this->objects[] = $typeId;
+            $this->objects[$typeId] = $typeId;
             $name = $this->identToObject($typeId);
             $code = "\$this->createObject($name)";
         }
