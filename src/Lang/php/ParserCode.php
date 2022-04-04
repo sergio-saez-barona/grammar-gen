@@ -276,9 +276,7 @@ class ParserCode
                         break;
                     default:
                         if (!$node->hasAttribute("implicit")) {
-                            $creationCode = $this->createObjectCode($typeName);
-                            $code->addText("/** @var $typeName \${$this->currentVar} */");
-                            $code->addText("\${$this->currentVar} = {$creationCode};");
+                            $this->createObjectCode($code, $this->currentVar, $typeName);
 
                             $objectStr = "\${$this->currentVar}";
                             $objectNew = true;
@@ -287,6 +285,8 @@ class ParserCode
                         } else {
                             $code->addText("\${$this->implicitVar} = null;");
                             $code->addEmptyLine();
+
+                            $objectStr = "\${$this->implicitVar}";
                         }
                         break;
                 }
@@ -307,13 +307,13 @@ class ParserCode
         if (Config::get("code.options.parser-code")) {
             $freshObject = ($objectNew) ? "true" : "false";
             $ruleConst = $this->identToRule($ruleName);
-            $code->addText("\$this->beginRule({$ruleConst}, {$objectStr}, {$freshObject});");
+            $code->addText("\$this->beginRule({$ruleConst}, {$objectStr}, \"{$typeName}\", {$freshObject});");
             $code->addEmptyLine();
 
             /** @var TextBlock $footer */
             $footer = CodeFactory::createTextBlock();
             $footer->addEmptyLine();
-            $footer->addText("\$this->endRule({$ruleConst}, {$objectStr}, {$freshObject});");
+            $footer->addText("\$this->endRule({$ruleConst}, {$objectStr}, \"{$typeName}\", {$freshObject});");
 
             $code->getFooter()->prependContents($footer);
         }
@@ -568,7 +568,7 @@ class ParserCode
                 return "Token::{$value->getValue()}";
             default:
                 // For debug purposes
-                return "<{$value->getValue()}>";;
+                return "<{$value->getValue()}>";
         }
     }
 
@@ -654,16 +654,20 @@ class ParserCode
         }
     }
 
-    private function createObjectCode(string $typeName)
+    private function createObjectCode(TextBlock $code, string $varName, string $typeName)
     {
 
-        $code = "new {$typeName}()";
+        $code->addText("/** @var $typeName \${$varName} */");
 
         if (Config::get("code.options.model-factory", false)) {
             $typeId = Str::capsCase2Slug($typeName);
             $this->objects[$typeId] = $typeId;
             $name = $this->identToObject($typeId);
-            $code = "\$this->createObject($name)";
+            $code->addText("\${$varName} = \$this->createObject($name);");
+            $code->addIf("!(\${$varName} instanceof $typeName)")
+                ->addText("\$this->modelError(\${$varName}, '$typeName');");
+        } else {
+            $code->addText("\${$varName} = new {$typeName}();");
         }
 
         return $code;
