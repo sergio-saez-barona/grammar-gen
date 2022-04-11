@@ -147,7 +147,7 @@ class ParserCode
         $userDefined = $node->hasAttribute("custom");
 
         $ruleName = $node->getAttribute("name");
-        $ruleId = str_replace("_", "-", $ruleName);
+        $ruleId = rule_to_string($ruleName);
 
         $this->rules[$ruleName] = $ruleId;
 
