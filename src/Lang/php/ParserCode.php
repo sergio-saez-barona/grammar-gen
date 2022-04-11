@@ -147,15 +147,15 @@ class ParserCode
         $userDefined = $node->hasAttribute("custom");
 
         $ruleName = $node->getAttribute("name");
+
         $ruleId = rule_to_string($ruleName);
 
         $this->rules[$ruleName] = $ruleId;
-
-        $functionName = "parse" . rule_to_string($ruleName);
+        $functionName = "parse{$ruleId}";
 
         $text = "@rule:\n" . $this->grammar->getRuleText($ruleName);
-
         $this->methods->addCommentBlock($text);
+
         /** @var PhpMethod $code */
         $code = $this->methods->addMethod($functionName, !$userDefined);
         $code->setVisibility("protected");
