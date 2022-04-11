@@ -64,6 +64,7 @@ trait ParserConditions
 
         if ($typeItem->getType() == TokenTypeItem::TOKENID) {
             $params = $this->getListOfTokens([$typeItem]);
+            $params .= ", null";
         } else {
             $params = $this->getSingleTokenTestParams($typeItem);
         }
