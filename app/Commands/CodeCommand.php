@@ -98,6 +98,8 @@ class CodeCommand extends IGrammarCommand
         $console = app();
         $console->showInfo();
 
+        Config::set("code.options.max-k", $this->config->get("max-k"));
+
         $args = $this->getActualArguments();
 
         $grammarfile = $args[0];
