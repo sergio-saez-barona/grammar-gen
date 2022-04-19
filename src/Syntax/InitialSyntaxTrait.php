@@ -57,6 +57,14 @@ trait InitialSyntaxTrait
         }
 
         if ($emptyCount > 1) {
+            foreach ($node->childNodes as $child) {
+                $childId = $child->getAttribute("nodeId");
+
+                $childItem = $this->getNodeSyntax($child);
+                if ($childItem->hasEmpty()) {
+                    Log::error("Node '$childId' has EMPTY");
+                }
+            }
             Log::critical("More than one empty option in choice '{$nodeId}'.\nThe grammar is ambiguous.\nLook into the DOM file to locate the problem!");
         } elseif ($emptyCount == 1) {
             $choiceItem->setEmpty(true);
@@ -84,7 +92,7 @@ trait InitialSyntaxTrait
             $repeatItem->setEmpty(true);
         }
 
-        // Reasigna el ownerId
+        // Reassigns the ownerId
         $this->mergeNodeSyntax($node, $repeatItem);
     }
 

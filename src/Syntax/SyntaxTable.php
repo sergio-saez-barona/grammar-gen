@@ -103,7 +103,7 @@ class SyntaxTable
     protected function setNodeSyntax(DOMElement $node, ?SyntaxItem $value)
     {
         $nodeId = $node->getAttribute("nodeId");
-        $this->syntax[$nodeId] = $value;
+        $this->syntax[$nodeId] = (!is_null($value)) ? clone $value : null;
     }
 
     protected function mergeNodeSyntax(DOMElement $node, ?SyntaxItem $value)
