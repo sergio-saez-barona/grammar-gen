@@ -48,7 +48,7 @@ class SimplifyGrammar
     public function __construct(DOMDocument $src)
     {
 
-        global $TERMINALS, $FLAGS;
+        global $FLAGS;
 
         $this->dom = new DOMDocument();
         $this->src = $src;
