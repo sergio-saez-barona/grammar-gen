@@ -54,6 +54,7 @@ class SyntaxTable
 
     public function computeSyntax()
     {
+        $this->checkRules();
         $this->resolveInitialSyntax();
         $this->setFirstItems();
         $this->initNextItems();
@@ -103,6 +104,7 @@ class SyntaxTable
     protected function setNodeSyntax(DOMElement $node, ?SyntaxItem $value)
     {
         $nodeId = $node->getAttribute("nodeId");
+
         $this->syntax[$nodeId] = (!is_null($value)) ? clone $value : null;
     }
 
@@ -164,6 +166,20 @@ class SyntaxTable
         }
 
         return $this->syntax[$nodeId];
+    }
+
+    protected function checkRules()
+    {
+        $ruleNode = [];
+        $rules = $this->dom->getElementsByTagName(Type::RULE);
+        foreach ($rules as $rule) {
+            $name = $rule->getAttribute("name");
+            if (isset($ruleNode[$name])) {
+                Log::critical($rule->getAttribute("position") . ": Rule '$name' is already defined in '".
+                    $ruleNode[$name]->getAttribute("position") ."'");
+            }
+            $ruleNode[$name] = $rule;
+        }
     }
 
     /**

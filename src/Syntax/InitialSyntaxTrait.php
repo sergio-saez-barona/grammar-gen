@@ -33,7 +33,8 @@ trait InitialSyntaxTrait
         $firstChildSyntax = $this->getNodeSyntax($node->firstChild);
         $this->rules[$name] = $firstChildSyntax;
 
-        Log::debug("RULE: {$node->getAttribute('nodeId')} <- {$node->firstChild->getAttribute('nodeId')}");
+        $nodeId = $node->getAttribute('nodeId');
+        Log::debug("RULE: {$nodeId} <- {$node->firstChild->getAttribute('nodeId')}");
 
         $this->setNodeSyntax($node, $firstChildSyntax);
     }
