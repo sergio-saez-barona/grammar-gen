@@ -667,7 +667,7 @@ class ParserCode
             $code->addIf("!(\${$varName} instanceof $typeName)")
                 ->addText("\$this->modelError(\${$varName}, '$typeName');");
         } else {
-            $code->addText("\${$varName} = new {$typeName}();");
+            $code->addText("\${$varName} = {$typeName}::create();");
         }
 
         return $code;
