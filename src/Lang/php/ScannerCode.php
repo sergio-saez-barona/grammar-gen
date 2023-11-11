@@ -70,12 +70,13 @@ class ScannerCode
     public function addKeywords(TextBlock $place)
     {
         sort($this->keywords);
+
         foreach ($this->keywords as $keyword) {
             $place->at("constants")->addConst("k_{$keyword}")->setValue("\"{$keyword}\"");
         }
 
-        // $text = 'public $keywords = ' . "[\"" . implode("\", \n\t\"", $this->keywords) . "\"];\n";
-        // $place->addText($text);
+        $text = "\n/*\n\t" . implode("\n\t", $this->keywords) . "\n*/\n";
+        $place->addText($text);
     }
 
     public function addTokens(TextBlock $place)
