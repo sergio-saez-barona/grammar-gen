@@ -75,7 +75,7 @@ class ScannerCode
             $place->at("constants")->addConst("k_{$keyword}")->setValue("\"{$keyword}\"");
         }
 
-        $text = "\n/*\n\t" . implode("\n\t", $this->keywords) . "\n*/\n";
+        $text = "\n/*\n" . implode("\n", $this->keywords) . "\n*/\n";
         $place->addText($text);
     }
 
