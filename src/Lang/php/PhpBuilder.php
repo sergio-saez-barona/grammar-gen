@@ -111,6 +111,7 @@ class PhpBuilder extends CodeBuilder
 
         $this->addParserMainCode($parserText, $dom->firstChild->firstChild->getAttribute("name"));
 
+        $parserCode->addMembers($parserText->at("members"));
         $parserCode->addMethods($parserText->at("methods"));
 
         // If we are going to use an external factory for the model objects,
@@ -159,7 +160,10 @@ class PhpBuilder extends CodeBuilder
         $firstRule = rule_to_string($firstRule);
 
         // Main method
-        $method = $code->at("methods")->addMethod("parseMainRule");
+        $place = $code->at("methods");
+
+        $place->addCommentLineSep("MAIN RULE", 40);
+        $method = $place->addMethod("parseMainRule");
         $method->setVisibility("public");
 
         $method->addText("\$stream = \$this->getStream();");

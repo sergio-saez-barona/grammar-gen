@@ -27,30 +27,29 @@ class ParserCode
     use ParserConditions;
     use ParserChoiceCode;
 
-    /** @var DOMDocument $dom */
-    protected $dom; /* Original DOM */
-    private $methods;
-    private $grammar;
+    protected DOMDocument $dom; /* Original DOM */
+    private TextBlock $methods;
+    private TextBlock $members;
+    private ParserGrammar $grammar;
 
     /** @var SyntaxTable */
-    private $syntax;
+    private SyntaxTable $syntax;
 
-    private $rules = [];
-    private $composedRules = [];
-    private $ruleType = [];
-    private $ruleIsReference = [];
+    private array $rules = [];
+    private array $composedRules = [];
+    private array $ruleType = [];
+    private array $ruleIsReference = [];
 
-    private $imports = [];
-    private $objects = [];
+    private array $imports = [];
+    private array $objects = [];
 
-    private $currentVar = "";
-    private $implicitVar = "";
-    private $currentType = "";
-    private $ruleTypeIsBasic = false;
-    private $ruleTypeIsImplicit = false;
+    private string $currentVar = "";
+    private string $currentType = "";
+    private bool $ruleTypeIsBasic = false;
+    private bool $ruleTypeIsImplicit = false;
 
-    private $aliasType = "";
-    private $basicTypes = ["bool", "int", "float", "string"];
+    private string $aliasType = "";
+    private array $basicTypes = ["bool", "int", "float", "string"];
 
     public function __construct(DOMDocument $dom, ParserGrammar $grammar)
     {
@@ -59,8 +58,9 @@ class ParserCode
         $this->syntax = new SyntaxTable($dom);
     }
 
-    public function process()
+    public function process(): void
     {
+        $this->members = CodeFactory::create("text-block");
         $this->methods = CodeFactory::create("text-block");
 
         $this->syntax->computeSyntax();
@@ -75,7 +75,7 @@ class ParserCode
         } // endfor
     }
 
-    public function addRules(TextBlock $place)
+    public function addRules(TextBlock $place): void
     {
         asort($this->rules);
         foreach ($this->rules as $id => $rule) {
@@ -83,13 +83,19 @@ class ParserCode
         }
     }
 
-    public function addMethods(TextBlock $place)
+    public function addMembers(TextBlock $place): void
+    {
+        $place->addCommentLineSep("PARSER MEMBERS", 40);
+        $place->appendContents($this->members);
+    }
+
+    public function addMethods(TextBlock $place): void
     {
         $place->addCommentLineSep("PARSER RULES", 40);
         $place->appendContents($this->methods);
     }
 
-    public function addImports(TextBlock $place, string $modelNs)
+    public function addImports(TextBlock $place, string $modelNs): void
     {
         $classes = array_keys($this->imports);
         sort($classes);
@@ -101,7 +107,7 @@ class ParserCode
         $place->addEmptyLine();
     }
 
-    public function addObjects(TextBlock $place)
+    public function addObjects(TextBlock $place): void
     {
         asort($this->objects);
         foreach ($this->objects as $object) {
@@ -111,7 +117,7 @@ class ParserCode
         }
     }
 
-    public function addClasses(string $namespace, TextBlock $place)
+    public function addClasses(string $namespace, TextBlock $place): void
     {
         asort($this->objects);
         $list = [];
@@ -142,7 +148,7 @@ class ParserCode
         } // endif
     }
 
-    protected function visitRule(DOMElement $node)
+    protected function visitRule(DOMElement $node): void
     {
         $userDefined = $node->hasAttribute("custom");
 
@@ -184,7 +190,7 @@ class ParserCode
         $this->currentType = "";
         $this->aliasType = "";
         $this->currentVar = "";
-        $this->implicitVar = "";
+        $implicitVar = "";
         $this->ruleTypeIsBasic = false;
         $this->ruleTypeIsImplicit = $node->hasAttribute("implicit");
 
@@ -211,10 +217,12 @@ class ParserCode
                 if (!$node->hasAttribute("implicit")) {
                     $this->currentVar = $varName;
                     if ($node->hasAttribute('varname')) {
-                        $this->currentVar = "this->" . ident_to_varname($node->getAttribute('varname'));
+                        $memberName = ident_to_varname($node->getAttribute('varname'));
+                        $this->currentVar = "this->{$memberName}";
+                        $this->members->addText("protected {$typeName} \${$memberName};");
                     }
                 } else {
-                    $this->implicitVar = $varName;
+                    $implicitVar = $varName;
                 }
             }
 
@@ -232,8 +240,8 @@ class ParserCode
                     /** @var TextBlock $footer */
                     $footer = CodeFactory::createTextBlock();
                     $footer->addEmptyLine();
-                    if ($this->implicitVar) {
-                        $footer->addText("return \${$this->implicitVar};");
+                    if ($implicitVar) {
+                        $footer->addText("return \${$implicitVar};");
                     } else {
                         $footer->addText("return \${$this->currentVar};");
                     }
@@ -283,10 +291,10 @@ class ParserCode
 
                             $code->addEmptyLine();
                         } else {
-                            $code->addText("\${$this->implicitVar} = null;");
+                            $code->addText("\${$implicitVar} = null;");
                             $code->addEmptyLine();
 
-                            $objectStr = "\${$this->implicitVar}";
+                            $objectStr = "\${$implicitVar}";
                         }
                         break;
                 }
@@ -335,7 +343,7 @@ class ParserCode
 
     }
 
-    protected function visitGroup(DOMElement $node)
+    protected function visitGroup(DOMElement $node): TextBlock
     {
         /** @var TextBlock $groupCode */
         $groupCode = CodeFactory::create("text-block");
@@ -354,7 +362,7 @@ class ParserCode
         return $groupCode;
     }
 
-    protected function visitSequence(DOMElement $node)
+    protected function visitSequence(DOMElement $node): TextBlock
     {
         /** @var TextBlock $childCode */
         $code = CodeFactory::create("text-block");
@@ -377,7 +385,7 @@ class ParserCode
         return $code;
     }
 
-    protected function visitRepeat(DOMElement $node)
+    protected function visitRepeat(DOMElement $node): TextBlock
     {
         /** @var TextBlock $childCode */
         $code = CodeFactory::create("text-block");
@@ -408,7 +416,7 @@ class ParserCode
         return $code;
     }
 
-    protected function visitOption(DOMElement $node)
+    protected function visitOption(DOMElement $node): TextBlock
     {
         /** @var TextBlock $childCode */
         $code = CodeFactory::create("text-block");
@@ -440,7 +448,7 @@ class ParserCode
         return $code;
     }
 
-    protected function visitChoice(DOMElement $node)
+    protected function visitChoice(DOMElement $node): TextBlock
     {
         $choiceSyntax = $this->syntax->findNodeSyntax($node);
 
@@ -449,7 +457,7 @@ class ParserCode
         return $code;
     }
 
-    protected function visitIdentifier(DOMElement $node)
+    protected function visitIdentifier(DOMElement $node): TextBlock
     {
         $nameCode = $this->getNameCode($node);
 
@@ -469,7 +477,7 @@ class ParserCode
         return $code;
     }
 
-    protected function visitTokenid(DOMElement $node)
+    protected function visitTokenid(DOMElement $node): TextBlock
     {
         $nameCode = $this->getNameCode($node);
 
@@ -484,7 +492,7 @@ class ParserCode
         return $code;
     }
 
-    protected function visitTerminal(DOMElement $node, $consumeIfTerminal = false)
+    protected function visitTerminal(DOMElement $node, $consumeIfTerminal = false): TextBlock
     {
         /** @var TextBlock $code */
         $code = CodeFactory::create("text-block");
@@ -524,7 +532,7 @@ class ParserCode
         return $code;
     }
 
-    protected function visitUserdef(DOMElement $node)
+    protected function visitUserdef(DOMElement $node): TextBlock
     {
         $nameCode = $this->getNameCode($node);
 
@@ -533,7 +541,7 @@ class ParserCode
         return new TextBlock();
     }
 
-    protected function convertType(TokenTypeItem $token)
+    protected function convertType(TokenTypeItem $token): string
     {
         switch ($token->getType()) {
             case TokenTypeItem::TOKENID:
@@ -557,7 +565,7 @@ class ParserCode
         return $text;
     }
 
-    protected function convertValue(string $type, TokenValueItem $value)
+    protected function convertValue(string $type, TokenValueItem $value): string
     {
         switch ($type) {
             case TokenTypeItem::KEYWORD:
@@ -572,7 +580,7 @@ class ParserCode
         }
     }
 
-    private function findRuleTypes()
+    private function findRuleTypes(): void
     {
         $rules = $this->dom->getElementsByTagName(Type::RULE);
         foreach ($rules as $rule) {
@@ -585,7 +593,7 @@ class ParserCode
         }
     }
 
-    private function findInternalNodes()
+    private function findInternalNodes(): void
     {
         $identifiers = $this->dom->getElementsByTagName(Type::IDENTIFIER);
         foreach ($identifiers as $identifier) {
@@ -593,7 +601,7 @@ class ParserCode
         }
     }
 
-    private function markRule(DOMElement $element)
+    private function markRule(DOMElement $element): void
     {
         $parent = $element->parentNode;
         if ($parent->tagName == Type::RULE) {
@@ -604,23 +612,23 @@ class ParserCode
         $this->markRule($parent);
     }
 
-    private function identToRule($ident)
+    private function identToRule($ident): string
     {
         return "Rules::" . strtoupper($ident);
     }
 
-    private function identToKeyword($ident)
+    private function identToKeyword($ident): string
     {
         return "Keywords::K_" . strtoupper(trim($ident, '"'));
     }
 
-    private function identToObject($ident)
+    private function identToObject($ident): string
     {
         $name = strtoupper(str_replace("-", "_", $ident));
         return "Objects::C_{$name}";
     }
 
-    private function getNameCode(DOMElement $node)
+    private function getNameCode(DOMElement $node): string
     {
         $codeText = "";
         if ($node->hasAttribute("name") && $this->currentType != "bool") {
@@ -632,7 +640,7 @@ class ParserCode
         return $codeText;
     }
 
-    private function addAssignCode(DOMElement $node, TextBlock $code)
+    private function addAssignCode(DOMElement $node, TextBlock $code): void
     {
         if ($node->hasAttribute("name") && $this->currentVar && !$this->ruleTypeIsBasic) {
             $varName = ident_to_varname($node->getAttribute("name"));
@@ -654,7 +662,7 @@ class ParserCode
         }
     }
 
-    private function createObjectCode(TextBlock $code, string $varName, string $typeName)
+    private function createObjectCode(TextBlock $code, string $varName, string $typeName): TextBlock
     {
 
         $code->addText("/** @var $typeName \${$varName} */");
