@@ -165,6 +165,7 @@ class ParserCode
         /** @var PhpMethod $code */
         $code = $this->methods->addMethod($functionName, !$userDefined);
         $code->setVisibility("protected");
+        $code->setReturn("void");
 
         if ($userDefined) {
             if (isset($this->ruleType[$ruleName])) {
