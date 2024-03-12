@@ -666,12 +666,12 @@ class ParserCode
     private function createObjectCode(TextBlock $code, string $varName, string $typeName): TextBlock
     {
 
-        $code->addText("/** @var $typeName \${$varName} */");
 
         if (Config::get("code.options.model-factory", false)) {
             $typeId = Str::capsCase2Slug($typeName);
             $this->objects[$typeId] = $typeId;
             $name = $this->identToObject($typeId);
+            $code->addText("/** @var $typeName \${$varName} */");
             $code->addText("\${$varName} = \$this->createObject($name);");
             $code->addIf("!(\${$varName} instanceof $typeName)")
                 ->addText("\$this->modelError(\${$varName}, '$typeName');");
