@@ -218,7 +218,7 @@ class ParserCode
                 if (!$node->hasAttribute("implicit")) {
                     $this->currentVar = $varName;
                     if ($node->hasAttribute('varname')) {
-                        $memberName = ident_to_varname($node->getAttribute('varname'));
+                        $memberName = ident_to_member($node->getAttribute('varname'));
                         $this->currentVar = "this->{$memberName}";
                         $this->members->addText("protected {$typeName} \${$memberName};");
                     }
@@ -308,7 +308,7 @@ class ParserCode
         } else {
             $this->currentVar = "";
             if ($node->hasAttribute('varname')) {
-                $this->currentVar = "this->" . ident_to_varname($node->getAttribute('varname'));
+                $this->currentVar = "this->" . ident_to_member($node->getAttribute('varname'));
             }
             $objectStr = "\${$this->currentVar}";
         }
@@ -644,18 +644,19 @@ class ParserCode
     private function addAssignCode(DOMElement $node, TextBlock $code): void
     {
         if ($node->hasAttribute("name") && $this->currentVar && !$this->ruleTypeIsBasic) {
-            $varName = ident_to_varname($node->getAttribute("name"));
+            $name = $node->getAttribute("name");
+            $varName = ident_to_varname($name);
             if ($node->hasAttribute("multiple")) {
                 if ($node->hasAttribute("check")) {
                     $index = ident_to_type($node->getAttribute("check"));
                     $cond = "!is_null(\${$this->currentVar}->findIn" .
-                        ident_to_uc_member(name_to_plural($varName)) . "(\${$varName}->get{$index}()))";
+                        ident_to_uc_member(name_to_plural($name)) . "(\${$varName}->get{$index}()))";
                     $then = $code->addIf($cond);
-                    $then->addText("\$this->uniquenessError(\${$varName}, \"" . name_to_plural($varName) . "\", \${$varName}->get{$index}());");
+                    $then->addText("\$this->uniquenessError(\${$varName}, \"" . name_to_plural($name) . "\", \${$varName}->get{$index}());");
                 }
-                $methodName = "addTo" . ident_to_uc_member(name_to_plural($varName));
+                $methodName = "addTo" . ident_to_uc_member(name_to_plural($name));
             } else {
-                $methodName = "set" . ident_to_uc_member($varName);
+                $methodName = "set" . ident_to_uc_member($name);
             }
 
             $codeText = "\${$this->currentVar}->{$methodName}(\${$varName});";

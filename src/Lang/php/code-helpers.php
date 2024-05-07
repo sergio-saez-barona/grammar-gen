@@ -67,6 +67,11 @@ function snake_to_studly($str): string
 
 function ident_to_varname($str): string
 {
+    return "_" . lcfirst(snake_to_studly($str));
+}
+
+function ident_to_member($str): string
+{
     return lcfirst(snake_to_studly($str));
 }
 
