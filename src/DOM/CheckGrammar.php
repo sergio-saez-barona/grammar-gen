@@ -22,11 +22,11 @@
  *
  */
 
-namespace IGrammar\DOM;
+namespace ItiCps\IGrammar\DOM;
 
 use \DOMDocument;
 use \DOMElement;
-use IGrammar\Input\Type;
+use ItiCps\IGrammar\Input\Type;
 
 function linecmp($a, $b)
 {

@@ -22,23 +22,23 @@
  *
  */
 
-namespace IGrammar\DOM;
+namespace ItiCps\IGrammar\DOM;
 
 
 use App\Console;
 use \DOMDocument;
 use \DOMElement;
-use IGrammar\Input\Type;
-use IGrammar\Support\BBox;
+use ItiCps\IGrammar\Input\Type;
+use ItiCps\IGrammar\Support\BBox;
 
-use IGrammar\Svg\Anchor;
-use IGrammar\Svg\Line;
-use IGrammar\Svg\Path;
-use IGrammar\Svg\Polygon;
-use IGrammar\Svg\Svg;
-use IGrammar\Svg\Text;
-use IGrammar\Svg\Group;
-use IGrammar\Svg\Rect;
+use ItiCps\IGrammar\Svg\Anchor;
+use ItiCps\IGrammar\Svg\Line;
+use ItiCps\IGrammar\Svg\Path;
+use ItiCps\IGrammar\Svg\Polygon;
+use ItiCps\IGrammar\Svg\Svg;
+use ItiCps\IGrammar\Svg\Text;
+use ItiCps\IGrammar\Svg\Group;
+use ItiCps\IGrammar\Svg\Rect;
 
 class SVGGrammar
 {

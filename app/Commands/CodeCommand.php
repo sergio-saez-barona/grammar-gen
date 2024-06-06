@@ -5,8 +5,8 @@ namespace App\Commands;
 
 
 use App\Console;
-use IGrammar\Lang\CodeBuilder;
-use IGrammar\Syntax\SyntaxTable;
+use ItiCps\IGrammar\Lang\CodeBuilder;
+use ItiCps\IGrammar\Syntax\SyntaxTable;
 use ItiCps\Console\Flag;
 use ItiCps\Console\Option;
 use ItiCps\Console\OptionList;

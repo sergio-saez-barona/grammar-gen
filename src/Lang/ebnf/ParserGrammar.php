@@ -1,12 +1,12 @@
 <?php
 
-namespace IGrammar\Lang\ebnf;
+namespace ItiCps\IGrammar\Lang\ebnf;
 
 use DOMDocument;
 use DOMElement;
 
-use IGrammar\Input\Type;
-use IGrammar\DOM\DOMVisitor;
+use ItiCps\IGrammar\Input\Type;
+use ItiCps\IGrammar\DOM\DOMVisitor;
 use ItiCps\Console\Terminal;
 use ItiCps\Support\Facades\Log;
 

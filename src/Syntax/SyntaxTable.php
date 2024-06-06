@@ -1,14 +1,14 @@
 <?php
 
-namespace IGrammar\Syntax;
+namespace ItiCps\IGrammar\Syntax;
 
-use IGrammar\DOM\DOMVisitor;
-use IGrammar\Input\Type;
+use ItiCps\IGrammar\DOM\DOMVisitor;
+use ItiCps\IGrammar\Input\Type;
 use DOMDocument;
 use DOMElement;
 use DOMXPath;
-use IGrammar\Input\Token;
-use IGrammar\Lang\ebnf\ParserGrammar;
+use ItiCps\IGrammar\Input\Token;
+use ItiCps\IGrammar\Lang\ebnf\ParserGrammar;
 use ItiCps\Support\Facades\Config;
 use ItiCps\Support\Facades\Log;
 use Psr\Log\LogLevel;

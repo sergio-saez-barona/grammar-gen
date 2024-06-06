@@ -1,10 +1,10 @@
 <?php
 
 
-namespace IGrammar\Syntax;
+namespace ItiCps\IGrammar\Syntax;
 
 use DOMElement;
-use IGrammar\Input\Type;
+use ItiCps\IGrammar\Input\Type;
 
 trait SyntaxDebug
 {

@@ -7,7 +7,7 @@
  * @author Instituto Tecnológico de Informática
  */
 
-namespace IGrammar\Input;
+namespace ItiCps\IGrammar\Input;
 
 class Scanner extends BaseScanner
 {

@@ -1,14 +1,14 @@
 <?php
 
 
-namespace IGrammar\Lang\php;
+namespace ItiCps\IGrammar\Lang\php;
 
 use \DOMElement;
 
 use ItiCps\Support\Facades\Log;
-use IGrammar\Syntax\SyntaxItem;
-use IGrammar\Syntax\TokenValueItem;
-use IGrammar\Syntax\TokenTypeItem;
+use ItiCps\IGrammar\Syntax\SyntaxItem;
+use ItiCps\IGrammar\Syntax\TokenValueItem;
+use ItiCps\IGrammar\Syntax\TokenTypeItem;
 
 trait ParserConditions
 {

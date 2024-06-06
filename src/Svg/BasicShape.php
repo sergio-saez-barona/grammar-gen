@@ -1,6 +1,6 @@
 <?php
 
-namespace IGrammar\Svg;
+namespace ItiCps\IGrammar\Svg;
 
 abstract class BasicShape
 {

@@ -1,11 +1,11 @@
 <?php
 
 
-namespace IGrammar\Lang\php;
+namespace ItiCps\IGrammar\Lang\php;
 
-use IGrammar\Syntax\TokenTypeItem;
-use IGrammar\Syntax\TokenValueItem;
-use IGrammar\Syntax\SyntaxItem;
+use ItiCps\IGrammar\Syntax\TokenTypeItem;
+use ItiCps\IGrammar\Syntax\TokenValueItem;
+use ItiCps\IGrammar\Syntax\SyntaxItem;
 use ItiCps\Code\Core\TextBlock;
 use ItiCps\Code\Facades\CodeFactory;
 use ItiCps\Support\Facades\Log;

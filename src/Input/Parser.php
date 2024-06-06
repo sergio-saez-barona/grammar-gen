@@ -7,13 +7,13 @@
  * @author Instituto Tecnológico de Informática
  */
 
-namespace IGrammar\Input;
+namespace ItiCps\IGrammar\Input;
 
 use \DOMDocument;
 use \DOMElement;
 use \DOMNode;
 
-use IGrammar\DOM\CheckGrammar;
+use ItiCps\IGrammar\DOM\CheckGrammar;
 use ItiCps\Support\Facades\Log;
 use Psr\Log\LogLevel;
 

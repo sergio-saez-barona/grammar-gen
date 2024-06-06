@@ -1,6 +1,6 @@
 <?php
 
-namespace IGrammar\Syntax;
+namespace ItiCps\IGrammar\Syntax;
 
 class SyntaxToken
 {

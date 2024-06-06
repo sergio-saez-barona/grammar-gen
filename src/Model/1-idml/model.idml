@@ -1,0 +1,62 @@
+import "parser-support.idml" as Input
+
+package Model
+
+    # Root node
+    class Syntax is transient
+        rules => Rule *
+        tokenDefinitions => TokenDefinition *
+
+    # Intermediate nodes
+    class Rule extends SingleBlock
+        varname : EString ?
+        type : EString ?
+        reference : EBoolean = false
+        implicit : EBoolean = false
+        alias : EString
+        default : EString
+
+    class Sequence extends MultipleBlock
+
+    class Choice extends MultipleBlock
+
+    class Group extends SingleBlock
+
+    class Repeat extends SingleBlock
+        min : EInt = 0
+
+    class Option extends SingleBlock
+
+    # Final nodes
+    class Terminal extends SyntaxItem
+
+    class Token extends SyntaxItem
+
+    class Identifier extends SyntaxItem
+
+
+    # Token definitions
+    class TokenDefinition extends Input::ParserNode
+        name : EString
+        value : EString
+        modifier : EString
+
+    # Common types
+    class MultipleBlock extends SyntaxBlock is abstract
+        children => SyntaxNode *
+
+    class SingleBlock extends SyntaxBlock is abstract
+        child => SyntaxNode
+
+    class SyntaxBlock extends SyntaxNode is abstract
+
+    class SyntaxItem extends SyntaxNode is abstract
+        value : EString
+
+    # Base node
+    class SyntaxNode extends Input::ParserNode is abstract
+        nodeId : EString
+        name : EString ?
+        multiple : EBoolean = false
+            with eData::prefix = "is"
+        check : EString ?

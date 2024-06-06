@@ -1,17 +1,17 @@
 <?php
 
-namespace IGrammar\Lang\php;
+namespace ItiCps\IGrammar\Lang\php;
 
 require_once "code-helpers.php";
 
 use \DOMDocument;
 use \DOMElement;
 
-use IGrammar\Input\Type;
-use IGrammar\Lang\ebnf\ParserGrammar;
-use IGrammar\Syntax\SyntaxTable;
-use IGrammar\Syntax\TokenTypeItem;
-use IGrammar\Syntax\TokenValueItem;
+use ItiCps\IGrammar\Input\Type;
+use ItiCps\IGrammar\Lang\ebnf\ParserGrammar;
+use ItiCps\IGrammar\Syntax\SyntaxTable;
+use ItiCps\IGrammar\Syntax\TokenTypeItem;
+use ItiCps\IGrammar\Syntax\TokenValueItem;
 use ItiCps\Code\Core\TextBlock;
 use ItiCps\Code\Facades\CodeFactory;
 use ItiCps\Code\Php\PhpMethod;

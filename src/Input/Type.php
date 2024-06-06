@@ -18,7 +18,7 @@
  * @author  Sven Strittmatter <ich@weltraumschaf.de>
  */
 
-namespace IGrammar\Input;
+namespace ItiCps\IGrammar\Input;
 
 /**
  * Represents the type of an EBNF node type.

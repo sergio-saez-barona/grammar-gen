@@ -7,11 +7,11 @@
  *
  */
 
-namespace IGrammar\Lang\php;
+namespace ItiCps\IGrammar\Lang\php;
 
-use IGrammar\DOM\CheckGrammar;
-use IGrammar\Input\Type;
-use IGrammar\DOM\DOMVisitor;
+use ItiCps\IGrammar\DOM\CheckGrammar;
+use ItiCps\IGrammar\Input\Type;
+use ItiCps\IGrammar\DOM\DOMVisitor;
 use DOMDocument;
 use DOMElement;
 use ItiCps\Code\Core\TextBlock;

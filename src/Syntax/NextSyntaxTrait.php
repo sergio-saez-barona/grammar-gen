@@ -1,7 +1,7 @@
 <?php
 
 
-namespace IGrammar\Syntax;
+namespace ItiCps\IGrammar\Syntax;
 
 use DOMElement;
 use ItiCps\Support\Facades\Log;

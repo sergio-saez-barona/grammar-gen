@@ -1,10 +1,10 @@
 <?php
 
 
-namespace IGrammar\Lang\php;
+namespace ItiCps\IGrammar\Lang\php;
 
-use IGrammar\Lang\CodeBuilder;
-use IGrammar\Lang\ebnf\ParserGrammar;
+use ItiCps\IGrammar\Lang\CodeBuilder;
+use ItiCps\IGrammar\Lang\ebnf\ParserGrammar;
 use ItiCps\Code\Core\TextBlock;
 use ItiCps\Code\Facades\Buffer;
 use ItiCps\Code\Facades\Code;
@@ -14,7 +14,7 @@ use ItiCps\Code\Php\PhpClass;
 use ItiCps\Code\Php\PhpMethod;
 use ItiCps\Support\Facades\Config;
 use ItiCps\Support\Facades\Log;
-use IGrammar\Syntax\SyntaxTable;
+use ItiCps\IGrammar\Syntax\SyntaxTable;
 
 class PhpBuilder extends CodeBuilder
 {

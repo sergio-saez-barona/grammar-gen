@@ -1,8 +1,8 @@
 <?php
 
-namespace IGrammar\Lang;
+namespace ItiCps\IGrammar\Lang;
 
-use IGrammar\Syntax\SyntaxTable;
+use ItiCps\IGrammar\Syntax\SyntaxTable;
 use ItiCps\Contracts\Config;
 
 abstract class CodeBuilder

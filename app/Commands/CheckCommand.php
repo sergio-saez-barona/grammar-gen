@@ -5,10 +5,10 @@ namespace App\Commands;
 
 
 use App\Console;
-use IGrammar\Syntax\SyntaxTable;
+use ItiCps\IGrammar\DOM\CheckGrammar;
+use ItiCps\IGrammar\DOM\SyntaxGrammar;
+use ItiCps\IGrammar\Syntax\SyntaxTable;
 use ItiCps\Support\Facades\Config;
-use ItiCps\Support\Facades\Log;
-use IGrammar\DOM\CheckGrammar;
 
 class CheckCommand extends IGrammarCommand
 {
@@ -26,13 +26,13 @@ class CheckCommand extends IGrammarCommand
 
     }
 
-    public function boot()
+    public function boot(): void
     {
         // Arguments
         $this->addGrammarArgument();
     }
 
-    public function execute()
+    public function execute(): void
     {
         /** @var Console $console */
         $console = app();
@@ -43,6 +43,8 @@ class CheckCommand extends IGrammarCommand
         $grammarfile = $args[0];
 
         $dom = $this->parseGrammar($grammarfile);
+
+        var_dump((new SyntaxGrammar($dom))->getSyntax());
 
         Config::load("code");
 

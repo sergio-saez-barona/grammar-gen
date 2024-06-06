@@ -3,17 +3,17 @@
 
 namespace App\Commands;
 
-use IGrammar\DOM\ExpandGrammar;
-use IGrammar\DOM\SimplifyGrammar;
+use ItiCps\IGrammar\DOM\ExpandGrammar;
+use ItiCps\IGrammar\DOM\SimplifyGrammar;
 use ItiCps\Console\InputFile;
 
 use ItiCps\Console\Command;
 use ItiCps\Console\OptionList;
 use ItiCps\Console\Terminal;
 
-// use IGrammar\EBNF\Scanner;
-// use IGrammar\EBNF\Parser;
-use IGrammar\Input\Parser;
+// use ItiCps\IGrammar\EBNF\Scanner;
+// use ItiCps\IGrammar\EBNF\Parser;
+use ItiCps\IGrammar\Input\Parser;
 
 use ItiCps\Console\Value;
 use ItiCps\Support\Facades\Log;

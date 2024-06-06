@@ -5,8 +5,8 @@ namespace App\Commands;
 
 
 use App\Console;
-use IGrammar\DOM\FilterGrammar;
-use IGrammar\DOM\HtmlGrammar;
+use ItiCps\IGrammar\DOM\FilterGrammar;
+use ItiCps\IGrammar\DOM\HtmlGrammar;
 use ItiCps\Console\OptionList;
 use ItiCps\Console\Terminal;
 use ItiCps\Console\Value;
