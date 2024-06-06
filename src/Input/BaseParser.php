@@ -2,18 +2,17 @@
 
 namespace IGrammar\Input;
 
+use IGrammar\Contracts\ParserInterface;
 use ItiCps\Support\Facades\Log;
+use JetBrains\PhpStorm\NoReturn;
 
-abstract class BaseParser
+abstract class BaseParser implements ParserInterface
 {
-    protected $filename;
-    //* @var Stream $stream
-    protected $stream;
+    protected string $filename;
+    protected Stream $stream;
+    protected ?\DOMDocument $dom;
 
-    /** @var \DOMDocument $dom */
-    protected $dom;
-
-    public function parseFile(string $filename, bool $debug = false)
+    public function parseFile(string $filename, bool $debug = false): ?\DOMDocument
     {
         $this->dom = null;
         $this->filename = basename($filename);
@@ -29,7 +28,7 @@ abstract class BaseParser
         return $this->dom;
     }
 
-    protected function getStream()
+    protected function getStream(): Stream
     {
         return $this->stream;
     }
@@ -45,7 +44,8 @@ abstract class BaseParser
         return "{$this->filename}:{$token->line}:{$token->column}";
     }
 
-    protected function syntaxError($token, $message)
+    #[NoReturn]
+    protected function syntaxError($token, $message): void
     {
         // debug_print_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS);
         Log::error($this->getLocation($token) . ": Syntax error. $message.");

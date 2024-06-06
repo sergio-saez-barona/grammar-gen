@@ -3,6 +3,7 @@
 
 namespace App\Commands;
 
+use IGrammar\Contracts\ParserInterface;
 use IGrammar\DOM\ExpandGrammar;
 use IGrammar\DOM\SimplifyGrammar;
 use ItiCps\Console\InputFile;
@@ -11,19 +12,15 @@ use ItiCps\Console\Command;
 use ItiCps\Console\OptionList;
 use ItiCps\Console\Terminal;
 
-// use IGrammar\EBNF\Scanner;
-// use IGrammar\EBNF\Parser;
-use IGrammar\Input\Parser;
-
 use ItiCps\Console\Value;
 use ItiCps\Support\Facades\Log;
 
 abstract class IGrammarCommand extends Command
 {
-    protected $options;
-    protected $parser;
+    protected OptionList $options;
+    protected ?ParserInterface $parser = null;
 
-    protected $filters = [
+    protected array $filters = [
         "expand" => ExpandGrammar::class,
         "inline" => SimplifyGrammar::class
     ];
@@ -38,7 +35,7 @@ abstract class IGrammarCommand extends Command
         $this->options = new OptionList();
     }
 
-    protected function addGrammarOptions()
+    protected function addGrammarOptions(): void
     {
         $filterOpt = new Value("filter", "f");
         $filterOpt->setDescription("Apply a specific filter to the input grammar");
@@ -47,7 +44,7 @@ abstract class IGrammarCommand extends Command
         $this->options->addOption($filterOpt);
     }
 
-    protected function addGrammarArgument()
+    protected function addGrammarArgument(): void
     {
         $this->setUsage($this->getUsage() . " <input-grammar>");
         $argument = new InputFile("input-grammar", "The EBNF grammar file", true);
@@ -60,7 +57,7 @@ abstract class IGrammarCommand extends Command
         Log::incTab();
 
         $dom = null;
-        $this->parser = new Parser();
+        $this->parser = app("parser");
         try {
             $dom = $this->parser->parseFile($filename);
         } catch (\Exception $e) {
@@ -85,7 +82,8 @@ abstract class IGrammarCommand extends Command
         return $dom;
     }
 
-    protected function getCatalog() {
+    protected function getCatalog(): ?array
+    {
         return (!is_null($this->parser)) ? $this->parser->getCatalog() : null;
     }
 }
