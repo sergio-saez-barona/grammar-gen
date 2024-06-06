@@ -102,9 +102,9 @@ class CodeCommand extends IGrammarCommand
 
         $args = $this->getActualArguments();
 
-        $grammarfile = $args[0];
+        $grammarFile = $args[0];
 
-        $dom = $this->parseGrammar($grammarfile);
+        $dom = $this->parseGrammar($grammarFile);
 
         $syntax = new SyntaxTable($dom);
         $syntax->computeSyntax();

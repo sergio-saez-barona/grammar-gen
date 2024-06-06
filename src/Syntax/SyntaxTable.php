@@ -20,25 +20,25 @@ class SyntaxTable
     use NextSyntaxTrait;
 
     /** @var DOMDocument */
-    protected $dom;
+    protected DOMDocument $dom;
 
     /** @var DOMVisitor */
-    protected $process;
+    protected DOMVisitor $process;
 
     /** @var DOMXPath */
-    protected $xpath;
+    protected DOMXPath $xpath;
 
     /** @var SyntaxItem[] */
-    protected $rules = [];
+    protected array $rules = [];
 
     /** @var SyntaxItem[] */
-    protected $syntax = [];
+    protected array $syntax = [];
 
     /** @var SyntaxItem[] */
-    protected $firstItems = [];
+    protected array $firstItems = [];
 
     /** @var ParserGrammar */
-    protected $grammar;
+    protected ParserGrammar $grammar;
 
     protected int $maxK = 1;
 
@@ -52,9 +52,9 @@ class SyntaxTable
         $this->grammar = new ParserGrammar($dom);
     }
 
-    public function computeSyntax()
+    public function computeSyntax(): void
     {
-        $this->checkRules();
+        $this->checkRepeatedRules();
         $this->resolveInitialSyntax();
         $this->setFirstItems();
         $this->initNextItems();
@@ -64,6 +64,11 @@ class SyntaxTable
 
         $this->resolveLookaheadItems();
         // $this->printNodeSyntax();
+
+        foreach ($this->syntax as $nodeId => $item) {
+            Log::debug("** Node: $nodeId");
+            $item->dump();
+        }
     }
 
     /**
@@ -75,7 +80,7 @@ class SyntaxTable
         return $this->rules[$name] ?? null;
     }
 
-    public function findNodeSyntax(DOMElement $node)
+    public function findNodeSyntax(DOMElement $node): SyntaxItem
     {
         $nodeId = $node->getAttribute("nodeId");
 
@@ -101,14 +106,14 @@ class SyntaxTable
         return "$nodeTag ($nodeId)$value";
     }
 
-    protected function setNodeSyntax(DOMElement $node, ?SyntaxItem $value)
+    protected function setNodeSyntax(DOMElement $node, ?SyntaxItem $value): void
     {
         $nodeId = $node->getAttribute("nodeId");
 
         $this->syntax[$nodeId] = (!is_null($value)) ? clone $value : null;
     }
 
-    protected function mergeNodeSyntax(DOMElement $node, ?SyntaxItem $value)
+    protected function mergeNodeSyntax(DOMElement $node, ?SyntaxItem $value): void
     {
         $nodeId = $node->getAttribute("nodeId");
         if (!isset($this->syntax[$nodeId])) {
@@ -140,18 +145,14 @@ class SyntaxTable
             // To allow recursion detection
             $this->rules[$name] = null;
 
-            $nodeList = $this->xpath->query("/syntax/rule[@id='$name']");
-            if ($nodeList->count() == 0) {
-                Log::critical($node->getAttribute("position") . ": Rule '$name' not found!");
-            }
-
-            /** @var DOMElement $rule */
-            $rule = $nodeList->item(0);
+            $rule = $this->findRuleNode($node, $name);
 
             Log::debug("BEGIN required Rule '$name' ($nodeId)");
             Log::incTab(LogLevel::DEBUG);
+
             // Resolve the rule syntax first
             $this->process->visit($rule, "initialSyntax");
+
             Log::decTab(LogLevel::DEBUG);
             Log::debug("END required Rule '$name' ($nodeId)");
 
@@ -168,7 +169,10 @@ class SyntaxTable
         return $this->syntax[$nodeId];
     }
 
-    protected function checkRules()
+    /**
+     * @return void
+     */
+    protected function checkRepeatedRules(): void
     {
         $ruleNode = [];
         $rules = $this->dom->getElementsByTagName(Type::RULE);
@@ -241,10 +245,18 @@ class SyntaxTable
      * After computing initial syntax items, these are established as the firstItems.
      * Clone is used as the syntax items are going to be modified if a LL(k) is required.
      */
-    protected function setFirstItems()
+    protected function setFirstItems(): void
     {
         foreach ($this->syntax as $nodeId => $item) {
             $this->firstItems[$nodeId] = clone $item;
+        }
+    }
+
+    protected function initNextItems(): void
+    {
+        foreach ($this->syntax as $nodeId => $syntax) {
+            $this->nextAlias[$nodeId] = [];
+            $this->nextItems[$nodeId] = new SyntaxItem();
         }
     }
 
@@ -269,7 +281,7 @@ class SyntaxTable
         $this->resolveNextAliases();
     }
 
-    protected function showAliases()
+    protected function showAliases(): void
     {
         foreach ($this->nextAlias as $nodeId => $list) {
             if (!empty($list)) {
@@ -290,7 +302,7 @@ class SyntaxTable
         }
     }
 
-    protected function resolveNextAliases()
+    protected function resolveNextAliases(): void
     {
         ksort($this->nextAlias);
 
@@ -390,7 +402,7 @@ class SyntaxTable
         }
     }
 
-    protected function markConditionalAndRepeatItems()
+    protected function markConditionalAndRepeatItems(): void
     {
         $options_l = $this->dom->getElementsByTagName(Type::OPTION);
         $repeats_l = $this->dom->getElementsByTagName(Type::REPEAT);
@@ -405,19 +417,19 @@ class SyntaxTable
         }
     }
 
-    protected function resolveLookaheadItems()
+    protected function resolveLookaheadItems(): void
     {
         foreach ($this->syntax as $nodeId => &$nodeSyntax) {
             $this->resolveLookaheadNode($nodeId, $nodeSyntax);
         }
     }
 
-    protected function resolveLookaheadNode(string $nodeId, SyntaxItem $nodeSyntax, int $laLevel = 1)
+    protected function resolveLookaheadNode(string $nodeId, SyntaxItem $nodeSyntax, int $laLevel = 1): void
     {
         foreach ($nodeSyntax->getTypeItems() as $typeItem) {
             foreach ($typeItem->getValueItems() as $valueItem) {
                 if ($valueItem->hasMultipleNodeIds()) {
-                    // echo "Resolving '$nodeId' [{$typeItem->getType()} -> '{$valueItem->getValue()}'] ($laLevel)\n";
+                    Log::debug("Resolving '$nodeId' [{$typeItem->getType()} -> '{$valueItem->getValue()}'] ($laLevel)\n");
                     // This node cannot be resolved with current k lookahead level
                     if ($laLevel >= $this->maxK) {
                         $this->grammarError($nodeId, "Required lookahead for node '$nodeId' is higher than maximum K allowed ({$this->maxK})");
@@ -466,7 +478,7 @@ class SyntaxTable
      * @param DOMElement|string $node
      * @param string $message
      */
-    protected function grammarError($node, string $message)
+    protected function grammarError($node, string $message): void
     {
         if (is_string($node)) {
             $node = $this->dom->getElementById($node);
@@ -494,5 +506,16 @@ class SyntaxTable
             $name = $this->findContainingRule($node->parentNode);
         }
         return $name;
+    }
+
+    private function findRuleNode(DOMElement $node, string $name): DOMElement
+    {
+        $nodeList = $this->xpath->query("/syntax/rule[@id='$name']");
+        if ($nodeList->count() == 0) {
+            Log::critical($node->getAttribute("position") . ": Rule '$name' not found!");
+        }
+
+        /** @var DOMElement $rule */
+        return $nodeList->item(0);
     }
 }

@@ -99,8 +99,6 @@ trait InitialSyntaxTrait
 
     public function initialSyntaxOption(DOMElement $node)
     {
-        $nodeId = $node->getAttribute("nodeId");
-
         // Sets the 'first' from its first child
         $optionItem = $this->getNodeSyntax($node->firstChild);
 
@@ -113,8 +111,6 @@ trait InitialSyntaxTrait
 
     public function initialSyntaxGroup(DOMElement $node)
     {
-        $nodeId = $node->getAttribute("nodeId");
-
         $groupItem = $this->getNodeSyntax($node->firstChild);
 
         $this->setNodeSyntax($node, $groupItem);
@@ -150,6 +146,7 @@ trait InitialSyntaxTrait
 
         // If the rule is not resolved yet, then it is pending=null
         $ruleSyntax = $this->rules[$name] ?? null;
+        // $ruleSyntax = $this->getNodeSyntax($node);
 
         $this->setNodeSyntax($node, $ruleSyntax);
     }

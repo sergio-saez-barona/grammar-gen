@@ -53,9 +53,8 @@ trait NextSyntaxTrait
         $this->addNextAlias($node->firstChild, $node);
 
         // As its child is in a loop, the child's first syntax item is also part of the next set
-        // $repeatItem = $this->getNodeSyntax($node->firstChild);
-
-        // $this->addNextItem($node->firstChild, $repeatItem);
+        $repeatItem = $this->getNodeSyntax($node->firstChild);
+        $this->addNextItem($node->firstChild, $repeatItem);
     }
 
     public function nextSyntaxOption(DOMElement $node)
@@ -99,24 +98,10 @@ trait NextSyntaxTrait
     public function nextSyntaxIdentifier(DOMElement $node)
     {
         $name = $node->getAttribute("value");
-        $nodeList = $this->xpath->query("/syntax/rule[@id='$name']");
-        if ($nodeList->count() == 0) {
-            Log::critical($node->getAttribute("position") . ": Rule '$name' not found!");
-        }
-
-        /** @var DOMElement $rule */
-        $rule = $nodeList->item(0);
+        $rule = $this->findRuleNode($node, $name);
 
         // Next item alias for its child
         $this->addNextAlias($rule, $node);
-    }
-
-    protected function initNextItems()
-    {
-        foreach ($this->syntax as $nodeId => $syntax) {
-            $this->nextAlias[$nodeId] = [];
-            $this->nextItems[$nodeId] = new SyntaxItem();
-        }
     }
 
     protected function addNextAlias(DOMElement $node, DOMElement $alias)

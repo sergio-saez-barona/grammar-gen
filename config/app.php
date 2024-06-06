@@ -43,7 +43,7 @@ return [
      *
      */
 
-    'log_level' => \Psr\Log\LogLevel::INFO,
+    'log_level' => \Psr\Log\LogLevel::DEBUG,
 
     /**
      *--------------------------------------------------------------------------
