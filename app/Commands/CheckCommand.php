@@ -44,7 +44,7 @@ class CheckCommand extends IGrammarCommand
 
         $dom = $this->parseGrammar($grammarfile);
 
-        var_dump((new SyntaxGrammar($dom))->getSyntax());
+        var_dump((new SyntaxGrammar($dom, "grammar"))->getSyntax());
 
         Config::load("code");
 

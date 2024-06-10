@@ -2,6 +2,7 @@
 
 namespace ItiCps\IGrammar\DOM;
 
+use ItiCps\IGrammar\Facades\Grammar;
 use ItiCps\IGrammar\Input\Type;
 use ItiCps\IGrammar\Model\Syntax;
 use ItiCps\IGrammar\Model\Rule;
@@ -22,14 +23,15 @@ class SyntaxGrammar
 {
     private \DOMDocument $dom;
 
-    public function __construct(\DOMDocument $dom)
+    public function __construct(\DOMDocument $dom, string $model)
     {
         $this->dom = $dom;
+        Grammar::loadModel($model);
     }
 
     public function getSyntax(): Syntax
     {
-        $syntax = Syntax::create();
+        $syntax = Grammar::create(Type::SYNTAX);
 
         foreach ($this->dom->getElementsByTagName(Type::RULE) as $element) {
             $rule = $this->newRule($element);
@@ -97,7 +99,7 @@ class SyntaxGrammar
 
     private function newRule(\DOMElement $element): Rule
     {
-        $rule = Rule::create();
+        $rule = Grammar::create(Type::RULE);
 
         $this->setNodeAttributes($rule, $element);
 
@@ -115,14 +117,14 @@ class SyntaxGrammar
 
     private function newSequence(\DOMElement $element): Sequence
     {
-        $sequence = Sequence::create();
+        $sequence = Grammar::create(Type::SEQUENCE);
 
         return $sequence;
     }
 
     private function newChoice(\DOMElement $element): Choice
     {
-        $choice = Choice::create();
+        $choice = Grammar::create(Type::CHOICE);
 
         $this->setNodeAttributes($choice, $element);
 
@@ -135,7 +137,7 @@ class SyntaxGrammar
 
     private function newGroup(\DOMElement $element): Group
     {
-        $group = Group::create();
+        $group = Grammar::create(Type::GROUP);
 
         $this->setNodeAttributes($group, $element);
 
@@ -146,7 +148,7 @@ class SyntaxGrammar
 
     private function newRepeat(\DOMElement $element): Repeat
     {
-        $repeat = Repeat::create();
+        $repeat = Grammar::create(Type::REPEAT);
 
         $this->setNodeAttributes($repeat, $element);
 
@@ -161,7 +163,7 @@ class SyntaxGrammar
 
     private function newOption(\DOMElement $element): Option
     {
-        $option = Option::create();
+        $option = Grammar::create(Type::OPTION);
 
         $this->setNodeAttributes($option, $element);
 
@@ -172,7 +174,7 @@ class SyntaxGrammar
 
     private function newTerminal(\DOMElement $element): Terminal
     {
-        $terminal = Terminal::create();
+        $terminal = Grammar::create(Type::TERMINAL);
 
         $this->setItemAttributes($terminal, $element);
 
@@ -181,7 +183,7 @@ class SyntaxGrammar
 
     private function newToken(\DOMElement $element): Token
     {
-        $token = Token::create();
+        $token = Grammar::create(Type::TOKENID);
 
         $this->setItemAttributes($token, $element);
 
@@ -190,7 +192,7 @@ class SyntaxGrammar
 
     private function newIdentifier(\DOMElement $element): Identifier
     {
-        $identifier = Identifier::create();
+        $identifier = Grammar::create(Type::IDENTIFIER);
 
         $this->setItemAttributes($identifier, $element);
 
@@ -199,7 +201,7 @@ class SyntaxGrammar
 
     private function newTokenDefinition(\DOMElement $element): TokenDefinition
     {
-        $tokenDefinition = TokenDefinition::create();
+        $tokenDefinition = Grammar::create(Type::TOKENDEF);
 
         $this->setParserNodeAttributes($tokenDefinition, $element);
 

@@ -75,6 +75,7 @@ return [
      */
 
     'classes' => [
+        \ItiCps\IGrammar\Contracts\GrammarInterface::class => \ItiCps\IGrammar\Support\GrammarFactory::class,
     ],
 
     /**

@@ -35,7 +35,7 @@ class CodeCommand extends IGrammarCommand
 
     }
 
-    public function boot()
+    public function boot(): void
     {
         Config::load("code");
 
@@ -92,7 +92,7 @@ class CodeCommand extends IGrammarCommand
         $this->addGrammarArgument();
     }
 
-    public function execute()
+    public function execute(): void
     {
         /** @var Console $console */
         $console = app();

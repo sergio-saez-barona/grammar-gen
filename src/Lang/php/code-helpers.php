@@ -1,6 +1,6 @@
 <?php
 
-define("TAB", "    ");
+const TAB = "    ";
 
 $php_col = 0;
 

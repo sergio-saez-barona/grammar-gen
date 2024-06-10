@@ -1,5 +1,5 @@
 <?php
 
 return [
-    "php" => \IGrammar\Lang\php\PhpBuilder::class,
+    "php" => \ItiCps\IGrammar\Lang\php\PhpBuilder::class,
 ];

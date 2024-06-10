@@ -3,7 +3,6 @@
     "iticps/appsupport": "dev-master",
     "iticps/parsersupport": "dev-develop",
     "iticps/phpfastcode": "dev-master",
-    "art2kitekt/iti-datamodel-gen": "dev-develop",
     "php": "^8.0",
     "ext-dom": "*",
     "ext-gd": "*"
@@ -20,10 +19,6 @@
     {
       "type": "git",
       "url": "git@gitlab.iti.upv.es:cps/repositories/php-fast-code.git"
-    },
-    {
-      "type": "git",
-      "url": "git@gitlab.iti.upv.es:art2kitekt/a2k-mvp/DDF/SRC.TOOLS/iti-datamodel-gen.git"
     }
   ],
   "autoload": {
