@@ -27,7 +27,7 @@ use ecore\BasicEnum;
 class ModelEClasses
 {
 
-    const Syntax = 0;
+    const Grammar = 0;
     const Rule = 1;
     const Sequence = 2;
     const Choice = 3;
@@ -35,18 +35,20 @@ class ModelEClasses
     const Repeat = 5;
     const Option = 6;
     const Terminal = 7;
-    const Token = 8;
-    const Identifier = 9;
-    const TokenDefinition = 10;
-    const MultipleBlock = 11;
-    const SingleBlock = 12;
-    const SyntaxBlock = 13;
-    const SyntaxItem = 14;
-    const SyntaxNode = 15;
+    const Keyword = 8;
+    const Symbol = 9;
+    const Token = 10;
+    const Identifier = 11;
+    const TokenDefinition = 12;
+    const MultipleBlock = 13;
+    const SingleBlock = 14;
+    const SyntaxBlock = 15;
+    const SyntaxItem = 16;
+    const SyntaxNode = 17;
 
     /* Helper static variables */
     public const convertStringToModelEClasses = [
-        "Syntax" => self::Syntax,
+        "Grammar" => self::Grammar,
         "Rule" => self::Rule,
         "Sequence" => self::Sequence,
         "Choice" => self::Choice,
@@ -54,6 +56,8 @@ class ModelEClasses
         "Repeat" => self::Repeat,
         "Option" => self::Option,
         "Terminal" => self::Terminal,
+        "Keyword" => self::Keyword,
+        "Symbol" => self::Symbol,
         "Token" => self::Token,
         "Identifier" => self::Identifier,
         "TokenDefinition" => self::TokenDefinition,

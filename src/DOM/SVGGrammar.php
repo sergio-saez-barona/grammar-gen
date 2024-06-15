@@ -26,19 +26,17 @@ namespace ItiCps\IGrammar\DOM;
 
 
 use App\Console;
-use \DOMDocument;
-use \DOMElement;
+use DOMElement;
 use ItiCps\IGrammar\Input\Type;
 use ItiCps\IGrammar\Support\BBox;
-
-use ItiCps\IGrammar\Svg\Anchor;
-use ItiCps\IGrammar\Svg\Line;
-use ItiCps\IGrammar\Svg\Path;
-use ItiCps\IGrammar\Svg\Polygon;
-use ItiCps\IGrammar\Svg\Svg;
-use ItiCps\IGrammar\Svg\Text;
-use ItiCps\IGrammar\Svg\Group;
-use ItiCps\IGrammar\Svg\Rect;
+use ItiCps\IGrammar\Support\Svg\Anchor;
+use ItiCps\IGrammar\Support\Svg\Group;
+use ItiCps\IGrammar\Support\Svg\Line;
+use ItiCps\IGrammar\Support\Svg\Path;
+use ItiCps\IGrammar\Support\Svg\Polygon;
+use ItiCps\IGrammar\Support\Svg\Rect;
+use ItiCps\IGrammar\Support\Svg\Svg;
+use ItiCps\IGrammar\Support\Svg\Text;
 
 class SVGGrammar
 {

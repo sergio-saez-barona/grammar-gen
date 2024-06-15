@@ -48,7 +48,7 @@ class Parser extends BaseParser
         $stream = $this->getStream();
 
         /** @var \DOMNode $syntax */
-        $syntax = $this->dom->createElement(Type::SYNTAX);
+        $syntax = $this->dom->createElement(Type::GRAMMAR);
         $syntax->setAttribute('type', "ebnf");
         $syntax->setAttribute('meta', self::$DEFAULT_META);
 

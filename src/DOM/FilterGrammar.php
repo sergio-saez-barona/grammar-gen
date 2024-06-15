@@ -75,7 +75,7 @@ class FilterGrammar
     public function convert($stop_on_error = false)
     {
 
-        $this->syntax = $this->dom->createElement(Type::SYNTAX);
+        $this->syntax = $this->dom->createElement(Type::GRAMMAR);
         $this->syntax->setAttribute('type', $this->src->firstChild->getAttribute("type"));
         if ($this->src->firstChild->hasAttribute("title")) {
             $title = $this->src->firstChild->getAttribute("title");

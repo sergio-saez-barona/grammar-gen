@@ -5,7 +5,8 @@ namespace App\Commands;
 
 
 use App\Console;
-use ItiCps\IGrammar\Lang\CodeBuilder;
+use ItiCps\IGrammar\DOM\SyntaxGrammar;
+use ItiCps\IGrammar\Output\CodeBuilder;
 use ItiCps\IGrammar\Syntax\SyntaxTable;
 use ItiCps\Console\Flag;
 use ItiCps\Console\Option;
@@ -109,10 +110,10 @@ class CodeCommand extends IGrammarCommand
         $syntax = new SyntaxTable($dom);
         $syntax->computeSyntax();
 
-        $builderClass = $this->langs[$this->config->get("lang")];
+        $languageSupport = $this->langs[$this->config->get("lang")];
 
         /** @var CodeBuilder $builder */
-        $builder = new $builderClass($this->config->get("outputdir"));
+        $builder = new $languageSupport["builder"]($this->config->get("outputdir"));
 
         $builder->run($dom, $syntax, $this->config, $this->getCatalog());
     }

@@ -2,48 +2,49 @@
 
 namespace ItiCps\IGrammar\DOM;
 
-use ItiCps\IGrammar\Facades\Grammar;
+use ItiCps\IGrammar\Facades\Syntax;
 use ItiCps\IGrammar\Input\Type;
-use ItiCps\IGrammar\Model\Syntax;
+use ItiCps\IGrammar\Model\Choice;
+use ItiCps\IGrammar\Model\Grammar;
+use ItiCps\IGrammar\Model\Group;
+use ItiCps\IGrammar\Model\Identifier;
+use ItiCps\IGrammar\Model\Option;
+use ItiCps\IGrammar\Model\Repeat;
 use ItiCps\IGrammar\Model\Rule;
 use ItiCps\IGrammar\Model\Sequence;
-use ItiCps\IGrammar\Model\Choice;
-use ItiCps\IGrammar\Model\Group;
-use ItiCps\IGrammar\Model\Repeat;
-use ItiCps\IGrammar\Model\Option;
+use ItiCps\IGrammar\Model\SyntaxItem;
 use ItiCps\IGrammar\Model\SyntaxNode;
 use ItiCps\IGrammar\Model\Terminal;
 use ItiCps\IGrammar\Model\Token;
-use ItiCps\IGrammar\Model\Identifier;
 use ItiCps\IGrammar\Model\TokenDefinition;
-use ItiCps\IGrammar\Model\SyntaxItem;
 use ItiCps\Input\Parser\ParserNode;
 
 class SyntaxGrammar
 {
     private \DOMDocument $dom;
+    private Grammar $grammar;
 
-    public function __construct(\DOMDocument $dom, string $model)
+    public function __construct(\DOMDocument $dom, array $model)
     {
         $this->dom = $dom;
-        Grammar::loadModel($model);
+        Syntax::setModel($model);
     }
 
-    public function getSyntax(): Syntax
+    public function getGrammar(): Grammar
     {
-        $syntax = Grammar::create(Type::SYNTAX);
+        $this->grammar = Syntax::create(Type::GRAMMAR);
 
         foreach ($this->dom->getElementsByTagName(Type::RULE) as $element) {
             $rule = $this->newRule($element);
-            $syntax->addToRules($rule);
+            $this->grammar->addToRules($rule);
         }
 
         foreach ($this->dom->getElementsByTagName(Type::TOKENDEF) as $element) {
             $tokenDefinition = $this->newTokenDefinition($element);
-            $syntax->addToTokenDefinitions($tokenDefinition);
+            $this->grammar->addToTokenDefinitions($tokenDefinition);
         }
 
-        return $syntax;
+        return $this->grammar;
     }
 
     private function setParserNodeAttributes(ParserNode $node, \DOMElement $element): void
@@ -99,7 +100,7 @@ class SyntaxGrammar
 
     private function newRule(\DOMElement $element): Rule
     {
-        $rule = Grammar::create(Type::RULE);
+        $rule = Syntax::create(Type::RULE);
 
         $this->setNodeAttributes($rule, $element);
 
@@ -117,14 +118,14 @@ class SyntaxGrammar
 
     private function newSequence(\DOMElement $element): Sequence
     {
-        $sequence = Grammar::create(Type::SEQUENCE);
+        $sequence = Syntax::create(Type::SEQUENCE);
 
         return $sequence;
     }
 
     private function newChoice(\DOMElement $element): Choice
     {
-        $choice = Grammar::create(Type::CHOICE);
+        $choice = Syntax::create(Type::CHOICE);
 
         $this->setNodeAttributes($choice, $element);
 
@@ -137,7 +138,7 @@ class SyntaxGrammar
 
     private function newGroup(\DOMElement $element): Group
     {
-        $group = Grammar::create(Type::GROUP);
+        $group = Syntax::create(Type::GROUP);
 
         $this->setNodeAttributes($group, $element);
 
@@ -148,7 +149,7 @@ class SyntaxGrammar
 
     private function newRepeat(\DOMElement $element): Repeat
     {
-        $repeat = Grammar::create(Type::REPEAT);
+        $repeat = Syntax::create(Type::REPEAT);
 
         $this->setNodeAttributes($repeat, $element);
 
@@ -163,7 +164,7 @@ class SyntaxGrammar
 
     private function newOption(\DOMElement $element): Option
     {
-        $option = Grammar::create(Type::OPTION);
+        $option = Syntax::create(Type::OPTION);
 
         $this->setNodeAttributes($option, $element);
 
@@ -174,7 +175,14 @@ class SyntaxGrammar
 
     private function newTerminal(\DOMElement $element): Terminal
     {
-        $terminal = Grammar::create(Type::TERMINAL);
+        $text = $element->getAttribute("value");
+        if (preg_match('/^[a-zA-Z][a-zA-Z0-9_]*$/', $text)) {
+            $terminal = Syntax::create(Type::KEYWORD);
+            $this->grammar->addToKeywords($terminal);
+        } else {
+            $terminal = Syntax::create(Type::SYMBOL);
+            $this->grammar->addToSymbols($terminal);
+        }
 
         $this->setItemAttributes($terminal, $element);
 
@@ -183,7 +191,7 @@ class SyntaxGrammar
 
     private function newToken(\DOMElement $element): Token
     {
-        $token = Grammar::create(Type::TOKENID);
+        $token = Syntax::create(Type::TOKENID);
 
         $this->setItemAttributes($token, $element);
 
@@ -192,7 +200,7 @@ class SyntaxGrammar
 
     private function newIdentifier(\DOMElement $element): Identifier
     {
-        $identifier = Grammar::create(Type::IDENTIFIER);
+        $identifier = Syntax::create(Type::IDENTIFIER);
 
         $this->setItemAttributes($identifier, $element);
 
@@ -201,7 +209,7 @@ class SyntaxGrammar
 
     private function newTokenDefinition(\DOMElement $element): TokenDefinition
     {
-        $tokenDefinition = Grammar::create(Type::TOKENDEF);
+        $tokenDefinition = Syntax::create(Type::TOKENDEF);
 
         $this->setParserNodeAttributes($tokenDefinition, $element);
 
