@@ -20,7 +20,7 @@ use ItiCps\Support\Facades\Log;
 /**
  * Common types (EClass 'MultipleBlock').
  */
-abstract class MultipleBlock extends SyntaxBlock
+abstract class MultipleBlock extends SyntaxNode
 {
 
     /* References */

@@ -47,7 +47,7 @@ class SyntaxGrammar
         return $this->grammar;
     }
 
-    private function setParserNodeAttributes(ParserNode $node, \DOMElement $element): void
+    private function setElementAttributes(ParserNode $node, \DOMElement $element): void
     {
         if ($element->hasAttribute("position")) {
             list ($filename, $line, $column) = explode(":", $element->getAttribute("position"));
@@ -55,16 +55,16 @@ class SyntaxGrammar
             $node->setTokenLine($line);
             $node->setTokenColumn($column);
         }
-    }
-
-    private function setNodeAttributes(SyntaxNode $node, \DOMElement $element): void
-    {
-        $this->setParserNodeAttributes($node, $element);
-
         $node->setNodeId($element->getAttribute("nodeId"));
         if ($element->hasAttribute("name")) {
             $node->setName($element->getAttribute("name"));
         }
+    }
+
+    private function setNodeAttributes(SyntaxNode $node, \DOMElement $element): void
+    {
+        $this->setElementAttributes($node, $element);
+
         if ($element->hasAttribute("multiple")) {
             $node->setMultiple(true);
         }
@@ -102,13 +102,25 @@ class SyntaxGrammar
     {
         $rule = Syntax::create(Type::RULE);
 
-        $this->setNodeAttributes($rule, $element);
+        $this->setElementAttributes($rule, $element);
 
+        if ($element->hasAttribute("varname")) {
+            $rule->setVarname($element->getAttribute("varname"));
+        }
         if ($element->hasAttribute("reference")) {
             $rule->setReference(true);
         }
+        if ($element->hasAttribute("implicit")) {
+            $rule->setImplicit(true);
+        }
         if ($element->hasAttribute("type")) {
             $rule->setType($element->getAttribute("type"));
+        }
+        if ($element->hasAttribute("alias")) {
+            $rule->setAlias($element->getAttribute("alias"));
+        }
+        if ($element->hasAttribute("default")) {
+            $rule->setDefault($element->getAttribute("default"));
         }
 
         $rule->setChild($this->newSyntaxNode($element->firstElementChild));
@@ -119,6 +131,12 @@ class SyntaxGrammar
     private function newSequence(\DOMElement $element): Sequence
     {
         $sequence = Syntax::create(Type::SEQUENCE);
+
+        $this->setNodeAttributes($sequence, $element);
+
+        foreach ($element->childNodes as $child) {
+            $sequence->addToChildren($this->newSyntaxNode($child));
+        }
 
         return $sequence;
     }
@@ -178,13 +196,15 @@ class SyntaxGrammar
         $text = $element->getAttribute("value");
         if (preg_match('/^[a-zA-Z][a-zA-Z0-9_]*$/', $text)) {
             $terminal = Syntax::create(Type::KEYWORD);
+            $this->setItemAttributes($terminal, $element);
+
             $this->grammar->addToKeywords($terminal);
         } else {
             $terminal = Syntax::create(Type::SYMBOL);
+            $this->setItemAttributes($terminal, $element);
+
             $this->grammar->addToSymbols($terminal);
         }
-
-        $this->setItemAttributes($terminal, $element);
 
         return $terminal;
     }
@@ -211,7 +231,7 @@ class SyntaxGrammar
     {
         $tokenDefinition = Syntax::create(Type::TOKENDEF);
 
-        $this->setParserNodeAttributes($tokenDefinition, $element);
+        $this->setElementAttributes($tokenDefinition, $element);
 
         if ($element->hasAttribute("name")) {
             $tokenDefinition->setName($element->getAttribute("name"));

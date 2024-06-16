@@ -20,21 +20,11 @@ use ItiCps\Support\Facades\Log;
 /**
  * Base node (EClass 'SyntaxNode').
  */
-abstract class SyntaxNode extends \ItiCps\Input\Parser\ParserNode
+abstract class SyntaxNode extends SyntaxElement
 {
 
     /* Attributes */
 
-    /**
-     * Attribute #nodeId_ (cardinality 1)
-     * @var string $nodeId_
-     */
-    private string $nodeId_ = "";
-    /**
-     * Attribute #name_ (cardinality 0,1)
-     * @var string $name_
-     */
-    private string $name_ = "";
     /**
      * Attribute #multiple_ (cardinality 1)
      * @var bool $multiple_
@@ -71,40 +61,6 @@ abstract class SyntaxNode extends \ItiCps\Input\Parser\ParserNode
     }
 
     /* Access methods */
-
-    /**
-     * Returns attribute #nodeId_
-     * @return string
-     */
-    public function getNodeId(): string
-    {
-        return $this->nodeId_;
-    }
-
-    /**
-     * Sets attribute #nodeId_
-     */
-    public function setNodeId($valNodeId): void
-    {
-        $this->nodeId_ = $valNodeId;
-    }
-
-    /**
-     * Returns attribute #name_
-     * @return string
-     */
-    public function getName(): string
-    {
-        return $this->name_;
-    }
-
-    /**
-     * Sets attribute #name_
-     */
-    public function setName($valName): void
-    {
-        $this->name_ = $valName;
-    }
 
     /**
      * Returns attribute #multiple_

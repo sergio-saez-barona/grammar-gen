@@ -49,20 +49,20 @@ function linecmp($a, $b)
 class CheckGrammar
 {
 
-    private static $predefinedTokens = ["IDENT", "STRING", "INTEGER"];
-    private static $internalTokens = ["SYMBOL", "LINE_COMMENT", "BLOCK_COMMENT", "WHITESPACE", "EOL", "EOF"];
+    private static array $predefinedTokens = ["IDENT", "STRING", "INTEGER"];
+    private static array $internalTokens = ["SYMBOL", "LINE_COMMENT", "BLOCK_COMMENT", "WHITESPACE", "EOL", "EOF"];
 
     /** Original grammar */
     private $dom;
     /** Name of the root rule */
-    private $rootname = "first-rule";
-    private $rules = array();
-    private $tokendefs = array();
-    private $identifiers = array();
-    private $tokenids = array();
-    private $report = array();
-    private $used_identifiers = array();
-    private $used_tokenids = array();
+    private string $rootname = "first-rule";
+    private array $rules = [];
+    private array $tokendefs = [];
+    private array $identifiers = [];
+    private array $tokenids = [];
+    private array $report = [];
+    private array $used_identifiers = [];
+    private array $used_tokenids = [];
 
     public function __construct(DOMDocument $dom)
     {
@@ -164,7 +164,7 @@ class CheckGrammar
 
     public function buildTextReport(array $report)
     {
-        $lines = array();
+        $lines = [];
 
         if (isset($this->report["unused-rule"])) {
             foreach ($this->report["unused-rule"] as $rule => $position) {
@@ -247,7 +247,7 @@ class CheckGrammar
     {
         $nodename = $node->getAttribute("name");
         if (!isset($this->rules[$nodename])) {
-            $info = array();
+            $info = [];
             $info["position"] = $node->getAttribute("position");
             $info["identifiers"] = $this->used_identifiers;
             $info["tokenids"] = $this->used_tokenids;
@@ -256,15 +256,15 @@ class CheckGrammar
             $this->report["redefined-rule"][] = array($nodename, $this->rules[$nodename]["position"], $node->getAttribute("position"));
         } //endif
 
-        $this->used_identifiers = array();
-        $this->used_tokenids = array();
+        $this->used_identifiers = [];
+        $this->used_tokenids = [];
     }
 
     public function visitTokenDef(DOMElement $node)
     {
         $nodename = $node->getAttribute("name");
         if (!isset($this->tokendefs[$nodename])) {
-            $info = array();
+            $info = [];
             $info["position"] = $node->getAttribute("position");
             $this->tokendefs[$nodename] = $info;
         } else {

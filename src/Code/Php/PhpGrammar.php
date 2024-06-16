@@ -2,14 +2,76 @@
 
 namespace ItiCps\IGrammar\Code\Php;
 
+use ItiCps\Code\Core\TextBlock;
 use ItiCps\IGrammar\Grammar\BaseGrammar;
-use ItiCps\IGrammar\Contracts\PhpCodeInterface;
 
-class PhpGrammar extends BaseGrammar implements PhpCodeInterface
+class PhpGrammar extends BaseGrammar
 {
 
-    function __construct() {
+    function __construct()
+    {
         parent::__construct();
+
+        app()->instance("grammar", $this);
     }
 
+    public function addMainRule(TextBlock $code): void
+    {
+        $firstRule = $this->getFirstRule();
+
+        $code->addCommentLineSep("MAIN RULE", 40);
+        $method = $code->addMethod("parseMainRule");
+        $method->setVisibility("public");
+
+        $method->addText("\$stream = \$this->getStream();");
+        $method->addEmptyLine();
+
+        $prefix = ($firstRule->getVarname()) ? "\$this->{$firstRule->getVarname()} = " : "";
+
+        $method->addText("{$prefix}\$this->parse{$firstRule->getName()}();");
+        $method->addEmptyLine();
+
+        $method->addText("\$stream->expect(Token::EOF);");
+    }
+
+    public function addImports(TextBlock $code, string $modelNS): void
+    {
+        $types = [];
+        foreach ($this->getRules() as $rule) {
+            $rule->addImport($types, $modelNS);
+        }
+
+        asort($types);
+
+        foreach ($types as $use) {
+            $code->addSentence($use);
+        }
+
+        $code->addNewLine();
+    }
+
+    public function addMembers(TextBlock $code): void
+    {
+        $code->addCommentLineSep("PARSER MEMBERS", 40);
+
+        foreach ($this->getRules() as $rule) {
+            $rule->addMember($code);
+        }
+    }
+
+    public function addMethods(TextBlock $code): void
+    {
+        $code->addCommentLineSep("ACCESS METHODS", 40);
+
+        /** @var PhpRule $rule */
+        foreach ($this->getRules() as $rule) {
+            $rule->addAccessMethod($code);
+        }
+
+        $code->addCommentLineSep("PARSER RULES", 40);
+
+        foreach ($this->getRules() as $rule) {
+            $rule->addParseMethod($code);
+        }
+    }
 }

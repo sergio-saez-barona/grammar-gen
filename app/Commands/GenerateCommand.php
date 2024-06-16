@@ -6,7 +6,9 @@ namespace App\Commands;
 
 use App\Console;
 use ItiCps\IGrammar\DOM\SyntaxGrammar;
+use ItiCps\IGrammar\Grammar\BaseGrammar;
 use ItiCps\IGrammar\Output\CodeBuilder;
+use ItiCps\IGrammar\Output\Php\PhpBuilderCode;
 use ItiCps\IGrammar\Syntax\SyntaxTable;
 use ItiCps\Console\Flag;
 use ItiCps\Console\Option;
@@ -107,17 +109,18 @@ class GenerateCommand extends IGrammarCommand
 
         $dom = $this->parseGrammar($grammarfile);
 
-        $syntax = new SyntaxTable($dom);
-        $syntax->computeSyntax();
+        // $syntax = new SyntaxTable($dom);
+        // $syntax->computeSyntax();
 
         $languageSupport = $this->langs[$this->config->get("lang")];
 
+        /** @var BaseGrammar $grammar */
         $grammar = (new SyntaxGrammar($dom, $languageSupport["grammar"]))->getGrammar();
 
-        /** @var CodeBuilder $builder */
+        /** @var PhpBuilderCode $builder */
         $builder = new $languageSupport["builder"]($this->config->get("outputdir"));
 
-        $builder->run($dom, $syntax, $this->config, $this->getCatalog());
+        $builder->run($grammar, $dom, $this->config);
     }
 
 }

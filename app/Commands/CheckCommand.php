@@ -46,8 +46,8 @@ class CheckCommand extends IGrammarCommand
 
         Config::load("code");
 
-        $syntax = new SyntaxTable($dom);
-        $syntax->computeSyntax();
+        // $syntax = new SyntaxTable($dom);
+        // $syntax->computeSyntax();
 
         $checker = new CheckGrammar($dom);
         $report = $checker->getReport();

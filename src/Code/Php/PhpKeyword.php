@@ -8,6 +8,7 @@ use ItiCps\IGrammar\Contracts\PhpCodeInterface;
 
 class PhpKeyword extends BaseKeyword implements PhpCodeInterface
 {
+    use PhpElementTrait;
 
     function __construct() {
         parent::__construct();
@@ -18,4 +19,14 @@ class PhpKeyword extends BaseKeyword implements PhpCodeInterface
         $text->addConst("k_{$this->getValue()}")->setValue("\"{$this->getValue()}\"");
     }
 
+    private function getKeywordConstant(): string
+    {
+        return "Keywords::K_" . strtoupper($this->getValue());
+    }
+
+    public function addElementCode(TextBlock $code, string $nodeVar)
+    {
+        $code->addCommentLine("*** KEYWORD {$this->getNodeId()} ***");
+        $code->addSentence("\$stream->expect(Token::IDENT, {$this->getKeywordConstant()})");
+    }
 }

@@ -5,9 +5,8 @@ namespace ItiCps\IGrammar\Code\Php;
 use ItiCps\Code\Core\TextBlock;
 use ItiCps\IGrammar\DOM\CheckGrammar;
 use ItiCps\IGrammar\Grammar\BaseTokenDefinition;
-use ItiCps\IGrammar\Contracts\PhpCodeInterface;
 
-class PhpTokenDefinition extends BaseTokenDefinition implements PhpCodeInterface
+class PhpTokenDefinition extends BaseTokenDefinition
 {
 
     function __construct()
@@ -15,10 +14,10 @@ class PhpTokenDefinition extends BaseTokenDefinition implements PhpCodeInterface
         parent::__construct();
     }
 
-    public function addConstant(TextBlock $text, int $index)
+    public function addConstant(TextBlock $text, int $index): void
     {
         $value = "self::USERDEF + {$index}";
-        $text->addConst("{$this->getName()}")->setValue("{$value}");
+        $text->addConst($this->getName())->setValue($value);
     }
 
     public function addDefinition(TextBlock $text): void

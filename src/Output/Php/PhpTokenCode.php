@@ -17,7 +17,7 @@ use ItiCps\Support\Facades\Log;
 /**
  * It generates the lexer files
  */
-class PhpTokenCode extends PhpBaseClass
+class PhpTokenCode extends PhpClassCode
 {
     private array $tokens = [];
 
@@ -34,19 +34,22 @@ class PhpTokenCode extends PhpBaseClass
 
     public function addTokens(): void
     {
-        $tokens_l = array_keys($this->grammar->getTokenDefinitions());
-        sort($tokens_l);
+        $tokens = $this->grammar->getTokenDefinitions();
+        asort($tokens);
 
         $i_token = 0;
-        $text = $this->body->at("constants");
+        $code = $this->body->at("constants");
 
         /** @var PhpTokenDefinition $tokenDef */
-        foreach ($tokens_l as $key) {
-            $tokenDef = $this->grammar->findInTokenDefinitions($key);
+        foreach ($tokens as $tokenDef) {
             if (!CheckGrammar::checkPredefinedToken($tokenDef->getName())) {
-                $tokenDef->addConstant($text, $i_token);
+                $tokenDef->addConstant($code, $i_token);
                 $i_token++;
             }
+        }
+
+        if ($i_token == 0) {
+            $code->addCommentLine("No external tokens defined");
         }
     }
 

@@ -12,4 +12,10 @@ class BaseGrammar extends Grammar implements GrammarElementInterface
         parent::__construct();
     }
 
+    public function getFirstRule() : ?BaseRule
+    {
+        $rules = $this->getRules();
+        return reset($rules);
+    }
+
 }

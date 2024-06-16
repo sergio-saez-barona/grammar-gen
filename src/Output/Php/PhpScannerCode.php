@@ -3,25 +3,16 @@
 namespace ItiCps\IGrammar\Output\Php;
 
 use ItiCps\Code\Core\Directory;
-use ItiCps\Code\Core\TextBlock;
-use ItiCps\Code\Php\PhpClass;
 use ItiCps\Code\Php\PhpMember;
 use ItiCps\Code\Php\PhpMethod;
 use ItiCps\IGrammar\Code\Php\PhpTokenDefinition;
-use ItiCps\IGrammar\DOM\CheckGrammar;
-use ItiCps\IGrammar\Code\Php\PhpGrammar;
 use ItiCps\IGrammar\Grammar\BaseGrammar;
-use ItiCps\IGrammar\Model\TokenDefinition;
-use ItiCps\Support\Facades\Log;
 
 /**
  * It generates the lexer files
  */
-class PhpScannerCode extends PhpBaseClass
+class PhpScannerCode extends PhpClassCode
 {
-    private array $symbols = [];
-    private array $tokens = [];
-
     public function __construct(BaseGrammar $grammar)
     {
         parent::__construct($grammar, "Scanner");
@@ -35,11 +26,6 @@ class PhpScannerCode extends PhpBaseClass
         $this->addScannerMainCode();
         $this->addSymbols();
         $this->addExternalTokens();
-    }
-
-    private function process(): void
-    {
-        $this->symbols = array_keys($this->grammar->getSymbols());
     }
 
     private function addScannerMainCode(): void
@@ -64,6 +50,11 @@ class PhpScannerCode extends PhpBaseClass
         foreach ($this->grammar->getTokenDefinitions() as $tokenDef) {
             $tokenDef->addDefinition($code);
         }
+
+        if (count($this->grammar->getTokenDefinitions()) == 0) {
+            $code->addCommentLine("No external tokens defined");
+        }
+
     }
 
     private function addSymbols(): void

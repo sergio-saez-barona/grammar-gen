@@ -42,9 +42,9 @@ class ModelEClasses
     const TokenDefinition = 12;
     const MultipleBlock = 13;
     const SingleBlock = 14;
-    const SyntaxBlock = 15;
-    const SyntaxItem = 16;
-    const SyntaxNode = 17;
+    const SyntaxItem = 15;
+    const SyntaxNode = 16;
+    const SyntaxElement = 17;
 
     /* Helper static variables */
     public const convertStringToModelEClasses = [
@@ -63,9 +63,9 @@ class ModelEClasses
         "TokenDefinition" => self::TokenDefinition,
         "MultipleBlock" => self::MultipleBlock,
         "SingleBlock" => self::SingleBlock,
-        "SyntaxBlock" => self::SyntaxBlock,
         "SyntaxItem" => self::SyntaxItem,
-        "SyntaxNode" => self::SyntaxNode
+        "SyntaxNode" => self::SyntaxNode,
+        "SyntaxElement" => self::SyntaxElement
     ];
 }
 

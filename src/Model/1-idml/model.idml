@@ -10,13 +10,17 @@ package Model
         keywords => Keyword * is map indexedBy value
 
     # Intermediate nodes
-    class Rule extends SingleBlock
+    class Rule extends SyntaxElement
         varname : EString ?
         type : EString ?
         reference : EBoolean = false
+            with eData::prefix = "is"
         implicit : EBoolean = false
+            with eData::prefix = "is"
         alias : EString
         default : EString
+
+        child => SyntaxNode
 
     class Sequence extends MultipleBlock
 
@@ -47,21 +51,21 @@ package Model
         modifier : EString
 
     # Common types
-    class MultipleBlock extends SyntaxBlock is abstract
+    class MultipleBlock extends SyntaxNode is abstract
         children => SyntaxNode *
 
-    class SingleBlock extends SyntaxBlock is abstract
+    class SingleBlock extends SyntaxNode is abstract
         child => SyntaxNode
-
-    class SyntaxBlock extends SyntaxNode is abstract
 
     class SyntaxItem extends SyntaxNode is abstract
         value : EString
 
     # Base node
-    class SyntaxNode extends Input::ParserNode is abstract
-        nodeId : EString
-        name : EString ?
+    class SyntaxNode extends SyntaxElement is abstract
         multiple : EBoolean = false
             with eData::prefix = "is"
         check : EString ?
+
+    class SyntaxElement extends Input::ParserNode is abstract
+        nodeId : EString
+        name : EString ?

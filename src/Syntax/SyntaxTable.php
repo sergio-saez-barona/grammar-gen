@@ -74,7 +74,7 @@ class SyntaxTable
         return $this->rules[$name] ?? null;
     }
 
-    public function findNodeSyntax(DOMElement $node)
+    public function findNodeSyntax(DOMElement $node): SyntaxItem
     {
         $nodeId = $node->getAttribute("nodeId");
 
@@ -100,7 +100,7 @@ class SyntaxTable
         return "$nodeTag ($nodeId)$value";
     }
 
-    protected function setNodeSyntax(DOMElement $node, ?SyntaxItem $value)
+    protected function setNodeSyntax(DOMElement $node, ?SyntaxItem $value): void
     {
         $nodeId = $node->getAttribute("nodeId");
 
@@ -167,15 +167,15 @@ class SyntaxTable
         return $this->syntax[$nodeId];
     }
 
-    protected function checkRules()
+    protected function checkRules(): void
     {
         $ruleNode = [];
         $rules = $this->dom->getElementsByTagName(Type::RULE);
         foreach ($rules as $rule) {
             $name = $rule->getAttribute("name");
             if (isset($ruleNode[$name])) {
-                Log::critical($rule->getAttribute("position") . ": Rule '$name' is already defined in '".
-                    $ruleNode[$name]->getAttribute("position") ."'");
+                Log::critical($rule->getAttribute("position") . ": Rule '$name' is already defined in '" .
+                    $ruleNode[$name]->getAttribute("position") . "'");
             }
             $ruleNode[$name] = $rule;
         }
@@ -240,7 +240,7 @@ class SyntaxTable
      * After computing initial syntax items, these are established as the firstItems.
      * Clone is used as the syntax items are going to be modified if a LL(k) is required.
      */
-    protected function setFirstItems()
+    protected function setFirstItems(): void
     {
         foreach ($this->syntax as $nodeId => $item) {
             $this->firstItems[$nodeId] = clone $item;
@@ -268,7 +268,7 @@ class SyntaxTable
         $this->resolveNextAliases();
     }
 
-    protected function showAliases()
+    protected function showAliases(): void
     {
         foreach ($this->nextAlias as $nodeId => $list) {
             if (!empty($list)) {
@@ -289,7 +289,7 @@ class SyntaxTable
         }
     }
 
-    protected function resolveNextAliases()
+    protected function resolveNextAliases(): void
     {
         ksort($this->nextAlias);
 
@@ -389,7 +389,7 @@ class SyntaxTable
         }
     }
 
-    protected function markConditionalAndRepeatItems()
+    protected function markConditionalAndRepeatItems(): void
     {
         $options_l = $this->dom->getElementsByTagName(Type::OPTION);
         $repeats_l = $this->dom->getElementsByTagName(Type::REPEAT);
@@ -404,14 +404,14 @@ class SyntaxTable
         }
     }
 
-    protected function resolveLookaheadItems()
+    protected function resolveLookaheadItems(): void
     {
         foreach ($this->syntax as $nodeId => &$nodeSyntax) {
             $this->resolveLookaheadNode($nodeId, $nodeSyntax);
         }
     }
 
-    protected function resolveLookaheadNode(string $nodeId, SyntaxItem $nodeSyntax, int $laLevel = 1)
+    protected function resolveLookaheadNode(string $nodeId, SyntaxItem $nodeSyntax, int $laLevel = 1): void
     {
         foreach ($nodeSyntax->getTypeItems() as $typeItem) {
             foreach ($typeItem->getValueItems() as $valueItem) {
@@ -465,7 +465,7 @@ class SyntaxTable
      * @param DOMElement|string $node
      * @param string $message
      */
-    protected function grammarError($node, string $message)
+    protected function grammarError($node, string $message): void
     {
         if (is_string($node)) {
             $node = $this->dom->getElementById($node);
@@ -485,7 +485,7 @@ class SyntaxTable
         Log::critical($node->getAttribute("position") . ": {$message}");
     }
 
-    private function findContainingRule(DOMElement $node)
+    private function findContainingRule(DOMElement $node): string
     {
         if ($node->tagName == Type::RULE) {
             $name = $node->getAttribute("name");

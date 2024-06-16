@@ -1,9 +1,9 @@
 <?php
 
-
 namespace ItiCps\IGrammar\Output\Php;
 
-use ItiCps\Code\Core\Directory;
+// require_once "code-helpers.php";
+
 use ItiCps\Code\Core\TextBlock;
 use ItiCps\Code\Facades\Buffer;
 use ItiCps\Code\Facades\Code;
@@ -15,9 +15,9 @@ use ItiCps\IGrammar\Output\ebnf\ParserGrammar;
 use ItiCps\Support\Facades\Config;
 use ItiCps\Support\Facades\Log;
 
-class PhpBuilder
+class PhpBuilderCode
 {
-    private $outputDir = "";
+    private string $outputDir = "";
 
     /**
      * PhpBuilder constructor.
@@ -28,7 +28,7 @@ class PhpBuilder
         $this->outputDir = $outputDir;
     }
 
-    public function run(BaseGrammar $grammar, \DOMDocument $dom, \ItiCps\Contracts\Config $config)
+    public function run(BaseGrammar $grammar, \DOMDocument $dom, \ItiCps\Contracts\Config $config): void
     {
         $namespace = $config->get("ns");
         $modelNs = $config->get("model");
@@ -50,12 +50,7 @@ class PhpBuilder
         $parserGrammar = new ParserGrammar($dom);
         $parserGrammar->process();
 
-        $parserCode = new PhpParserCode($dom, $parserGrammar);
-
         $rootDirectory = CodeFactory::create("directory", $this->outputDir);
-
-        $scannerCode = new PhpScannerCode($grammar);
-        $scannerCode->generate($rootDirectory, $namespace);
 
         $tokenCode = new PhpTokenCode($grammar);
         $tokenCode->generate($rootDirectory, $namespace);
@@ -63,6 +58,19 @@ class PhpBuilder
         $keywordsCode = new PhpKeywordsCode($grammar);
         $keywordsCode->generate($rootDirectory, $namespace);
 
+        $rulesCode = new PhpRulesCode($grammar);
+        $rulesCode->generate($rootDirectory, $namespace);
+
+        $scannerCode = new PhpScannerCode($grammar);
+        $scannerCode->generate($rootDirectory, $namespace);
+
+        $parserCode = new PhpParserCode($grammar, $parserGrammar);
+        $parserCode->generate($rootDirectory, $namespace, $modelNs);
+
+        // Write down everything
+        $rootDirectory->dump();
+
+        return;
 
         // Objects
         if ($config->get("model-factory")) {
@@ -82,30 +90,7 @@ class PhpBuilder
         }
 
         // Parser
-        $parserFile = $rootDirectory->addFile("Parser", $namespace);
-        $imports = $parserFile->addTextBlock()->as("imports");
 
-        /** @var PhpClass $parserText */
-        $parserText = $parserFile->addClass("Parser");
-        $parserText->setSuperclass("\\ItiCps\\Input\\Parser\\ParserBase");
-        $parserText->setAbstract(true);
-
-        $this->addParserMainCode($parserText, $dom->firstChild->firstChild->getAttribute("name"));
-
-        $parserCode->addMembers($parserText->at("members"));
-        $parserCode->addMethods($parserText->at("methods"));
-
-        // If we are going to use an external factory for the model objects,
-        //  we need to import the base classes anyway.
-        $parserCode->addImports($imports, $modelNs);
-
-        // Rules
-        $rulesFile = $rootDirectory->addFile("Rules", $namespace);
-        $rulesText = $rulesFile->addClass("Rules");
-        $parserCode->addRules($rulesText);
-
-        // Write down everything
-        $rootDirectory->dump();
     }
 
     public function addFactoryMainCode(TextBlock $code)
@@ -117,36 +102,5 @@ class PhpBuilder
         $method->addText('parent::__construct(array_merge($this->classes, $classes));');
     }
 
-    public function addParserMainCode(TextBlock $code, $firstRule)
-    {
-        // Methods to be implemented
-        $prolog = $code->at("prolog");
-        if (Config::get("code.options.parser-code")) {
-            $prolog->addText("abstract protected function beginRule(string \$rule, ?object \$object, string \$typeName, bool \$isNew);");
-            $prolog->addText("abstract protected function endRule(string \$rule, ?object \$object, string \$typeName, bool \$isNew);");
-        }
-
-        if (Config::get("code.options.model-factory")) {
-            $prolog->addText("abstract protected function createObject(string \$classname) : object;");
-        }
-
-        $firstRule = rule_to_string($firstRule);
-
-        // Main method
-        $place = $code->at("methods");
-
-        $place->addCommentLineSep("MAIN RULE", 40);
-        $method = $place->addMethod("parseMainRule");
-        $method->setVisibility("public");
-
-        $method->addText("\$stream = \$this->getStream();");
-        $method->addEmptyLine();
-
-        $method->addText('$this->parse' . $firstRule . '();');
-        $method->addEmptyLine();
-
-        $method->addText("\$stream->expect(Token::EOF);");
-
-    }
 
 }

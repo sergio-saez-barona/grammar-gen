@@ -20,7 +20,7 @@ use ItiCps\Support\Facades\Log;
 /**
  * Intermediate nodes (EClass 'Rule').
  */
-class Rule extends SingleBlock
+class Rule extends SyntaxElement
 {
 
     /* Attributes */
@@ -56,6 +56,13 @@ class Rule extends SingleBlock
      */
     private string $default_ = "";
 
+    /* References */
+
+    /**
+     * Reference #child_ of type #SyntaxNode (cardinality 1)
+     * @var SyntaxNode|null $child_
+     */
+    private ?SyntaxNode $child_ = null;
 
     /* -- Methods -- */
 
@@ -77,6 +84,13 @@ class Rule extends SingleBlock
         /* Cleaning Up references */
 
         parent::cleanup();
+
+        /* Cleaning Up references */
+
+        if ($this->child_) {
+            $this->child_->cleanup();
+            $this->child_ = null;
+        }
 
     }
 
@@ -130,7 +144,7 @@ class Rule extends SingleBlock
      * Returns attribute #reference_
      * @return bool
      */
-    public function getReference(): bool
+    public function isReference(): bool
     {
         return $this->reference_;
     }
@@ -147,7 +161,7 @@ class Rule extends SingleBlock
      * Returns attribute #implicit_
      * @return bool
      */
-    public function getImplicit(): bool
+    public function isImplicit(): bool
     {
         return $this->implicit_;
     }
@@ -192,6 +206,33 @@ class Rule extends SingleBlock
     public function setDefault($valDefault): void
     {
         $this->default_ = $valDefault;
+    }
+
+    /* Reference management methods */
+
+    /**
+     * It returns the reference #child_
+     * @return SyntaxNode|null
+     */
+    function getChild(): ?SyntaxNode
+    {
+        return $this->child_;
+    }
+
+    /**
+     * It sets a new value for reference #child_
+     */
+    function setChild(SyntaxNode $refChild): void
+    {
+        $this->child_ = $refChild;
+    }
+
+    /**
+     * It unsets the current value for reference #child_
+     */
+    function unsetChild(): void
+    {
+        $this->child_ = null;
     }
 
 }

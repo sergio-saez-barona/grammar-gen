@@ -46,7 +46,7 @@ class PhpBuilder extends CodeBuilder
         Code::setCurrentLanguage("php");
         Buffer::setTabSize(4);
 
-        $scannerCode = new PhpScannerCode($dom);
+        $scannerCode = new ScannerCode($dom);
         $scannerCode->process();
 
         // This regenerates the EBNF grammar in text format
@@ -54,7 +54,7 @@ class PhpBuilder extends CodeBuilder
         $parserGrammar = new ParserGrammar($dom);
         $parserGrammar->process();
 
-        $parserCode = new PhpParserCode($dom, $parserGrammar);
+        $parserCode = new ParserCode($dom, $parserGrammar);
         $parserCode->process();
 
         $rootDirectory = CodeFactory::create("directory", $this->outputDir);

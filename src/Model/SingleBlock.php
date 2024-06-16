@@ -22,7 +22,7 @@ use ItiCps\Support\Facades\Log;
  * 
  * No info has been provided for this class.
  */
-abstract class SingleBlock extends SyntaxBlock
+abstract class SingleBlock extends SyntaxNode
 {
 
     /* References */

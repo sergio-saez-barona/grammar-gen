@@ -17,7 +17,7 @@ use ItiCps\Support\Facades\Log;
 /**
  * It generates the lexer files
  */
-class PhpKeywordsCode extends PhpBaseClass
+class PhpKeywordsCode extends PhpClassCode
 {
     public function __construct(BaseGrammar $grammar)
     {
@@ -37,15 +37,13 @@ class PhpKeywordsCode extends PhpBaseClass
 
     private function addKeywords(): void
     {
-        $keywords_l = array_keys($this->grammar->getKeywords());
-        sort($keywords_l);
+        $keywords_l = $this->grammar->getKeywords();
+        asort($keywords_l);
 
-        $text = $this->body->at("constants");
+        $code = $this->body->at("constants");
 
-        foreach ($keywords_l as $key) {
-            /** @var PhpKeyword $keyword */
-            $keyword = $this->grammar->findInKeywords($key);
-            $keyword->addConstant($text);
+        foreach ($keywords_l as $keyword) {
+            $keyword->addConstant($code);
         }
 
         // $text = "\n/*\n" . implode("\n", $keywords) . "\n*/\n";
