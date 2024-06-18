@@ -2,14 +2,43 @@
 
 namespace ItiCps\IGrammar\Grammar;
 
+use ItiCps\IGrammar\Grammar\SyntaxTree\SyntaxItem;
 use ItiCps\IGrammar\Model\Sequence;
 use ItiCps\IGrammar\Contracts\GrammarElementInterface;
 
 class BaseSequence extends Sequence implements GrammarElementInterface
 {
+    use BaseElementTrait;
 
-    function __construct() {
+    function __construct()
+    {
         parent::__construct();
+    }
+
+    public function computeSyntaxItem(): SyntaxItem
+    {
+        // Compute children syntax
+        $childrenSyntax = [];
+        /** @var GrammarElementInterface $child */
+        foreach ($this->getChildren() as $child) {
+            $childItem = $child->computeSyntaxItem();
+            $childrenSyntax[] = $childItem;
+        }
+
+        // Merge required children to build parent syntax
+        $syntaxItem = SyntaxItem::create();
+        foreach ($childrenSyntax as $child) {
+            $syntaxItem->mergeSyntaxItem($child);
+            $syntaxItem->setEmpty($child->hasEmpty());
+
+            if (!$syntaxItem->hasEmpty()) {
+                break;
+            }
+        }
+
+        $this->addNode($syntaxItem);
+
+        return $syntaxItem;
     }
 
 }

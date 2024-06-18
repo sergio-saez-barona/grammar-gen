@@ -6,10 +6,9 @@ use ItiCps\Utilities\Str;
 
 trait PhpElementTrait
 {
-
     public function getGrammar() : PhpGrammar
     {
-        return app("grammar");
+        return parent::getGrammar();
     }
 
     public function getName(): string

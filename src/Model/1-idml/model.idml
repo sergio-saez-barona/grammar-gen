@@ -34,11 +34,11 @@ package Model
     class Option extends SingleBlock
 
     # Final nodes
-    class Terminal extends SyntaxItem
-
     class Keyword extends Terminal
 
     class Symbol extends Terminal
+
+    class Terminal extends SyntaxItem
 
     class Token extends SyntaxItem
 

@@ -1,0 +1,62 @@
+
+package SyntaxTree
+
+    class SyntaxTree is transient
+        nodes => SyntaxNode * is map indexedBy nodeId
+
+    class SyntaxNode is transient
+        nodeId : EString
+        syntax => SyntaxItem
+
+        createNode(in nodeId :EString, in syntax -> SyntaxItem) -> SyntaxNode is static
+
+    class SyntaxItem is transient
+        typeItems => TypeItem * is map indexedBy type
+
+        empty : EBoolean
+            with eData::prefix = "has"
+        multipleTypes : EBoolean is derived, readonly
+            with eData::prefix = "has"
+
+        addToken(in type : TokenType, in value : EString, in nodeId : EString)
+        mergeSyntaxItem(in item -> SyntaxItem)
+
+    enum TokenType is transient
+        Identifier as "identifier"
+        Keyword  as "keyword"
+        Symbol as "symbol"
+        Token as "token"
+        EOF as "EOF"
+
+    class TypeItem is transient
+        type : TokenType
+        valueItems => ValueItem * is map indexedBy value
+        multipleValues : EBoolean is derived, readonly
+            with eData::prefix = "has"
+
+        createType(in type : TokenType) -> TypeItem is static
+        addValue(in value : EString, in nodeId : EString)
+        mergeTypeItem(in typeItem -> TypeItem)
+
+    class ValueItem is transient
+        value : EString
+        nodeItems => NodeItem * is map indexedBy nodeId
+
+        createValue(in value : EString) -> ValueItem is static
+        addNode(in nodeId : EString)
+        mergeValueItem(in valueItem -> ValueItem)
+
+    class NodeItem is transient
+        nodeId : EString
+
+        createNode(in nodeId : EString) -> NodeItem is static
+
+    class SyntaxToken is transient
+        type : TokenType
+        value : EString ?
+        nodeId : EString ?
+
+        createToken(in type : TokenType, in value : EString, in nodeId : EString) -> SyntaxToken is static
+
+
+

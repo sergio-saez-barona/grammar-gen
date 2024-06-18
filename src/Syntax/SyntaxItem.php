@@ -13,7 +13,7 @@ class SyntaxItem
 
     private bool $hasEmpty = false;
 
-    public function addToken(SyntaxToken $token, string $ownerId = "")
+    public function addToken(SyntaxToken $token, string $ownerId = ""): void
     {
         if (!isset($this->typeItems[$token->getType()])) {
 
