@@ -18,9 +18,7 @@ namespace ItiCps\IGrammar\Grammar\SyntaxTree;
 use ItiCps\Support\Facades\Log;
 
 /**
- * SyntaxToken (EClass 'SyntaxToken').
- * 
- * No info has been provided for this class.
+ * DEPRECATED (EClass 'SyntaxToken').
  */
 class SyntaxToken
 {

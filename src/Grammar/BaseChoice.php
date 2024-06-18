@@ -2,6 +2,7 @@
 
 namespace ItiCps\IGrammar\Grammar;
 
+use ItiCps\IGrammar\Grammar\SyntaxTree\NextItem;
 use ItiCps\IGrammar\Grammar\SyntaxTree\SyntaxItem;
 use ItiCps\IGrammar\Model\Choice;
 use ItiCps\IGrammar\Contracts\GrammarElementInterface;
@@ -37,6 +38,16 @@ class BaseChoice extends Choice implements GrammarElementInterface
         $this->addNode($syntaxItem);
 
         return $syntaxItem;
+    }
+
+    public function computeNextItem(NextItem $selfItem): void
+    {
+        $this->getGrammar()->getSyntax()->addToNextItems($selfItem);
+
+        /** @var GrammarElementInterface $child */
+        foreach ($this->getChildren() as $child) {
+            $this->createChildNextItem($child, $selfItem);
+        }
     }
 
 }

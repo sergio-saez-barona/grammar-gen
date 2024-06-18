@@ -2,6 +2,7 @@
 
 namespace ItiCps\IGrammar\Grammar;
 
+use ItiCps\IGrammar\Grammar\SyntaxTree\NextItem;
 use ItiCps\IGrammar\Grammar\SyntaxTree\SyntaxItem;
 use ItiCps\IGrammar\Model\Option;
 use ItiCps\IGrammar\Contracts\GrammarElementInterface;
@@ -11,7 +12,8 @@ class BaseOption extends Option implements GrammarElementInterface
 {
     use BaseElementTrait;
 
-    function __construct() {
+    function __construct()
+    {
         parent::__construct();
     }
 
@@ -30,6 +32,15 @@ class BaseOption extends Option implements GrammarElementInterface
         $this->addNode($syntaxItem);
 
         return $syntaxItem;
+    }
+
+    public function computeNextItem(NextItem $selfItem): void
+    {
+        $this->getGrammar()->getSyntax()->addToNextItems($selfItem);
+
+        /** @var GrammarElementInterface $child */
+        $child = $this->getChild();
+        $this->createChildNextItem($child, $selfItem);
     }
 
 }

@@ -2,6 +2,7 @@
 
 namespace ItiCps\IGrammar\Grammar;
 
+use ItiCps\IGrammar\Grammar\SyntaxTree\NextItem;
 use ItiCps\IGrammar\Grammar\SyntaxTree\SyntaxItem;
 use ItiCps\IGrammar\Grammar\SyntaxTree\TokenType;
 use ItiCps\IGrammar\Model\Symbol;
@@ -24,6 +25,11 @@ class BaseSymbol extends Symbol implements GrammarElementInterface
         $this->addNode($syntaxItem);
 
         return $syntaxItem;
+    }
+
+    public function computeNextItem(NextItem $selfItem): void
+    {
+        $this->getGrammar()->getSyntax()->addToNextItems($selfItem);
     }
 
 }

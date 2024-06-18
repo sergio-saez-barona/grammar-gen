@@ -2,6 +2,7 @@
 
 namespace ItiCps\IGrammar\Grammar;
 
+use ItiCps\IGrammar\Grammar\SyntaxTree\NextItem;
 use ItiCps\IGrammar\Grammar\SyntaxTree\SyntaxItem;
 use ItiCps\IGrammar\Grammar\SyntaxTree\TokenType;
 use ItiCps\IGrammar\Model\Keyword;
@@ -24,6 +25,11 @@ class BaseKeyword extends Keyword implements GrammarElementInterface
         $this->addNode($syntaxItem);
 
         return $syntaxItem;
+    }
+
+    public function computeNextItem(NextItem $selfItem): void
+    {
+        $this->getGrammar()->getSyntax()->addToNextItems($selfItem);
     }
 
 }

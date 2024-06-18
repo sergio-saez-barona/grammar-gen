@@ -3,15 +3,18 @@
 namespace ItiCps\IGrammar\Grammar;
 
 use ItiCps\IGrammar\Contracts\GrammarElementInterface;
+use ItiCps\IGrammar\Grammar\SyntaxTree\NextItem;
 use ItiCps\IGrammar\Grammar\SyntaxTree\SyntaxItem;
 use ItiCps\IGrammar\Grammar\SyntaxTree\TokenType;
 use ItiCps\IGrammar\Model\Identifier;
+use ItiCps\Support\Facades\Log;
 
 class BaseIdentifier extends Identifier implements GrammarElementInterface
 {
     use BaseElementTrait;
 
-    function __construct() {
+    function __construct()
+    {
         parent::__construct();
     }
 
@@ -31,6 +34,22 @@ class BaseIdentifier extends Identifier implements GrammarElementInterface
         }
 
         return $syntaxItem;
+    }
+
+    public function computeNextItem(NextItem $selfItem): void
+    {
+        $grammar = $this->getGrammar();
+        $syntax = $grammar->getSyntax();
+        $syntax->addToNextItems($selfItem);
+
+        // Find referred rule
+        $rule = $grammar->findInRules($this->getValue());
+
+        // Log::info("Identifier '{$this->getValue()}' ({$this->getNodeId()}) -> " .
+        //    "Rule '{$rule->getName()}' ({$rule->getNodeId()})");
+
+        // Update next item of that rule
+        $syntax->findInNextItems($rule->getNodeId())->mergeNextItem($selfItem);
     }
 
 }

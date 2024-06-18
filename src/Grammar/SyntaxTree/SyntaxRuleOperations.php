@@ -33,14 +33,16 @@ trait SyntaxRuleOperations
     /**
      * Operation createRule
      * @param string $name
+     * @param string $nodeId
      * @param ?SyntaxItem $syntax
      * @return SyntaxRule
      */
-    static function createRule(string $name, ?SyntaxItem $syntax): SyntaxRule
+    static function createRule(string $name, string $nodeId, ?SyntaxItem $syntax): SyntaxRule
     {
         $syntaxRule = SyntaxRule::create();
 
         $syntaxRule->setName($name);
+        $syntaxRule->setNodeId($nodeId);
         if (!is_null($syntax)) {
             $syntaxRule->setSyntax($syntax);
         }

@@ -37,6 +37,11 @@ class SyntaxTree
      * @var SyntaxNode[] $nodes_
      */
     private array $nodes_ = [];
+    /**
+     * List of references #nextItems_ of type #NextItem (cardinality 0..*)
+     * @var NextItem[] $nextItems_
+     */
+    private array $nextItems_ = [];
 
     /* -- Methods -- */
 
@@ -69,6 +74,14 @@ class SyntaxTree
             }
 
             $this->nodes_ = [];
+        }
+
+        if (!empty($this->nextItems_)) {
+            foreach ($this->nextItems_ as $elemNextItem) {
+                $elemNextItem->cleanup();
+            }
+
+            $this->nextItems_ = [];
         }
 
     }
@@ -174,6 +187,52 @@ class SyntaxTree
             unset($this->nodes_[$syntaxNode->getNodeId()]);
         } else {
             unset($this->nodes_[$key]);
+        }
+    }
+
+    /**
+     * It returns the map of references contained in #nextItems_
+     * @return NextItem[]
+     */
+    function getNextItems(): array
+    {
+        return $this->nextItems_;
+    }
+
+    /**
+     * It returns a given reference of type #NextItem contained in #nextItems_, null otherwise
+     * @return NextItem|null
+     */
+    function findInNextItems(string $nextItemNodeId): ?NextItem
+    {
+        if (array_key_exists($nextItemNodeId, $this->nextItems_)) {
+            return $this->nextItems_[$nextItemNodeId];
+        } else {
+            return null;
+        }
+    }
+
+    /**
+     * It adds a new reference of type #NextItem to the map contained in #nextItems_
+     */
+    function addToNextItems(NextItem $nextItem, string $key = ''): void
+    {
+        if ($key === "") {
+            $this->nextItems_[$nextItem->getNodeId()] = $nextItem;
+        } else {
+            $this->nextItems_[$key] = $nextItem;
+        }
+    }
+
+    /**
+     * It removes an existing reference from the map contained in #nextItems_
+     */
+    function removeFromNextItems(NextItem $nextItem, string $key = ''): void
+    {
+        if ($key === "") {
+            unset($this->nextItems_[$nextItem->getNodeId()]);
+        } else {
+            unset($this->nextItems_[$key]);
         }
     }
 

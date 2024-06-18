@@ -4,23 +4,43 @@ package SyntaxTree
     class SyntaxTree is transient
         rules => SyntaxRule * is map indexedBy name
         nodes => SyntaxNode * is map indexedBy nodeId
+        nextItems => NextItem * is map indexedBy nodeId
 
     class SyntaxRule is transient
         name : EString
-        syntax => SyntaxItem ?
+        nodeId : EString
+        syntax => SyntaxItem
 
         pending : EBoolean is readonly, derived
             with eData::prefix = "is"
 
-        createRule(in name : EString, in syntax -> SyntaxItem ?) -> SyntaxRule is static
-        print()
+        createRule (in name : EString, in nodeId : EString, in syntax -> SyntaxItem ?) -> SyntaxRule is static
+        print ()
 
     class SyntaxNode is transient
         nodeId : EString
         syntax => SyntaxItem
 
-        createNode(in nodeId : EString, in syntax -> SyntaxItem) -> SyntaxNode is static
+        createNode (in nodeId : EString, in syntax -> SyntaxItem) -> SyntaxNode is static
 
+    class NextItem is transient
+        nodeId : EString
+
+        references => NodeReference * is map indexedBy nodeId
+        aliases => NodeReference * is map indexedBy nodeId
+
+        createNext (in nodeId : EString) -> NextItem is static
+        mergeNextItem (in parentItem -> NextItem)
+
+        addReference (in nodeId : EString)
+        addAlias (in nodeId : EString)
+
+    class NodeReference is transient
+        nodeId : EString
+
+    ############################################
+    # Syntax Item
+    ############################################
     class SyntaxItem is transient
         typeItems => TypeItem * is map indexedBy type
 
@@ -31,10 +51,10 @@ package SyntaxTree
         identifiers : EBoolean is derived, readonly
             with eData::prefix = "has"
 
-        addToken(in type : TokenType, in value : EString, in nodeId : EString)
-        mergeSyntaxItem(in item -> SyntaxItem)
-        resolveIdentifiers()
-        print()
+        addToken (in type : TokenType, in value : EString, in nodeId : EString)
+        mergeSyntaxItem (in item -> SyntaxItem)
+        resolveIdentifiers ()
+        print ()
 
     enum TokenType is transient
         Identifier as "identifier"
@@ -49,29 +69,27 @@ package SyntaxTree
         multipleValues : EBoolean is derived, readonly
             with eData::prefix = "has"
 
-        createType(in type : TokenType) -> TypeItem is static
-        addValue(in value : EString, in nodeId : EString)
-        mergeTypeItem(in typeItem -> TypeItem)
+        createType (in type : TokenType) -> TypeItem is static
+        addValue (in value : EString, in nodeId : EString)
+        mergeTypeItem (in typeItem -> TypeItem)
 
     class ValueItem is transient
         value : EString
         nodeItems => NodeItem * is map indexedBy nodeId
 
-        createValue(in value : EString) -> ValueItem is static
-        addNode(in nodeId : EString)
-        mergeValueItem(in valueItem -> ValueItem)
+        createValue (in value : EString) -> ValueItem is static
+        addNode (in nodeId : EString)
+        mergeValueItem (in valueItem -> ValueItem)
 
     class NodeItem is transient
         nodeId : EString
 
-        createNode(in nodeId : EString) -> NodeItem is static
+        createNode (in nodeId : EString) -> NodeItem is static
 
+    # DEPRECATED
     class SyntaxToken is transient
         type : TokenType
         value : EString ?
         nodeId : EString ?
 
-        createToken(in type : TokenType, in value : EString, in nodeId : EString) -> SyntaxToken is static
-
-
-
+        createToken (in type : TokenType, in value : EString, in nodeId : EString) -> SyntaxToken is static

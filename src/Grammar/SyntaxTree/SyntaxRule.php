@@ -34,11 +34,16 @@ class SyntaxRule
      * @var string $name_
      */
     private string $name_ = "";
+    /**
+     * Attribute #nodeId_ (cardinality 1)
+     * @var string $nodeId_
+     */
+    private string $nodeId_ = "";
 
     /* References */
 
     /**
-     * Reference #syntax_ of type #SyntaxItem (cardinality 0,1)
+     * Reference #syntax_ of type #SyntaxItem (cardinality 1)
      * @var SyntaxItem|null $syntax_
      */
     private ?SyntaxItem $syntax_ = null;
@@ -94,6 +99,23 @@ class SyntaxRule
     public function setName($valName): void
     {
         $this->name_ = $valName;
+    }
+
+    /**
+     * Returns attribute #nodeId_
+     * @return string
+     */
+    public function getNodeId(): string
+    {
+        return $this->nodeId_;
+    }
+
+    /**
+     * Sets attribute #nodeId_
+     */
+    public function setNodeId($valNodeId): void
+    {
+        $this->nodeId_ = $valNodeId;
     }
 
     /* Reference management methods */

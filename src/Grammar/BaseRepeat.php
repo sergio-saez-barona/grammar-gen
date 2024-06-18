@@ -2,6 +2,7 @@
 
 namespace ItiCps\IGrammar\Grammar;
 
+use ItiCps\IGrammar\Grammar\SyntaxTree\NextItem;
 use ItiCps\IGrammar\Grammar\SyntaxTree\SyntaxItem;
 use ItiCps\IGrammar\Model\Repeat;
 use ItiCps\IGrammar\Contracts\GrammarElementInterface;
@@ -34,6 +35,15 @@ class BaseRepeat extends Repeat implements GrammarElementInterface
         $this->addNode($syntaxItem);
 
         return $syntaxItem;
+    }
+
+    public function computeNextItem(NextItem $selfItem): void
+    {
+        $this->getGrammar()->getSyntax()->addToNextItems($selfItem);
+
+        /** @var GrammarElementInterface $child */
+        $child = $this->getChild();
+        $this->createChildNextItem($child, $selfItem);
     }
 
 }

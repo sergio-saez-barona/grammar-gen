@@ -18,9 +18,9 @@ namespace ItiCps\IGrammar\Grammar\SyntaxTree;
 use ItiCps\Support\Facades\Log;
 
 /**
- * SyntaxItem (EClass 'SyntaxItem').
+ * (EClass 'SyntaxItem').
  * 
- * No info has been provided for this class.
+ * Syntax Item
  */
 class SyntaxItem
 {

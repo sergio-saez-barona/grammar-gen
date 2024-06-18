@@ -2,9 +2,9 @@
 
 namespace ItiCps\IGrammar\Grammar;
 
+use ItiCps\IGrammar\Grammar\SyntaxTree\NextItem;
 use ItiCps\IGrammar\Grammar\SyntaxTree\SyntaxTree;
 use ItiCps\IGrammar\Model\Grammar;
-use ItiCps\IGrammar\Contracts\GrammarElementInterface;
 use ItiCps\IGrammar\Model\SyntaxItem;
 use ItiCps\Support\Facades\Log;
 
@@ -36,10 +36,16 @@ class BaseGrammar extends Grammar
         return $this->syntax;
     }
 
+    public function computeSyntax(): void
+    {
+        $this->computeItemSyntax();
+        $this->computeNextSyntax();
+    }
+
     /**
      * Compute syntax for every rule in the grammar
      */
-    public function computeItemSyntax(): void
+    private function computeItemSyntax(): void
     {
         /** @var BaseRule $rule */
         foreach ($this->getRules() as $rule) {
@@ -59,7 +65,7 @@ class BaseGrammar extends Grammar
         // DEBUG
         Log::info("**** RULES ****");
         foreach ($this->syntax->getRules() as $syntaxRule) {
-            Log::info("Rule: {$syntaxRule->getName()}");
+            Log::info("Rule: {$syntaxRule->getName()} ({$rule->getNodeId()})");
             $syntaxRule->getSyntax()->print();
         }
 
@@ -71,4 +77,51 @@ class BaseGrammar extends Grammar
         }
     }
 
+    private function computeNextSyntax(): void
+    {
+        /** @var BaseRule $rule */
+        $firstRule = true;
+        foreach ($this->getRules() as $rule) {
+            // Create rule next item
+            $nextItem = NextItem::createNext($rule->getNodeId());
+            if ($firstRule) {
+                $firstRule = false;
+                $nextItem->addReference("EOF");
+            }
+            $this->syntax->addToNextItems($nextItem);
+        }
+
+        foreach ($this->getRules() as $rule) {
+            // Create rule next item
+            $nextItem = $this->syntax->findInNextItems($rule->getNodeId());
+            // Say the rule that computes its child's next item
+            $rule->computeNextItem($nextItem);
+        }
+
+        // Resolve pending aliases
+        foreach ($this->syntax->getNextItems() as $nextItem) {
+            $aliases_l = $nextItem->getAliases();
+            foreach ($aliases_l as $alias) {
+                $ruleNextItem = $this->syntax->findInNextItems($alias->getNodeId());
+                foreach ($ruleNextItem->getReferences() as $reference) {
+                    $nextItem->addReference($reference->getNodeId());
+                }
+                $nextItem->removeFromAliases($alias);
+            }
+        }
+
+        // DEBUG
+        Log::info("**** RULES ****");
+        foreach ($this->syntax->getRules() as $syntaxRule) {
+            Log::info("Rule: {$syntaxRule->getName()}");
+            $this->syntax->findInNextItems($syntaxRule->getNodeId())->print();
+        }
+
+        Log::info("");
+        Log::info("**** NODES ****");
+        foreach ($this->syntax->getNodes() as $syntaxNode) {
+            Log::info("Node: {$syntaxNode->getNodeId()}");
+            $this->syntax->findInNextItems($syntaxNode->getNodeId())->print();
+        }
+    }
 }
