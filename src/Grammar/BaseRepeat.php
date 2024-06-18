@@ -5,12 +5,14 @@ namespace ItiCps\IGrammar\Grammar;
 use ItiCps\IGrammar\Grammar\SyntaxTree\SyntaxItem;
 use ItiCps\IGrammar\Model\Repeat;
 use ItiCps\IGrammar\Contracts\GrammarElementInterface;
+use ItiCps\Support\Facades\Log;
 
 class BaseRepeat extends Repeat implements GrammarElementInterface
 {
     use BaseElementTrait;
 
-    function __construct() {
+    function __construct()
+    {
         parent::__construct();
     }
 
@@ -18,8 +20,16 @@ class BaseRepeat extends Repeat implements GrammarElementInterface
     {
         /** @var GrammarElementInterface $child */
         $child = $this->getChild();
-        $syntaxItem = clone $child->computeSyntaxItem();
+        $childSyntax = $child->computeSyntaxItem();
+        if ($childSyntax->hasEmpty()) {
+            Log::critical("Node inside a loop cannot be empty (loopId '{$this->getNodeId()}')");
+        }
+        $syntaxItem = SyntaxItem::create();
+        $syntaxItem->mergeSyntaxItem($childSyntax);
         $syntaxItem->setEmpty($this->getMin() == 0);
+
+        // Resolve identifiers
+        $syntaxItem->resolveIdentifiers($this->getGrammar()->getSyntax());
 
         $this->addNode($syntaxItem);
 

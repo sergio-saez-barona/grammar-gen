@@ -29,12 +29,10 @@ class BaseChoice extends Choice implements GrammarElementInterface
         $syntaxItem = SyntaxItem::create();
         foreach ($childrenSyntax as $child) {
             $syntaxItem->mergeSyntaxItem($child);
-
-            if ($child->hasEmpty()) {
-                // If one child can be empty, the choice can be empty
-                $syntaxItem->setEmpty(true);
-            }
         }
+
+        // Resolve identifiers
+        $syntaxItem->resolveIdentifiers($this->getGrammar()->getSyntax());
 
         $this->addNode($syntaxItem);
 

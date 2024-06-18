@@ -18,6 +18,7 @@ class BaseGroup extends Group implements GrammarElementInterface
     {
         /** @var GrammarElementInterface $child */
         $child = $this->getChild();
+        // Syntax pass through
         $syntaxItem = $child->computeSyntaxItem();
 
         $this->addNode($syntaxItem);

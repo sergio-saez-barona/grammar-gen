@@ -5,6 +5,7 @@ namespace ItiCps\IGrammar\Grammar;
 use ItiCps\IGrammar\Grammar\SyntaxTree\SyntaxItem;
 use ItiCps\IGrammar\Model\Option;
 use ItiCps\IGrammar\Contracts\GrammarElementInterface;
+use ItiCps\Support\Facades\Log;
 
 class BaseOption extends Option implements GrammarElementInterface
 {
@@ -18,7 +19,12 @@ class BaseOption extends Option implements GrammarElementInterface
     {
         /** @var GrammarElementInterface $child */
         $child = $this->getChild();
-        $syntaxItem = clone $child->computeSyntaxItem();
+        $childSyntax = $child->computeSyntaxItem();
+        if ($childSyntax->hasEmpty()) {
+            Log::critical("Node inside an option cannot be empty (optionId '{$this->getNodeId()}')");
+        }
+        $syntaxItem = SyntaxItem::create();
+        $syntaxItem->mergeSyntaxItem($childSyntax);
         $syntaxItem->setEmpty(true);
 
         $this->addNode($syntaxItem);

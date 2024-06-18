@@ -9,10 +9,8 @@
 
 namespace ItiCps\IGrammar\Input;
 
-use \DOMDocument;
-use \DOMElement;
-use \DOMNode;
-
+use DOMElement;
+use DOMNode;
 use ItiCps\IGrammar\DOM\CheckGrammar;
 use ItiCps\Support\Facades\Log;
 use Psr\Log\LogLevel;

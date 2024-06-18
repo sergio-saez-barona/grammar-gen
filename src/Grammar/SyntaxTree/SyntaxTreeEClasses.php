@@ -28,16 +28,18 @@ class SyntaxTreeEClasses
 {
 
     const SyntaxTree = 0;
-    const SyntaxNode = 1;
-    const SyntaxItem = 2;
-    const TypeItem = 3;
-    const ValueItem = 4;
-    const NodeItem = 5;
-    const SyntaxToken = 6;
+    const SyntaxRule = 1;
+    const SyntaxNode = 2;
+    const SyntaxItem = 3;
+    const TypeItem = 4;
+    const ValueItem = 5;
+    const NodeItem = 6;
+    const SyntaxToken = 7;
 
     /* Helper static variables */
     public const convertStringToSyntaxTreeEClasses = [
         "SyntaxTree" => self::SyntaxTree,
+        "SyntaxRule" => self::SyntaxRule,
         "SyntaxNode" => self::SyntaxNode,
         "SyntaxItem" => self::SyntaxItem,
         "TypeItem" => self::TypeItem,

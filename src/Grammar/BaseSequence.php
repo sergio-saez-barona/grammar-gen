@@ -29,12 +29,16 @@ class BaseSequence extends Sequence implements GrammarElementInterface
         $syntaxItem = SyntaxItem::create();
         foreach ($childrenSyntax as $child) {
             $syntaxItem->mergeSyntaxItem($child);
+            // If one child is not empty, then the sequence is not empty
             $syntaxItem->setEmpty($child->hasEmpty());
 
             if (!$syntaxItem->hasEmpty()) {
                 break;
             }
         }
+
+        // Resolve identifiers
+        $syntaxItem->resolveIdentifiers($this->getGrammar()->getSyntax());
 
         $this->addNode($syntaxItem);
 

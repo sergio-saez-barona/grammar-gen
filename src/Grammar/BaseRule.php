@@ -2,10 +2,11 @@
 
 namespace ItiCps\IGrammar\Grammar;
 
+use ItiCps\IGrammar\Contracts\GrammarElementInterface;
 use ItiCps\IGrammar\Grammar\SyntaxTree\SyntaxItem;
 use ItiCps\IGrammar\Grammar\SyntaxTree\SyntaxNode;
+use ItiCps\IGrammar\Grammar\SyntaxTree\SyntaxRule;
 use ItiCps\IGrammar\Model\Rule;
-use ItiCps\IGrammar\Contracts\GrammarElementInterface;
 
 class BaseRule extends Rule implements GrammarElementInterface
 {
@@ -15,13 +16,29 @@ class BaseRule extends Rule implements GrammarElementInterface
         parent::__construct();
     }
 
+    public function addRule(SyntaxItem $syntaxItem): void
+    {
+        $rule = SyntaxRule::createRule($this->getName(), $syntaxItem);
+        $this->getGrammar()->getSyntax()->addToRules($rule);
+    }
+
     public function computeSyntaxItem(): SyntaxItem
     {
+        $syntax = $this->getGrammar()->getSyntax();
+
+        // Add the rule with no syntax, to avoid recursion
+        $rule = SyntaxRule::createRule($this->getName(), null);
+        $syntax->addToRules($rule);
+
         /** @var GrammarElementInterface $child */
         $child = $this->getChild();
         $syntaxItem = $child->computeSyntaxItem();
 
-        $this->addNode($syntaxItem);
+        // Set the computed syntax
+        $rule->setSyntax($syntaxItem);
+
+        // Resolve identifiers
+        $syntaxItem->resolveIdentifiers($this->getGrammar()->getSyntax());
 
         return $syntaxItem;
     }

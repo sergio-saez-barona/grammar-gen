@@ -15,6 +15,8 @@
 
 namespace ItiCps\IGrammar\Grammar\SyntaxTree;
 
+use ItiCps\Support\Facades\Log;
+
 trait SyntaxItemOperations
 {
     /* Derived methods */
@@ -26,6 +28,15 @@ trait SyntaxItemOperations
     public function hasMultipleTypes(): bool
     {
         return count($this->getTypeItems()) > 0;
+    }
+
+    /**
+     * Returns attribute #identifiers
+     * @return bool
+     */
+    public function hasIdentifiers(): bool
+    {
+        return (!is_null($this->findInTypeItems(TokenType::Identifier)));
     }
 
     /* Operations */
@@ -55,6 +66,80 @@ trait SyntaxItemOperations
                 $this->addToTypeItems($typeItem);
             }
             $typeItem->mergeTypeItem($newTypeItem);
+        }
+
+        if ($item->hasEmpty()) {
+            $this->setEmpty(true);
+        }
+    }
+
+    /**
+     * Operation resolveIdentifiers
+     */
+    public function resolveIdentifiers(SyntaxTree $syntax): void
+    {
+        // Obtain list of identifiers
+        $identifierType = $this->findInTypeItems(TokenType::Identifier);
+        if (is_null($identifierType)) return;
+
+        // Remove identifiers from the syntax item
+        $this->removeFromTypeItems($identifierType);
+
+        foreach ($identifierType->getValueItems() as $identifierValue) {
+            $identifier = $identifierValue->getValue();
+            $syntaxRule = $syntax->findInRules($identifier);
+            if ($syntaxRule->isPending()) {
+                Log::critical("Grammar is left-recursive. Offending rule: '$identifier'");
+            }
+
+            // Update the syntax with the syntax of the referred rule
+            $this->mergeSyntaxItem($syntaxRule->getSyntax());
+        }
+    }
+    
+    /**
+     * Operation print
+     */
+    public function print(): void
+    {
+        if ($this->hasEmpty()) {
+            Log::info("  +---- EMPTY");
+        }
+
+        $i_type = 0;
+        $n_types = count($this->getTypeItems());
+        foreach ($this->getTypeItems() as $typeItem) {
+            $i_type++;
+            if ($i_type < $n_types) {
+                $sep_type = "|  ";
+            } else {
+                $sep_type = "   ";
+            }
+            Log::info("  +--+- Type: ". TokenType::convertTokenTypeToString[$typeItem->getType()]);
+
+            $i_value = 0;
+            $n_values = count($typeItem->getValueItems());
+            foreach ($typeItem->getValueItems() as $valueItem) {
+                $i_value++;
+                if ($i_value < $n_values) {
+                    $sep_value = "|  ";
+                } else {
+                    $sep_value = "   ";
+                }
+                Log::info("  {$sep_type}+--+- Value: '{$valueItem->getValue()}'");
+
+                $i_node= 0;
+                $n_nodes = count($valueItem->getNodeItems());
+                foreach ($valueItem->getNodeItems() as $nodeItem) {
+                    $i_node++;
+                    if ($i_node < $n_nodes) {
+                        $sep_node = "|--";
+                    } else {
+                        $sep_node = "+--";
+                    }
+                    Log::info("  {$sep_type}{$sep_value}{$sep_node}-- Node: '{$nodeItem->getNodeId()}'");
+                }
+            }
         }
     }
 

@@ -23,6 +23,13 @@ class BaseIdentifier extends Identifier implements GrammarElementInterface
 
         $this->addNode($syntaxItem);
 
+        $syntaxRule = $this->getGrammar()->getSyntax()->findInRules($this->getValue());
+        if (is_null($syntaxRule)) {
+            /** @var BaseRule $rule */
+            $rule = $this->getGrammar()->findInRules($this->getValue());
+            $rule->computeSyntaxItem();
+        }
+
         return $syntaxItem;
     }
 

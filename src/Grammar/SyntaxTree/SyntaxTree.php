@@ -28,6 +28,11 @@ class SyntaxTree
     /* References */
 
     /**
+     * List of references #rules_ of type #SyntaxRule (cardinality 0..*)
+     * @var SyntaxRule[] $rules_
+     */
+    private array $rules_ = [];
+    /**
      * List of references #nodes_ of type #SyntaxNode (cardinality 0..*)
      * @var SyntaxNode[] $nodes_
      */
@@ -50,6 +55,14 @@ class SyntaxTree
     {
         /* Cleaning Up references */
 
+        if (!empty($this->rules_)) {
+            foreach ($this->rules_ as $elemSyntaxRule) {
+                $elemSyntaxRule->cleanup();
+            }
+
+            $this->rules_ = [];
+        }
+
         if (!empty($this->nodes_)) {
             foreach ($this->nodes_ as $elemSyntaxNode) {
                 $elemSyntaxNode->cleanup();
@@ -71,6 +84,52 @@ class SyntaxTree
     }
 
     /* Reference management methods */
+
+    /**
+     * It returns the map of references contained in #rules_
+     * @return SyntaxRule[]
+     */
+    function getRules(): array
+    {
+        return $this->rules_;
+    }
+
+    /**
+     * It returns a given reference of type #SyntaxRule contained in #rules_, null otherwise
+     * @return SyntaxRule|null
+     */
+    function findInRules(string $syntaxRuleName): ?SyntaxRule
+    {
+        if (array_key_exists($syntaxRuleName, $this->rules_)) {
+            return $this->rules_[$syntaxRuleName];
+        } else {
+            return null;
+        }
+    }
+
+    /**
+     * It adds a new reference of type #SyntaxRule to the map contained in #rules_
+     */
+    function addToRules(SyntaxRule $syntaxRule, string $key = ''): void
+    {
+        if ($key === "") {
+            $this->rules_[$syntaxRule->getName()] = $syntaxRule;
+        } else {
+            $this->rules_[$key] = $syntaxRule;
+        }
+    }
+
+    /**
+     * It removes an existing reference from the map contained in #rules_
+     */
+    function removeFromRules(SyntaxRule $syntaxRule, string $key = ''): void
+    {
+        if ($key === "") {
+            unset($this->rules_[$syntaxRule->getName()]);
+        } else {
+            unset($this->rules_[$key]);
+        }
+    }
 
     /**
      * It returns the map of references contained in #nodes_

@@ -117,6 +117,8 @@ class GenerateCommand extends IGrammarCommand
         /** @var BaseGrammar $grammar */
         $grammar = (new SyntaxGrammar($dom, $languageSupport["grammar"]))->getGrammar();
 
+        $grammar->computeItemSyntax();
+
         /** @var PhpBuilderCode $builder */
         $builder = new $languageSupport["builder"]($this->config->get("outputdir"));
 
