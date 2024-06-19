@@ -18,8 +18,8 @@ class PhpSymbol extends BaseSymbol implements PhpCodeInterface
 
     public function addElementCode(TextBlock $code, string $nodeVar): void
     {
-        $code->addCommentLine("*** SYMBOL {$this->getNodeId()} ***");
         $code->addSentence("\$stream->expect(Token::SYMBOL, '{$this->getValue()}')");
+        $code->addNewLine();
     }
 
 }

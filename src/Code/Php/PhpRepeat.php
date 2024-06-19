@@ -20,9 +20,9 @@ class PhpRepeat extends BaseRepeat implements PhpCodeInterface
 
         $cond = "/* TODO */";
         if ($this->getMin() == 0) {
-            $loop = $code->addDo($cond);
-        } else {
             $loop = $code->addWhile($cond);
+        } else {
+            $loop = $code->addDo($cond);
         }
 
         $this->getChild()->addElementCode($loop, $nodeVar);

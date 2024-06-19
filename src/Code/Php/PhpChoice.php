@@ -17,5 +17,6 @@ class PhpChoice extends BaseChoice implements PhpCodeInterface
     public function addElementCode(TextBlock $code, string $nodeVar): void
     {
         $code->addCommentLine("*** CHOICE {$this->getNodeId()} ***");
+        $code->addNewLine();
     }
 }

@@ -50,10 +50,10 @@ class BaseGrammar extends Grammar
         /** @var BaseRule $rule */
         foreach ($this->getRules() as $rule) {
             if (!$this->syntax->findInRules($rule->getName())) {
-                Log::info("Computing syntax of rule '{$rule->getName()}'");
+                // Log::info("Computing syntax of rule '{$rule->getName()}'");
                 $rule->computeSyntaxItem();
-            } else {
-                Log::info("Syntax of rule '{$rule->getName()}' already computed");
+            // } else {
+                // Log::info("Syntax of rule '{$rule->getName()}' already computed");
             }
         }
 
@@ -62,19 +62,8 @@ class BaseGrammar extends Grammar
             $syntaxNode->getSyntax()->resolveIdentifiers($this->syntax);
         }
 
-        // DEBUG
-        Log::info("**** RULES ****");
-        foreach ($this->syntax->getRules() as $syntaxRule) {
-            Log::info("Rule: {$syntaxRule->getName()} ({$rule->getNodeId()})");
-            $syntaxRule->getSyntax()->print();
-        }
+        // $this->printSyntax($rule);
 
-        Log::info("");
-        Log::info("**** NODES ****");
-        foreach ($this->syntax->getNodes() as $syntaxNode) {
-            Log::info("Node: {$syntaxNode->getNodeId()}");
-            $syntaxNode->getSyntax()->print();
-        }
     }
 
     private function computeNextSyntax(): void
@@ -110,7 +99,35 @@ class BaseGrammar extends Grammar
             }
         }
 
-        // DEBUG
+        // $this->printNextSyntax();
+
+    }
+
+    /**
+     * @param BaseRule|\ItiCps\IGrammar\Model\Rule $rule
+     * @return void
+     */
+    public function printSyntax(BaseRule|\ItiCps\IGrammar\Model\Rule $rule): void
+    {
+        Log::info("**** RULES ****");
+        foreach ($this->syntax->getRules() as $syntaxRule) {
+            Log::info("Rule: {$syntaxRule->getName()} ({$rule->getNodeId()})");
+            $syntaxRule->getSyntax()->print();
+        }
+
+        Log::info("");
+        Log::info("**** NODES ****");
+        foreach ($this->syntax->getNodes() as $syntaxNode) {
+            Log::info("Node: {$syntaxNode->getNodeId()}");
+            $syntaxNode->getSyntax()->print();
+        }
+    }
+
+    /**
+     * @return void
+     */
+    public function printNextSyntax(): void
+    {
         Log::info("**** RULES ****");
         foreach ($this->syntax->getRules() as $syntaxRule) {
             Log::info("Rule: {$syntaxRule->getName()}");

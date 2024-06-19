@@ -7,6 +7,7 @@ use ItiCps\Code\Facades\CodeFactory;
 use ItiCps\Code\Php\PhpMethod;
 use ItiCps\IGrammar\Grammar\BaseRule;
 use ItiCps\Support\Facades\Config;
+use ItiCps\Support\Facades\Log;
 use ItiCps\Utilities\Str;
 
 class PhpRule extends BaseRule
@@ -24,7 +25,7 @@ class PhpRule extends BaseRule
     {
         $type = parent::getType();
 
-        return (!$this->hasBuiltInType()) ? $this->identToType($type) : $type;
+        return (!$this->hasBuiltInType()) ? PhpHelper::identToType($type) : $type;
     }
 
     public function addConstant(TextBlock $text): void
@@ -80,7 +81,7 @@ class PhpRule extends BaseRule
      */
     public function addParseMethod(TextBlock $code): void
     {
-        $nodeVar = "_" . lcfirst($this->getType());
+        $nodeVar = $this->getRuleVariable();
 
         /** @var PhpMethod $method */
         $method = $code->addMethod("parse{$this->getName()}");
@@ -124,13 +125,11 @@ class PhpRule extends BaseRule
 
             /** @var TextBlock $footer */
             $footer = CodeFactory::createTextBlock();
-            $footer->addEmptyLine();
             $footer->addText("\$this->endRule({$ruleConst}, {$objectStr}, \"{$typeName}\", {$freshObject});");
 
             $method->getFooter()->prependContents($footer);
         }
 
-        $method->addCommentLine("*** RULE {$this->getNodeId()} ***");
         $this->getChild()->addElementCode($method, $nodeVar);
 
     }
@@ -140,7 +139,7 @@ class PhpRule extends BaseRule
         return "Rules::" . strtoupper(parent::getName());
     }
 
-    private function hasBuiltInType(): bool
+    public function hasBuiltInType(): bool
     {
         return in_array(parent::getType(), self::builtInTypes);
     }
@@ -158,7 +157,11 @@ class PhpRule extends BaseRule
                 switch ($this->getType()) {
                     case "float":
                     case "int":
-                        $initValue = "{$this->getAlias()}::{$defaultValue}";
+                        if ($this->getAlias()) {
+                            $initValue = "{$this->getAlias()}::{$defaultValue}";
+                        } else {
+                            Log::critical("Error in rule '{$this->getName()}'. int|float default values require alias!");
+                        }
                         break;
                     case "bool":
                         if ($this->getAlias()) {
@@ -185,5 +188,13 @@ class PhpRule extends BaseRule
         }
 
         return $initValue;
+    }
+
+    /**
+     * @return string
+     */
+    public function getRuleVariable(): string
+    {
+        return PhpHelper::identToVar($this->getType());
     }
 }

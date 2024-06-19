@@ -17,7 +17,7 @@ class PhpIdentifier extends BaseIdentifier implements PhpCodeInterface
 
     public function getValue(): string
     {
-        return $this->identToType(parent::getValue());
+        return PhpHelper::identToType(parent::getValue());
     }
 
     public function addElementCode(TextBlock $code, string $nodeVar): void
@@ -25,13 +25,15 @@ class PhpIdentifier extends BaseIdentifier implements PhpCodeInterface
         /** @var PhpRule $rule */
         $rule = $this->getGrammar()->findInRules($this->getValue());
 
-        $code->addCommentLine("*** IDENTIFIER {$this->getNodeId()} ***");
+        $varName = PhpHelper::identToVar(parent::getName());
         if ($rule->isReference()) {
             $code->addSentence("\$this->parse{$this->getValue()}(\${$nodeVar})");
         } elseif ($this->getName()) {
-            $code->addSentence("\$_". parent::getName() ." = \$this->parse{$this->getValue()}()");
+            $code->addSentence("\${$varName} = \$this->parse{$this->getValue()}()");
+            PhpHelper::addAssignCode($code, $this->getGrammar()->getCurrentRule(), $this);
         } else {
             $code->addSentence("\$this->parse{$this->getValue()}()");
         }
+        $code->addNewLine();
     }
 }

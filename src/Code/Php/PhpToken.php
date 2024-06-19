@@ -22,8 +22,11 @@ class PhpToken extends BaseToken implements PhpCodeInterface
 
     public function addElementCode(TextBlock $code, string $nodeVar): void
     {
-        $code->addCommentLine("*** TOKEN {$this->getNodeId()} ***");
-        $code->addSentence("\$_" . parent::getName() . " = \$stream->expect({$this->getTokenConstant()})->getValue()");
+        $varName = PhpHelper::identToVar(parent::getName());
+
+        $code->addSentence("\${$varName} = \$stream->expect({$this->getTokenConstant()})->getValue()");
+        PhpHelper::addAssignCode($code, $this->getGrammar()->getCurrentRule(), $this);
+        $code->addNewLine();
     }
 
 }

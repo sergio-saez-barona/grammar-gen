@@ -7,12 +7,18 @@ use ItiCps\IGrammar\Grammar\BaseGrammar;
 
 class PhpGrammar extends BaseGrammar
 {
+    private ?PhpRule $currentRule = null;
 
     function __construct()
     {
         parent::__construct();
 
         app()->instance("grammar", $this);
+    }
+
+    public function getCurrentRule(): ?PhpRule
+    {
+        return $this->currentRule;
     }
 
     public function addMainRule(TextBlock $code): void
@@ -65,13 +71,18 @@ class PhpGrammar extends BaseGrammar
 
         /** @var PhpRule $rule */
         foreach ($this->getRules() as $rule) {
+            $this->currentRule = $rule;
             $rule->addAccessMethod($code);
         }
 
         $code->addCommentLineSep("PARSER RULES", 40);
 
         foreach ($this->getRules() as $rule) {
+            $this->currentRule = $rule;
             $rule->addParseMethod($code);
         }
+
+        // Just in case
+        $this->currentRule = null;
     }
 }

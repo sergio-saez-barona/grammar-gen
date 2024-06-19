@@ -2,8 +2,6 @@
 
 namespace ItiCps\IGrammar\Code\Php;
 
-use ItiCps\Utilities\Str;
-
 trait PhpElementTrait
 {
     public function getGrammar() : PhpGrammar
@@ -13,11 +11,7 @@ trait PhpElementTrait
 
     public function getName(): string
     {
-        return $this->identToType(parent::getName());
+        return PhpHelper::identToType(parent::getName());
     }
 
-    private function identToType(string $ident): string
-    {
-        return Str::studly(str_replace("_", " ", $ident));
-    }
 }

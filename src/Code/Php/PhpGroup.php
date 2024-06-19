@@ -16,7 +16,6 @@ class PhpGroup extends BaseGroup implements PhpCodeInterface
 
     public function addElementCode(TextBlock $code, string $nodeVar): void
     {
-        $code->addCommentLine("*** GROUP {$this->getNodeId()} ***");
         $this->getChild()->addElementCode($code, $nodeVar);
     }
 }
