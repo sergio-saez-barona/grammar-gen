@@ -22,12 +22,21 @@ trait TypeItemOperations
     /* Derived methods */
 
     /**
+     * Returns reference #firstValue
+     * @return ValueItem
+     */
+    public function getFirstValue(): ValueItem
+    {
+        return array_values($this->getValueItems())[0];
+    }
+
+    /**
      * Returns attribute #multipleValues
      * @return bool
      */
     public function hasMultipleValues(): bool
     {
-        return ($this->getValueItems()) > 0;
+        return count($this->getValueItems()) > 1;
     }
 
     /* Operations */
@@ -62,7 +71,7 @@ trait TypeItemOperations
     /**
      * Operation mergeTypeItem
      */
-    public function mergeTypeItem(TypeItem $item): void
+    public function mergeTypeItem(TypeItem $item, string $ownerId): void
     {
         foreach ($item->getValueItems() as $newValueItem) {
             $valueItem = $this->findInValueItems($newValueItem->getValue());
@@ -70,7 +79,7 @@ trait TypeItemOperations
                 $valueItem = ValueItem::createValue($newValueItem->getValue());
                 $this->addToValueItems($valueItem);
             }
-            $valueItem->mergeValueItem($newValueItem);
+            $valueItem->mergeValueItem($newValueItem, $ownerId);
         }
     }
 

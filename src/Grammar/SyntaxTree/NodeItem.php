@@ -35,6 +35,13 @@ class NodeItem
      */
     private string $nodeId_ = "";
 
+    /* References */
+
+    /**
+     * Reference #syntax_ of type #SyntaxItem (cardinality 0,1)
+     * @var SyntaxItem|null $syntax_
+     */
+    private ?SyntaxItem $syntax_ = null;
 
     /* -- Methods -- */
 
@@ -51,6 +58,13 @@ class NodeItem
      */
     function cleanup(): void
     {
+        /* Cleaning Up references */
+
+        if ($this->syntax_) {
+            $this->syntax_->cleanup();
+            $this->syntax_ = null;
+        }
+
     }
 
     /**
@@ -80,6 +94,33 @@ class NodeItem
     public function setNodeId($valNodeId): void
     {
         $this->nodeId_ = $valNodeId;
+    }
+
+    /* Reference management methods */
+
+    /**
+     * It returns the reference #syntax_
+     * @return SyntaxItem|null
+     */
+    function getSyntax(): ?SyntaxItem
+    {
+        return $this->syntax_;
+    }
+
+    /**
+     * It sets a new value for reference #syntax_
+     */
+    function setSyntax(SyntaxItem $refSyntax): void
+    {
+        $this->syntax_ = $refSyntax;
+    }
+
+    /**
+     * It unsets the current value for reference #syntax_
+     */
+    function unsetSyntax(): void
+    {
+        $this->syntax_ = null;
     }
 
 }

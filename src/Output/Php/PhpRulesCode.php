@@ -15,7 +15,7 @@ class PhpRulesCode extends PhpClassCode
 
     public function generate(Directory $directory, string $namespace): void
     {
-        parent::init($directory, $namespace, true);
+        parent::init($directory, $namespace, false);
 
         $this->addRules();
     }

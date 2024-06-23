@@ -24,9 +24,8 @@ class PhpToken extends BaseToken implements PhpCodeInterface
     {
         $varName = PhpHelper::identToVar(parent::getName());
 
-        $code->addSentence("\${$varName} = \$stream->expect({$this->getTokenConstant()})->getValue()");
+        $code->addSentence("\${$varName} = \$stream->expect({$this->getTokenConstant()})->value");
         PhpHelper::addAssignCode($code, $this->getGrammar()->getCurrentRule(), $this);
-        $code->addNewLine();
     }
 
 }

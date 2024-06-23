@@ -5,7 +5,7 @@ namespace ItiCps\IGrammar\Grammar;
 use ItiCps\IGrammar\Contracts\GrammarElementInterface;
 use ItiCps\IGrammar\Grammar\SyntaxTree\NextItem;
 use ItiCps\IGrammar\Grammar\SyntaxTree\SyntaxItem;
-use ItiCps\IGrammar\Grammar\SyntaxTree\SyntaxNode;
+use ItiCps\IGrammar\Grammar\SyntaxTree\SyntaxTreeNode;
 
 trait BaseElementTrait
 {
@@ -16,8 +16,8 @@ trait BaseElementTrait
 
     public function addNode(SyntaxItem $syntaxItem): void
     {
-        $node = SyntaxNode::createNode($this->getNodeId(), $syntaxItem);
-        $this->getGrammar()->getSyntax()->addToNodes($node);
+        $node = SyntaxTreeNode::createNode($this->getNodeId(), $syntaxItem);
+        $this->getGrammar()->getSyntaxTree()->addToNodes($node);
     }
 
     /**

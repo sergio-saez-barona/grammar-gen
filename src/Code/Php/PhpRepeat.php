@@ -16,9 +16,7 @@ class PhpRepeat extends BaseRepeat implements PhpCodeInterface
 
     public function addElementCode(TextBlock $code, string $nodeVar): void
     {
-        $code->addCommentLine("*** REPEAT {$this->getNodeId()} ***");
-
-        $cond = "/* TODO */";
+        $cond = PhpCondition::getSyntaxCondition($this->getConditionSyntaxItem());
         if ($this->getMin() == 0) {
             $loop = $code->addWhile($cond);
         } else {

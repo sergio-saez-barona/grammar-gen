@@ -10,4 +10,6 @@ interface GrammarElementInterface
     public function computeSyntaxItem(): SyntaxItem;
 
     public function computeNextItem(NextItem $selfItem): void;
+
+    public function resolveConflicts(): void;
 }

@@ -3,43 +3,69 @@
 namespace ItiCps\IGrammar\Grammar;
 
 use ItiCps\IGrammar\Grammar\SyntaxTree\NextItem;
+use ItiCps\IGrammar\Grammar\SyntaxTree\SyntaxItem;
+use ItiCps\IGrammar\Grammar\SyntaxTree\SyntaxTreeNode;
 use ItiCps\IGrammar\Grammar\SyntaxTree\SyntaxTree;
+use ItiCps\IGrammar\Grammar\SyntaxTree\TokenType;
 use ItiCps\IGrammar\Model\Grammar;
-use ItiCps\IGrammar\Model\SyntaxItem;
+use ItiCps\IGrammar\DOM\EBNFGrammar;
+use ItiCps\Support\Facades\Config;
 use ItiCps\Support\Facades\Log;
 
 class BaseGrammar extends Grammar
 {
-    private SyntaxTree $syntax;
+    private EBNFGrammar $textGrammar;
+    private SyntaxTree $syntaxTree;
+    protected ?BaseRule $currentRule = null;
 
-    /** @var SyntaxItem[] $rules */
-    private array $rules;
+    private int $maxK;
 
     function __construct()
     {
         parent::__construct();
 
-        $this->syntax = SyntaxTree::create();
+        $this->syntaxTree = SyntaxTree::create();
+        $this->maxK = Config::get("code.options.max-k");
+    }
+
+    public function getCurrentRule(): ?BaseRule
+    {
+        return $this->currentRule;
+    }
+
+    public function getTextGrammar(): EBNFGrammar
+    {
+        return $this->textGrammar;
+    }
+
+    public function setTextGrammar(EBNFGrammar $textGrammar): void
+    {
+        $this->textGrammar = $textGrammar;
     }
 
     public function getFirstRule(): ?BaseRule
     {
-        $rules = $this->getRules();
-        return reset($rules);
+        return array_values($this->getRules())[0];
+    }
+
+    public function getMaxK(): int
+    {
+        return $this->maxK;
     }
 
     /**
      * @return SyntaxTree
      */
-    public function getSyntax(): SyntaxTree
+    public function getSyntaxTree(): SyntaxTree
     {
-        return $this->syntax;
+        return $this->syntaxTree;
     }
 
     public function computeSyntax(): void
     {
         $this->computeItemSyntax();
         $this->computeNextSyntax();
+        $this->resolveConflicts();
     }
 
     /**
@@ -49,20 +75,17 @@ class BaseGrammar extends Grammar
     {
         /** @var BaseRule $rule */
         foreach ($this->getRules() as $rule) {
-            if (!$this->syntax->findInRules($rule->getName())) {
-                // Log::info("Computing syntax of rule '{$rule->getName()}'");
+            if (!$this->syntaxTree->findInRules($rule->getName())) {
                 $rule->computeSyntaxItem();
-            // } else {
-                // Log::info("Syntax of rule '{$rule->getName()}' already computed");
             }
         }
 
         // Resolve pending nodes
-        foreach ($this->syntax->getNodes() as $syntaxNode) {
-            $syntaxNode->getSyntax()->resolveIdentifiers($this->syntax);
+        foreach ($this->syntaxTree->getNodes() as $syntaxNode) {
+            $syntaxNode->getSyntax()->resolveIdentifiers($this->syntaxTree, $syntaxNode->getNodeId());
         }
 
-        // $this->printSyntax($rule);
+        // $this->printSyntax();
 
     }
 
@@ -77,21 +100,21 @@ class BaseGrammar extends Grammar
                 $firstRule = false;
                 $nextItem->addReference("EOF");
             }
-            $this->syntax->addToNextItems($nextItem);
+            $this->syntaxTree->addToNextItems($nextItem);
         }
 
         foreach ($this->getRules() as $rule) {
             // Create rule next item
-            $nextItem = $this->syntax->findInNextItems($rule->getNodeId());
+            $nextItem = $this->syntaxTree->findInNextItems($rule->getNodeId());
             // Say the rule that computes its child's next item
             $rule->computeNextItem($nextItem);
         }
 
         // Resolve pending aliases
-        foreach ($this->syntax->getNextItems() as $nextItem) {
+        foreach ($this->syntaxTree->getNextItems() as $nextItem) {
             $aliases_l = $nextItem->getAliases();
             foreach ($aliases_l as $alias) {
-                $ruleNextItem = $this->syntax->findInNextItems($alias->getNodeId());
+                $ruleNextItem = $this->syntaxTree->findInNextItems($alias->getNodeId());
                 foreach ($ruleNextItem->getReferences() as $reference) {
                     $nextItem->addReference($reference->getNodeId());
                 }
@@ -99,25 +122,46 @@ class BaseGrammar extends Grammar
             }
         }
 
+        // Add EOF next item
+        $eofItem = SyntaxItem::create();
+        $eofItem->addToken(TokenType::EOF, "EOF", "EOF");
+
+        $eofNode = SyntaxTreeNode::createNode("EOF", $eofItem);
+        $this->syntaxTree->addToNodes($eofNode);
+
+        $eofNext = NextItem::createNext("EOF");
+        $eofNext->setSyntax($eofItem);
+        $this->syntaxTree->addToNextItems($eofNext);
+
         // $this->printNextSyntax();
 
     }
 
+    public function resolveConflicts(): void
+    {
+        /** @var BaseRule $rule */
+        foreach ($this->getRules() as $rule) {
+            $this->currentRule = $rule;
+            // Say the rule that computes its child's next item
+            $rule->resolveConflicts();
+        }
+        $this->currentRule = null;
+    }
+
     /**
-     * @param BaseRule|\ItiCps\IGrammar\Model\Rule $rule
      * @return void
      */
-    public function printSyntax(BaseRule|\ItiCps\IGrammar\Model\Rule $rule): void
+    public function printSyntax(): void
     {
         Log::info("**** RULES ****");
-        foreach ($this->syntax->getRules() as $syntaxRule) {
-            Log::info("Rule: {$syntaxRule->getName()} ({$rule->getNodeId()})");
+        foreach ($this->syntaxTree->getRules() as $syntaxRule) {
+            Log::info("Rule: {$syntaxRule->getName()} ({$syntaxRule->getNodeId()})");
             $syntaxRule->getSyntax()->print();
         }
 
         Log::info("");
         Log::info("**** NODES ****");
-        foreach ($this->syntax->getNodes() as $syntaxNode) {
+        foreach ($this->syntaxTree->getNodes() as $syntaxNode) {
             Log::info("Node: {$syntaxNode->getNodeId()}");
             $syntaxNode->getSyntax()->print();
         }
@@ -129,16 +173,16 @@ class BaseGrammar extends Grammar
     public function printNextSyntax(): void
     {
         Log::info("**** RULES ****");
-        foreach ($this->syntax->getRules() as $syntaxRule) {
+        foreach ($this->syntaxTree->getRules() as $syntaxRule) {
             Log::info("Rule: {$syntaxRule->getName()}");
-            $this->syntax->findInNextItems($syntaxRule->getNodeId())->print();
+            $this->syntaxTree->findInNextItems($syntaxRule->getNodeId())->print();
         }
 
         Log::info("");
         Log::info("**** NODES ****");
-        foreach ($this->syntax->getNodes() as $syntaxNode) {
+        foreach ($this->syntaxTree->getNodes() as $syntaxNode) {
             Log::info("Node: {$syntaxNode->getNodeId()}");
-            $this->syntax->findInNextItems($syntaxNode->getNodeId())->print();
+            $this->syntaxTree->findInNextItems($syntaxNode->getNodeId())->print();
         }
     }
 }

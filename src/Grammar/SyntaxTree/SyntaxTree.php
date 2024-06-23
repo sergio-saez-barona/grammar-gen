@@ -24,6 +24,8 @@ use ItiCps\Support\Facades\Log;
  */
 class SyntaxTree
 {
+    use SyntaxTreeOperations;
+
 
     /* References */
 
@@ -33,8 +35,8 @@ class SyntaxTree
      */
     private array $rules_ = [];
     /**
-     * List of references #nodes_ of type #SyntaxNode (cardinality 0..*)
-     * @var SyntaxNode[] $nodes_
+     * List of references #nodes_ of type #SyntaxTreeNode (cardinality 0..*)
+     * @var SyntaxTreeNode[] $nodes_
      */
     private array $nodes_ = [];
     /**
@@ -69,8 +71,8 @@ class SyntaxTree
         }
 
         if (!empty($this->nodes_)) {
-            foreach ($this->nodes_ as $elemSyntaxNode) {
-                $elemSyntaxNode->cleanup();
+            foreach ($this->nodes_ as $elemSyntaxTreeNode) {
+                $elemSyntaxTreeNode->cleanup();
             }
 
             $this->nodes_ = [];
@@ -146,7 +148,7 @@ class SyntaxTree
 
     /**
      * It returns the map of references contained in #nodes_
-     * @return SyntaxNode[]
+     * @return SyntaxTreeNode[]
      */
     function getNodes(): array
     {
@@ -154,37 +156,37 @@ class SyntaxTree
     }
 
     /**
-     * It returns a given reference of type #SyntaxNode contained in #nodes_, null otherwise
-     * @return SyntaxNode|null
+     * It returns a given reference of type #SyntaxTreeNode contained in #nodes_, null otherwise
+     * @return SyntaxTreeNode|null
      */
-    function findInNodes(string $syntaxNodeNodeId): ?SyntaxNode
+    function findInNodes(string $syntaxTreeNodeNodeId): ?SyntaxTreeNode
     {
-        if (array_key_exists($syntaxNodeNodeId, $this->nodes_)) {
-            return $this->nodes_[$syntaxNodeNodeId];
+        if (array_key_exists($syntaxTreeNodeNodeId, $this->nodes_)) {
+            return $this->nodes_[$syntaxTreeNodeNodeId];
         } else {
             return null;
         }
     }
 
     /**
-     * It adds a new reference of type #SyntaxNode to the map contained in #nodes_
+     * It adds a new reference of type #SyntaxTreeNode to the map contained in #nodes_
      */
-    function addToNodes(SyntaxNode $syntaxNode, string $key = ''): void
+    function addToNodes(SyntaxTreeNode $syntaxTreeNode, string $key = ''): void
     {
         if ($key === "") {
-            $this->nodes_[$syntaxNode->getNodeId()] = $syntaxNode;
+            $this->nodes_[$syntaxTreeNode->getNodeId()] = $syntaxTreeNode;
         } else {
-            $this->nodes_[$key] = $syntaxNode;
+            $this->nodes_[$key] = $syntaxTreeNode;
         }
     }
 
     /**
      * It removes an existing reference from the map contained in #nodes_
      */
-    function removeFromNodes(SyntaxNode $syntaxNode, string $key = ''): void
+    function removeFromNodes(SyntaxTreeNode $syntaxTreeNode, string $key = ''): void
     {
         if ($key === "") {
-            unset($this->nodes_[$syntaxNode->getNodeId()]);
+            unset($this->nodes_[$syntaxTreeNode->getNodeId()]);
         } else {
             unset($this->nodes_[$key]);
         }

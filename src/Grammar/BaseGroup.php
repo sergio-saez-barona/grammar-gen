@@ -19,8 +19,13 @@ class BaseGroup extends Group implements GrammarElementInterface
     {
         /** @var GrammarElementInterface $child */
         $child = $this->getChild();
-        // Syntax pass through
-        $syntaxItem = $child->computeSyntaxItem();
+        $childSyntax = $child->computeSyntaxItem();
+
+        $syntaxItem = SyntaxItem::create();
+        $syntaxItem->mergeSyntaxItem($childSyntax, $this->getNodeId());
+
+        // Resolve identifiers
+        $syntaxItem->resolveIdentifiers($this->getGrammar()->getSyntaxTree(), $this->getNodeId());
 
         $this->addNode($syntaxItem);
 
@@ -29,11 +34,18 @@ class BaseGroup extends Group implements GrammarElementInterface
 
     public function computeNextItem(NextItem $selfItem): void
     {
-        $this->getGrammar()->getSyntax()->addToNextItems($selfItem);
+        $this->getGrammar()->getSyntaxTree()->addToNextItems($selfItem);
 
         /** @var GrammarElementInterface $child */
         $child = $this->getChild();
         $this->createChildNextItem($child, $selfItem);
+    }
+
+    public function resolveConflicts(): void
+    {
+        /** @var GrammarElementInterface $child */
+        $child = $this->getChild();
+        $child->resolveConflicts();
     }
 
 }

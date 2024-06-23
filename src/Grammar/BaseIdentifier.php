@@ -26,7 +26,7 @@ class BaseIdentifier extends Identifier implements GrammarElementInterface
 
         $this->addNode($syntaxItem);
 
-        $syntaxRule = $this->getGrammar()->getSyntax()->findInRules($this->getValue());
+        $syntaxRule = $this->getGrammar()->getSyntaxTree()->findInRules($this->getValue());
         if (is_null($syntaxRule)) {
             /** @var BaseRule $rule */
             $rule = $this->getGrammar()->findInRules($this->getValue());
@@ -39,17 +39,19 @@ class BaseIdentifier extends Identifier implements GrammarElementInterface
     public function computeNextItem(NextItem $selfItem): void
     {
         $grammar = $this->getGrammar();
-        $syntax = $grammar->getSyntax();
+        $syntax = $grammar->getSyntaxTree();
         $syntax->addToNextItems($selfItem);
 
         // Find referred rule
         $rule = $grammar->findInRules($this->getValue());
 
-        // Log::info("Identifier '{$this->getValue()}' ({$this->getNodeId()}) -> " .
-        //    "Rule '{$rule->getName()}' ({$rule->getNodeId()})");
-
         // Update next item of that rule
         $syntax->findInNextItems($rule->getNodeId())->mergeNextItem($selfItem);
+    }
+
+    public function resolveConflicts(): void
+    {
+        // Nothing to do
     }
 
 }

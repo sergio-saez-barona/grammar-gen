@@ -19,7 +19,7 @@ class PhpSymbol extends BaseSymbol implements PhpCodeInterface
     public function addElementCode(TextBlock $code, string $nodeVar): void
     {
         $code->addSentence("\$stream->expect(Token::SYMBOL, '{$this->getValue()}')");
-        $code->addNewLine();
+        PhpHelper::addNameCode($code, $this->getGrammar()->getCurrentRule(), $this);
     }
 
 }

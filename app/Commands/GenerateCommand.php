@@ -8,6 +8,7 @@ use App\Console;
 use ItiCps\IGrammar\DOM\SyntaxGrammar;
 use ItiCps\IGrammar\Grammar\BaseGrammar;
 use ItiCps\IGrammar\Output\CodeBuilder;
+use ItiCps\IGrammar\Output\ebnf\EBNFGrammar;
 use ItiCps\IGrammar\Output\Php\PhpBuilderCode;
 use ItiCps\IGrammar\Syntax\SyntaxTable;
 use ItiCps\Console\Flag;
@@ -108,9 +109,6 @@ class GenerateCommand extends IGrammarCommand
         $grammarfile = $args[0];
 
         $dom = $this->parseGrammar($grammarfile);
-
-        // $syntax = new SyntaxTable($dom);
-        // $syntax->computeSyntax();
 
         $languageSupport = $this->langs[$this->config->get("lang")];
 

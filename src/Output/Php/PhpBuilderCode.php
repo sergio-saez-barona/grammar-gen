@@ -11,9 +11,9 @@ use ItiCps\Code\Facades\CodeFactory;
 use ItiCps\Code\Php\PhpClass;
 use ItiCps\Code\Php\PhpMethod;
 use ItiCps\IGrammar\Grammar\BaseGrammar;
-use ItiCps\IGrammar\Output\ebnf\ParserGrammar;
 use ItiCps\Support\Facades\Config;
 use ItiCps\Support\Facades\Log;
+use ItiCps\IGrammar\DOM\EBNFGrammar;
 
 class PhpBuilderCode
 {
@@ -47,7 +47,7 @@ class PhpBuilderCode
 
         // This regenerates the EBNF grammar in text format
         // Used for commentaries
-        $parserGrammar = new ParserGrammar($dom);
+        $parserGrammar = new EBNFGrammar($dom);
         $parserGrammar->process();
 
         $rootDirectory = CodeFactory::create("directory", $this->outputDir);

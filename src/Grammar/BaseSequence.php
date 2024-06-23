@@ -28,10 +28,10 @@ class BaseSequence extends Sequence implements GrammarElementInterface
 
         // Merge required children to build parent syntax
         $syntaxItem = SyntaxItem::create();
-        foreach ($childrenSyntax as $child) {
-            $syntaxItem->mergeSyntaxItem($child);
+        foreach ($childrenSyntax as $childSyntax) {
+            $syntaxItem->mergeSyntaxItem($childSyntax, $this->getNodeId());
             // If one child is not empty, then the sequence is not empty
-            $syntaxItem->setEmpty($child->hasEmpty());
+            $syntaxItem->setEmpty($childSyntax->hasEmpty());
 
             if (!$syntaxItem->hasEmpty()) {
                 break;
@@ -39,7 +39,7 @@ class BaseSequence extends Sequence implements GrammarElementInterface
         }
 
         // Resolve identifiers
-        $syntaxItem->resolveIdentifiers($this->getGrammar()->getSyntax());
+        $syntaxItem->resolveIdentifiers($this->getGrammar()->getSyntaxTree(), $this->getNodeId());
 
         $this->addNode($syntaxItem);
 
@@ -48,7 +48,7 @@ class BaseSequence extends Sequence implements GrammarElementInterface
 
     public function computeNextItem(NextItem $selfItem): void
     {
-        $this->getGrammar()->getSyntax()->addToNextItems($selfItem);
+        $this->getGrammar()->getSyntaxTree()->addToNextItems($selfItem);
 
         $lastItem = null;
         $lastChild = null;
@@ -69,4 +69,13 @@ class BaseSequence extends Sequence implements GrammarElementInterface
         $lastItem->mergeNextItem($selfItem);
         $lastChild->computeNextItem($lastItem);
     }
+
+    public function resolveConflicts(): void
+    {
+        /** @var GrammarElementInterface $child */
+        foreach ($this->getChildren() as $child) {
+            $child->resolveConflicts();
+        }
+    }
+
 }

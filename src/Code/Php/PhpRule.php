@@ -30,7 +30,7 @@ class PhpRule extends BaseRule
 
     public function addConstant(TextBlock $text): void
     {
-        $text->addConst($this->getName())->setValue("\"{$this->getName()}\"");
+        $text->addConst(parent::getName())->setValue("\"{$this->getName()}\"");
     }
 
     /**
@@ -40,8 +40,8 @@ class PhpRule extends BaseRule
      */
     public function addMember(TextBlock $code): void
     {
-        if ($this->getVarname()) {
-            $code->addSentence("private {$this->getType()} \${$this->getVarname()}");
+        if ($this->getVarname() && !$this->hasBuiltInType()) {
+            $code->addSentence("private ?{$this->getType()} \${$this->getVarname()} = null");
         }
     }
 
@@ -52,12 +52,18 @@ class PhpRule extends BaseRule
      */
     public function addAccessMethod(TextBlock $code): void
     {
-        if ($this->getVarname()) {
+        if ($this->getVarname() && !$this->hasBuiltInType()) {
             /** @var PhpMethod $method */
             $method = $code->addMethod("get" . Str::ucfirst($this->getVarname()));
-            $method->setReturn($this->getType());
+            $method->setReturn("?{$this->getType()}");
             $method->setVisibility("public");
             $method->addSentence("return \$this->{$this->getVarname()}");
+
+            /** @var PhpMethod $method */
+            $method = $code->addMethod("set" . Str::ucfirst($this->getVarname()));
+            $method->setVisibility("protected");
+            $method->addParameter("_{$this->getVarname()}", $this->getType());
+            $method->addSentence("\$this->{$this->getVarname()} = \$_{$this->getVarname()}");
         }
     }
 
@@ -69,8 +75,11 @@ class PhpRule extends BaseRule
      */
     public function addImport(array &$types, string $modelNS): void
     {
-        if (!$this->isReference() && !$this->hasBuiltInType()) {
+        if (!$this->hasBuiltInType()) {
             $types[$this->getType()] = "use {$modelNS}\\{$this->getType()}";
+        } elseif ($this->getAlias()) {
+            $alias = PhpHelper::identToType($this->getAlias());
+            $types[$alias] = "use {$modelNS}\\{$alias}";
         }
     }
 
@@ -82,6 +91,9 @@ class PhpRule extends BaseRule
     public function addParseMethod(TextBlock $code): void
     {
         $nodeVar = $this->getRuleVariable();
+
+        $text = "@rule:\n" . $this->getGrammar()->getTextGrammar()?->getRuleText(parent::getName());
+        $code->addCommentBlock($text);
 
         /** @var PhpMethod $method */
         $method = $code->addMethod("parse{$this->getName()}");
@@ -125,6 +137,7 @@ class PhpRule extends BaseRule
 
             /** @var TextBlock $footer */
             $footer = CodeFactory::createTextBlock();
+            $footer->addNewLine();
             $footer->addText("\$this->endRule({$ruleConst}, {$objectStr}, \"{$typeName}\", {$freshObject});");
 
             $method->getFooter()->prependContents($footer);
@@ -158,21 +171,21 @@ class PhpRule extends BaseRule
                     case "float":
                     case "int":
                         if ($this->getAlias()) {
-                            $initValue = "{$this->getAlias()}::{$defaultValue}";
+                            $initValue = PhpHelper::identToType($this->getAlias()) . "::{$defaultValue}";
                         } else {
                             Log::critical("Error in rule '{$this->getName()}'. int|float default values require alias!");
                         }
                         break;
                     case "bool":
                         if ($this->getAlias()) {
-                            $initValue = "{$this->getAlias()}::{$defaultValue}";
+                            $initValue = PhpHelper::identToType($this->getAlias()) . "::{$defaultValue}";
                         } elseif (in_array($this->getDefault(), ["true", "false"])) {
                             $initValue = $this->getDefault();
                         }
                         break;
                     case "string":
                         if ($this->getAlias()) {
-                            $initValue = "{$this->getAlias()}::{$defaultValue}";
+                            $initValue = PhpHelper::identToType($this->getAlias()) . "::{$defaultValue}";
                         } else {
                             $initValue = "\"{$this->getDefault()}\"";
                         }
@@ -195,6 +208,10 @@ class PhpRule extends BaseRule
      */
     public function getRuleVariable(): string
     {
-        return PhpHelper::identToVar($this->getType());
+        if ($this->hasBuiltInType()) {
+            return PhpHelper::identToVar($this->getName());
+        } else {
+            return PhpHelper::identToVar($this->getType());
+        }
     }
 }

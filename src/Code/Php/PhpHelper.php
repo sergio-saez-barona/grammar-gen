@@ -3,7 +3,11 @@
 namespace ItiCps\IGrammar\Code\Php;
 
 use ItiCps\Code\Core\TextBlock;
+use ItiCps\IGrammar\Grammar\SyntaxTree\TokenType;
+use ItiCps\IGrammar\Grammar\SyntaxTree\TypeItem;
+use ItiCps\IGrammar\Grammar\SyntaxTree\ValueItem;
 use ItiCps\IGrammar\Model\SyntaxItem;
+use ItiCps\Support\Facades\Log;
 use ItiCps\Utilities\Str;
 
 class PhpHelper
@@ -58,7 +62,7 @@ class PhpHelper
     public static function addAssignCode(TextBlock $code, PhpRule $rule, SyntaxItem $item): void
     {
         $name = $item->getName();
-        if ($name && !$rule->hasBuiltInType()) {
+        if ($name && !$rule->hasBuiltInType() && !$rule->isImplicit()) {
             $varName = self::identToVar($name);
             if ($item->isMultiple()) {
                 if ($item->getCheck()) {
@@ -66,7 +70,7 @@ class PhpHelper
                     $cond = "!is_null(\${$rule->getRuleVariable()}->findIn" .
                         self::identToMemberSuffix(self::nameToPlural($name)) . "(\${$varName}->get{$index}()))";
                     $then = $code->addIf($cond);
-                    $then->addText("\$this->uniquenessError(\${$varName}, \"" . self::nameToPlural($name) . "\", \${$varName}->get{$index}());");
+                    $then->addText("\$this->uniquenessError(\${$varName}, \"" . self::nameToPlural(lcfirst($name)) . "\", \${$varName}->get{$index}());");
                 }
                 $methodName = "addTo" . self::identToMemberSuffix(self::nameToPlural($name));
             } else {
@@ -75,6 +79,37 @@ class PhpHelper
 
             $codeText = "\${$rule->getRuleVariable()}->{$methodName}(\${$varName})";
             $code->addSentence($codeText);
+        }
+    }
+
+    public static function addNameCode(TextBlock $code, PhpRule $rule, SyntaxItem $item): void
+    {
+        $name = $item->getName();
+        if ($name && $rule->hasBuiltInType()) {
+            $varName = $rule->getRuleVariable();
+
+            switch ($rule->getType()) {
+                case "int":
+                    if ($rule->getAlias()) {
+                        $nameValue = self::identToType($name);
+                        $code->addSentence("\${$varName} = " .
+                            PhpHelper::identToType($rule->getAlias()) . "::{$nameValue}");
+                    }
+                    break;
+                case "bool":
+                    $nameValue = $name;
+                    if ($rule->getAlias()) {
+                        $nameValue = self::identToType($name);
+                        $code->addSentence("\${$varName} = " .
+                            PhpHelper::identToType($rule->getAlias()) . "::{$nameValue}");
+                    } elseif (in_array($nameValue, ["true", "false"])) {
+                        $code->addSentence("\${$varName} = {$nameValue}");
+                    }
+                    break;
+                default:
+                    Log::error("Not implemented type '{$rule->getType()}'");
+                    $code->addText("// {$rule->getType()}");
+            }
         }
     }
 
@@ -113,6 +148,39 @@ class PhpHelper
         }
 
         return $name;
+    }
+
+    public static function convertType(TypeItem $typeItem): string
+    {
+        return match ($typeItem->getType()) {
+            TokenType::Keyword => "Token::IDENT",
+            TokenType::Symbol => "Token::SYMBOL",
+            TokenType::Token => "Token::TOKENID",
+            default => "<Type::{$typeItem->getType()}>",
+        };
+    }
+
+    public static function convertValue(TypeItem $typeItem, ValueItem $value): string
+    {
+        return match ($typeItem->getType()) {
+            TokenType::Keyword => "Keywords::K_" . strtoupper($value->getValue()),
+            TokenType::Symbol => "'{$value->getValue()}'",
+            TokenType::Token => "Token::{$value->getValue()}",
+            default => "<Value::{$value->getValue()}>",
+        };
+    }
+
+    public static function getTestExpression(TypeItem $typeItem, string $testStr, int $lookahead): string
+    {
+        if ($typeItem->getType() == TokenType::Token) {
+            $lookStr = ($lookahead > 0) ? ", null, {$lookahead}" : "";
+        } else {
+            $testStr = self::convertType($typeItem) . ", $testStr";
+            $lookStr = ($lookahead > 0) ? ", {$lookahead}" : "";
+        }
+        $expression = "\$stream->test({$testStr}{$lookStr})";
+
+        return $expression;
     }
 
 }

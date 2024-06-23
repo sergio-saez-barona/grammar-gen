@@ -19,7 +19,6 @@ use ItiCps\Support\Facades\Log;
 
 trait NextItemOperations
 {
-
     /* Operations */
 
     /**

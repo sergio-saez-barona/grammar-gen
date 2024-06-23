@@ -19,6 +19,52 @@ use ItiCps\Support\Facades\Log;
 
 trait ValueItemOperations
 {
+    /* Derived methods */
+
+    /**
+     * Returns reference #firstNode
+     * @return NodeItem
+     */
+    public function getFirstNode(): NodeItem
+    {
+        return array_values($this->getNodeItems())[0];
+    }
+
+    /**
+     * Returns attribute #multipleNodes
+     * @return bool
+     */
+    public function hasMultipleNodes(): bool
+    {
+        return count($this->getNodeItems()) > 1;
+    }
+
+    /**
+     * Returns reference #firstOwner
+     * @return NodeOwner
+     */
+    public function getFirstOwner(): NodeOwner
+    {
+        return array_values($this->getNodeOwners())[0];
+    }
+
+    /**
+     * Returns attribute #multipleOwners
+     * @return bool
+     */
+    public function hasMultipleOwners(): bool
+    {
+        return count($this->getNodeOwners()) > 1;
+    }
+
+    /**
+     * Returns attribute #conflict
+     * @return bool
+     */
+    public function hasConflict(): bool
+    {
+        return !empty($this->getConflictingNodes());
+    }
 
     /* Operations */
 
@@ -53,18 +99,48 @@ trait ValueItemOperations
     /**
      * Operation mergeValueItem
      */
-    public function mergeValueItem(ValueItem $item): void
+    public function mergeValueItem(ValueItem $item, string $ownerId): void
     {
         foreach ($item->getNodeItems() as $newNodeItem) {
             $nodeItem = $this->findInNodeItems($newNodeItem->getNodeId());
             if (is_null($nodeItem)) {
                 $nodeItem = NodeItem::createNode($newNodeItem->getNodeId());
                 $this->addToNodeItems($nodeItem);
-            } else {
-                Log::critical("{$nodeItem->getNodeId()} already exist in ValueItem($this->value_)");
+            }
+
+            if ($ownerId) {
+                $nodeOwner = $this->findInNodeOwners($ownerId);
+                if (is_null($nodeOwner)) {
+                    $nodeOwner = NodeOwner::createOwner($ownerId);
+                    $this->addToNodeOwners($nodeOwner);
+                }
+                $nodeOwner->addToNodes($nodeItem);
             }
         }
     }
 
+    /**
+     * Operation resolveConflictingNodes
+     */
+    public function resolveConflictingNodes(SyntaxTree $syntaxTree, int $depth): void
+    {
+        // Build next item
+        //   Merge all nodes with the same value
+        $nextItem = SyntaxItem::create();
+        foreach ($this->getNodeItems() as $nodeItem) {
+            $syntax = $syntaxTree->getNextSyntax($nodeItem->getNodeId());
+            $nextItem->mergeSyntaxItem($syntax, "");
+        }
+
+        // For each conflicting node build a condition syntax item
+        foreach ($this->getConflictingNodes() as $nodeItem) {
+            $nodeSyntax = $syntaxTree->getNextSyntax($nodeItem->getNodeId());
+
+            $syntax = $nextItem->getConditionSyntaxItem($syntaxTree, $nodeSyntax, $depth - 1);
+            if (!is_null($syntax)) {
+                $nodeItem->setSyntax($syntax);
+            }
+        }
+    }
 }
 

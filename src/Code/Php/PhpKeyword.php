@@ -27,6 +27,6 @@ class PhpKeyword extends BaseKeyword implements PhpCodeInterface
     public function addElementCode(TextBlock $code, string $nodeVar)
     {
         $code->addSentence("\$stream->expect(Token::IDENT, {$this->getKeywordConstant()})");
-        $code->addNewLine();
+        PhpHelper::addNameCode($code, $this->getGrammar()->getCurrentRule(), $this);
     }
 }

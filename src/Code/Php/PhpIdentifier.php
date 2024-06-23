@@ -34,6 +34,5 @@ class PhpIdentifier extends BaseIdentifier implements PhpCodeInterface
         } else {
             $code->addSentence("\$this->parse{$this->getValue()}()");
         }
-        $code->addNewLine();
     }
 }

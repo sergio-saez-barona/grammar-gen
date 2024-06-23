@@ -29,7 +29,12 @@ class BaseToken extends Token implements GrammarElementInterface
 
     public function computeNextItem(NextItem $selfItem): void
     {
-        $this->getGrammar()->getSyntax()->addToNextItems($selfItem);
+        $this->getGrammar()->getSyntaxTree()->addToNextItems($selfItem);
+    }
+
+    public function resolveConflicts(): void
+    {
+        // Nothing to do
     }
 
 }

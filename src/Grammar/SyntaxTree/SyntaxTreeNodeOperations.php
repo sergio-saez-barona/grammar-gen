@@ -17,7 +17,7 @@ namespace ItiCps\IGrammar\Grammar\SyntaxTree;
 
 use ItiCps\Support\Facades\Log;
 
-trait SyntaxNodeOperations
+trait SyntaxTreeNodeOperations
 {
 
     /* Operations */
@@ -26,11 +26,11 @@ trait SyntaxNodeOperations
      * Operation createNode
      * @param string $nodeId
      * @param SyntaxItem $syntax
-     * @return SyntaxNode
+     * @return SyntaxTreeNode
      */
-    public static function createNode(string $nodeId, SyntaxItem $syntax): SyntaxNode
+    public static function createNode(string $nodeId, SyntaxItem $syntax): SyntaxTreeNode
     {
-        $syntaxNode = SyntaxNode::create();
+        $syntaxNode = SyntaxTreeNode::create();
 
         $syntaxNode->setNodeId($nodeId);
         $syntaxNode->setSyntax($syntax);

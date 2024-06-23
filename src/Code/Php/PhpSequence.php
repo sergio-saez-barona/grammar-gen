@@ -16,8 +16,13 @@ class PhpSequence extends BaseSequence implements PhpCodeInterface
 
     public function addElementCode(TextBlock $code, string $nodeVar)
     {
+        $first = true;
         foreach ($this->getChildren() as $child) {
+            if (!$first) {
+                $code->addNewLine();
+            }
             $child->addElementCode($code, $nodeVar);
+            $first = false;
         }
     }
 

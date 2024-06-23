@@ -42,6 +42,16 @@ class ValueItem
      * @var NodeItem[] $nodeItems_
      */
     private array $nodeItems_ = [];
+    /**
+     * List of references #conflictingNodes_ of type #NodeItem (cardinality 0..*)
+     * @var NodeItem[] $conflictingNodes_
+     */
+    private array $conflictingNodes_ = [];
+    /**
+     * List of references #nodeOwners_ of type #NodeOwner (cardinality 0..*)
+     * @var NodeOwner[] $nodeOwners_
+     */
+    private array $nodeOwners_ = [];
 
     /* -- Methods -- */
 
@@ -66,6 +76,22 @@ class ValueItem
             }
 
             $this->nodeItems_ = [];
+        }
+
+        if (!empty($this->conflictingNodes_)) {
+            foreach ($this->conflictingNodes_ as $elemNodeItem) {
+                $elemNodeItem->cleanup();
+            }
+
+            $this->conflictingNodes_ = [];
+        }
+
+        if (!empty($this->nodeOwners_)) {
+            foreach ($this->nodeOwners_ as $elemNodeOwner) {
+                $elemNodeOwner->cleanup();
+            }
+
+            $this->nodeOwners_ = [];
         }
 
     }
@@ -144,6 +170,98 @@ class ValueItem
             unset($this->nodeItems_[$nodeItem->getNodeId()]);
         } else {
             unset($this->nodeItems_[$key]);
+        }
+    }
+
+    /**
+     * It returns the map of references contained in #conflictingNodes_
+     * @return NodeItem[]
+     */
+    function getConflictingNodes(): array
+    {
+        return $this->conflictingNodes_;
+    }
+
+    /**
+     * It returns a given reference of type #NodeItem contained in #conflictingNodes_, null otherwise
+     * @return NodeItem|null
+     */
+    function findInConflictingNodes(string $nodeItemNodeId): ?NodeItem
+    {
+        if (array_key_exists($nodeItemNodeId, $this->conflictingNodes_)) {
+            return $this->conflictingNodes_[$nodeItemNodeId];
+        } else {
+            return null;
+        }
+    }
+
+    /**
+     * It adds a new reference of type #NodeItem to the map contained in #conflictingNodes_
+     */
+    function addToConflictingNodes(NodeItem $nodeItem, string $key = ''): void
+    {
+        if ($key === "") {
+            $this->conflictingNodes_[$nodeItem->getNodeId()] = $nodeItem;
+        } else {
+            $this->conflictingNodes_[$key] = $nodeItem;
+        }
+    }
+
+    /**
+     * It removes an existing reference from the map contained in #conflictingNodes_
+     */
+    function removeFromConflictingNodes(NodeItem $nodeItem, string $key = ''): void
+    {
+        if ($key === "") {
+            unset($this->conflictingNodes_[$nodeItem->getNodeId()]);
+        } else {
+            unset($this->conflictingNodes_[$key]);
+        }
+    }
+
+    /**
+     * It returns the map of references contained in #nodeOwners_
+     * @return NodeOwner[]
+     */
+    function getNodeOwners(): array
+    {
+        return $this->nodeOwners_;
+    }
+
+    /**
+     * It returns a given reference of type #NodeOwner contained in #nodeOwners_, null otherwise
+     * @return NodeOwner|null
+     */
+    function findInNodeOwners(string $nodeOwnerOwnerId): ?NodeOwner
+    {
+        if (array_key_exists($nodeOwnerOwnerId, $this->nodeOwners_)) {
+            return $this->nodeOwners_[$nodeOwnerOwnerId];
+        } else {
+            return null;
+        }
+    }
+
+    /**
+     * It adds a new reference of type #NodeOwner to the map contained in #nodeOwners_
+     */
+    function addToNodeOwners(NodeOwner $nodeOwner, string $key = ''): void
+    {
+        if ($key === "") {
+            $this->nodeOwners_[$nodeOwner->getOwnerId()] = $nodeOwner;
+        } else {
+            $this->nodeOwners_[$key] = $nodeOwner;
+        }
+    }
+
+    /**
+     * It removes an existing reference from the map contained in #nodeOwners_
+     */
+    function removeFromNodeOwners(NodeOwner $nodeOwner, string $key = ''): void
+    {
+        if ($key === "") {
+            unset($this->nodeOwners_[$nodeOwner->getOwnerId()]);
+        } else {
+            unset($this->nodeOwners_[$key]);
         }
     }
 

@@ -29,25 +29,27 @@ class SyntaxTreeEClasses
 
     const SyntaxTree = 0;
     const SyntaxRule = 1;
-    const SyntaxNode = 2;
+    const SyntaxTreeNode = 2;
     const NextItem = 3;
     const NodeReference = 4;
     const SyntaxItem = 5;
     const TypeItem = 6;
     const ValueItem = 7;
-    const NodeItem = 8;
-    const SyntaxToken = 9;
+    const NodeOwner = 8;
+    const NodeItem = 9;
+    const SyntaxToken = 10;
 
     /* Helper static variables */
     public const convertStringToSyntaxTreeEClasses = [
         "SyntaxTree" => self::SyntaxTree,
         "SyntaxRule" => self::SyntaxRule,
-        "SyntaxNode" => self::SyntaxNode,
+        "SyntaxTreeNode" => self::SyntaxTreeNode,
         "NextItem" => self::NextItem,
         "NodeReference" => self::NodeReference,
         "SyntaxItem" => self::SyntaxItem,
         "TypeItem" => self::TypeItem,
         "ValueItem" => self::ValueItem,
+        "NodeOwner" => self::NodeOwner,
         "NodeItem" => self::NodeItem,
         "SyntaxToken" => self::SyntaxToken
     ];

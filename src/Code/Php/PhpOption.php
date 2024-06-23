@@ -5,6 +5,7 @@ namespace ItiCps\IGrammar\Code\Php;
 use ItiCps\Code\Core\TextBlock;
 use ItiCps\IGrammar\Grammar\BaseOption;
 use ItiCps\IGrammar\Contracts\PhpCodeInterface;
+use ItiCps\Support\Facades\Log;
 
 class PhpOption extends BaseOption implements PhpCodeInterface
 {
@@ -17,9 +18,7 @@ class PhpOption extends BaseOption implements PhpCodeInterface
 
     public function addElementCode(TextBlock $code, string $nodeVar): void
     {
-        $code->addCommentLine("*** OPTION {$this->getNodeId()} ***");
-
-        $cond = "/* TODO */";
+        $cond = PhpCondition::getSyntaxCondition($this->getConditionSyntaxItem());
         $option = $code->addIf($cond);
 
         $this->getChild()->addElementCode($option, $nodeVar);
