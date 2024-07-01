@@ -120,6 +120,21 @@ trait ValueItemOperations
     }
 
     /**
+     * @return array
+     */
+    public function getOptionNodes(): array
+    {
+        $optionNodes = [];
+        foreach ($this->getNodeOwners() as $owner) {
+            $optionNodes[$owner->getOwnerId()] = [];
+            foreach ($owner->getNodes() as $nodeItem) {
+                $optionNodes[$owner->getOwnerId()][] = $nodeItem->getNodeId();
+            }
+        }
+        return $optionNodes;
+    }
+
+    /**
      * Operation resolveConflictingNodes
      */
     public function resolveConflictingNodes(SyntaxTree $syntaxTree, int $depth): void

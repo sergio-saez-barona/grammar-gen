@@ -3,7 +3,6 @@
 namespace ItiCps\IGrammar\Code\Php;
 
 use ItiCps\IGrammar\Grammar\SyntaxTree\SyntaxItem;
-use ItiCps\IGrammar\Grammar\SyntaxTree\TokenType;
 use ItiCps\IGrammar\Grammar\SyntaxTree\TypeItem;
 use ItiCps\IGrammar\Grammar\SyntaxTree\ValueItem;
 

@@ -41,16 +41,14 @@ trait SyntaxItemOperations
         return count($this->getTypeItems()) > 1;
     }
 
-    /**
-     * Returns attribute #identifiers
-     * @return bool
-     */
-    public function hasIdentifiers(): bool
-    {
-        return (!is_null($this->findInTypeItems(TokenType::Identifier)));
-    }
-
     /* Operations */
+
+    public function hasTypeItem(int $type): bool
+    {
+        $typeItem = $this->findInTypeItems($type);
+
+        return !is_null($typeItem);
+    }
 
     public function hasValueItem(int $type, string $value): bool
     {
@@ -164,7 +162,7 @@ trait SyntaxItemOperations
      */
     public function getConflictingNodes(int $type, string $value): array
     {
-        $typeName = TokenType::convertTokenTypeToString[$type];
+//        $typeName = TokenType::convertTokenTypeToString[$type];
 //        Log::info("  Checking: type: {$typeName} value: '{$value}'");
 //        $this->print("  #>>");
 
