@@ -16,7 +16,7 @@ class PhpKeyword extends BaseKeyword implements PhpCodeInterface
 
     public function addConstant(TextBlock $text): void
     {
-        $text->addConst("k_{$this->getValue()}")->setValue("\"{$this->getValue()}\"");
+        $text->addConst("k_{$this->getValue()}", $this->getValue(), true, true);
     }
 
     private function getKeywordConstant(): string

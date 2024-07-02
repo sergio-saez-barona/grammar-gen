@@ -33,8 +33,7 @@ class PhpFactoryCode extends PhpClassCode
         $objectsFile = $directory->addFile("ModelObject", $namespace);
 
         /** @var PhpEnum $objectsText */
-        $objectsText = $objectsFile->addEnum("ModelObject");
-        $objectsText->setScalarType(PhpEnum::String);
+        $objectsText = $objectsFile->addClass("ModelObject");
 
         $this->addObjects($objectsText);
     }
@@ -54,7 +53,7 @@ class PhpFactoryCode extends PhpClassCode
     {
         /** @var PhpRule $rule */
         foreach ($this->types_l as $type) {
-            $code->addCase($type, $type);
+            $code->addConst($type, $type, false, true);
         }
     }
 

@@ -98,9 +98,18 @@ class PhpGrammar extends BaseGrammar
         $method->setVisibility("public");
         $method->setReturn("ModelFactory");
 
-        $code = $method->addIf("is_null(\$this->factory)");
-        $code->addSentence("\$this->factory = new ModelFactory()");
+        $ifCode = $method->addIf("is_null(\$this->factory)");
+        $ifCode->addSentence("\$this->factory = new ModelFactory()");
 
         $method->addSentence("return \$this->factory");
+
+        /** @var PhpMethod $method */
+        $method = $code->addMethod("createObject");
+        $method->setVisibility("private");
+        $method->setReturn("object");
+        $method->addParameter("key", "string");
+
+        $method->addSentence("return \$this->getModelFactory()->createObject(\$key)");
+
     }
 }

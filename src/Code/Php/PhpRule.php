@@ -30,7 +30,7 @@ class PhpRule extends BaseRule
 
     public function addConstant(TextBlock $text): void
     {
-        $text->addConst(parent::getName())->setValue("\"{$this->getName()}\"");
+        $text->addConst(parent::getName(), $this->getName(), true, true);
     }
 
     /**

@@ -17,7 +17,7 @@ class PhpTokenDefinition extends BaseTokenDefinition
     public function addConstant(TextBlock $text, int $index): void
     {
         $value = "self::USERDEF + {$index}";
-        $text->addConst($this->getName())->setValue($value);
+        $text->addConst($this->getName(), $value, true);
     }
 
     public function addDefinition(TextBlock $text): void
