@@ -3,7 +3,10 @@
 namespace ItiCps\IGrammar\Code\Php;
 
 use ItiCps\Code\Core\TextBlock;
+use ItiCps\Code\Php\PhpMethod;
 use ItiCps\IGrammar\Grammar\BaseGrammar;
+use ItiCps\Support\Facades\Config;
+use ItiCps\Utilities\Str;
 
 class PhpGrammar extends BaseGrammar
 {
@@ -57,6 +60,10 @@ class PhpGrammar extends BaseGrammar
         foreach ($this->getRules() as $rule) {
             $rule->addMember($code);
         }
+
+        if (Config::get("code.options.model-factory")) {
+            $code->addText("private ?ModelFactory \$factory =  null;");
+        }
     }
 
     public function addMethods(TextBlock $code): void
@@ -69,6 +76,10 @@ class PhpGrammar extends BaseGrammar
             $rule->addAccessMethod($code);
         }
 
+        if (Config::get("code.options.model-factory")) {
+            $this->addFactoryMethods($code);
+        }
+
         $code->addCommentLineSep("PARSER RULES", 40);
 
         foreach ($this->getRules() as $rule) {
@@ -78,5 +89,18 @@ class PhpGrammar extends BaseGrammar
 
         // Just in case
         $this->currentRule = null;
+    }
+
+    private function addFactoryMethods(TextBlock $code): void
+    {
+        /** @var PhpMethod $method */
+        $method = $code->addMethod("getModelFactory");
+        $method->setVisibility("public");
+        $method->setReturn("ModelFactory");
+
+        $code = $method->addIf("is_null(\$this->factory)");
+        $code->addSentence("\$this->factory = new ModelFactory()");
+
+        $method->addSentence("return \$this->factory");
     }
 }

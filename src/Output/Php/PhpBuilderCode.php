@@ -67,40 +67,16 @@ class PhpBuilderCode
         $parserCode = new PhpParserCode($grammar, $parserGrammar);
         $parserCode->generate($rootDirectory, $namespace, $modelNs);
 
-        // Write down everything
-        $rootDirectory->dump();
-
-        return;
-
         // Objects
         if ($config->get("model-factory")) {
-            // Objects file
-            $objectsFile = $rootDirectory->addFile("Objects", $namespace);
-            /** @var PhpClass $objectsText */
-            $objectsText = $objectsFile->addClass("Objects");
-            $parserCode->addObjects($objectsText);
-
-            // Model Factory
-            $factoryFile = $rootDirectory->addFile("ModelFactory", $namespace);
-            /** @var PhpClass $objectsText */
-            $factoryText = $factoryFile->addClass("ModelFactory");
-            $factoryText->setSuperclass("\\ItiCps\\Input\\Parser\\ModelFactoryBase");
-            $parserCode->addClasses($modelNs, $factoryText);
-            $this->addFactoryMainCode($factoryText);
+            $factoryCode = new PhpFactoryCode($grammar);
+            $factoryCode->generate($rootDirectory, $namespace, $modelNs);
         }
 
         // Parser
+        // Write down everything
+        $rootDirectory->dump();
 
     }
-
-    public function addFactoryMainCode(TextBlock $code)
-    {
-        /** @var PhpMethod $method */
-        $method = $code->addMethod("__construct");
-        $method->setVisibility("public");
-        $method->addParameter("classes", "array");
-        $method->addText('parent::__construct(array_merge($this->classes, $classes));');
-    }
-
 
 }

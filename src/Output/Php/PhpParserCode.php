@@ -48,10 +48,6 @@ class PhpParserCode extends PhpClassCode
             $prolog->addText("abstract protected function beginRule(string \$rule, ?object \$object, string \$typeName, bool \$isNew);");
             $prolog->addText("abstract protected function endRule(string \$rule, ?object \$object, string \$typeName, bool \$isNew);");
         }
-
-        if (Config::get("code.options.model-factory")) {
-            $prolog->addText("abstract protected function createObject(string \$classname) : object;");
-        }
     }
 
 }

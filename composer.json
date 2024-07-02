@@ -2,23 +2,23 @@
   "require": {
     "iticps/appsupport": "dev-master",
     "iticps/parsersupport": "dev-develop",
-    "iticps/phpfastcode": "dev-master",
-    "php": "^8.0",
+    "iticps/phpfastcode": "dev-develop",
+    "php": "^8.1",
     "ext-dom": "*",
     "ext-gd": "*"
   },
   "repositories": [
     {
       "type": "git",
-      "url": "git@gitlab.iti.upv.es:cps/repositories/app-support.git"
+      "url": "git@gitlab.iti.upv.es:art2kitekt/a2k-mvp/DDF/SRC.LIBS/app-support.git"
     },
     {
       "type": "git",
-      "url": "git@gitlab.iti.upv.es:cps/repositories/parser-support.git"
+      "url": "git@gitlab.iti.upv.es:art2kitekt/a2k-mvp/DDF/SRC.LIBS/parser-support.git"
     },
     {
       "type": "git",
-      "url": "git@gitlab.iti.upv.es:cps/repositories/php-fast-code.git"
+      "url": "git@gitlab.iti.upv.es:art2kitekt/a2k-mvp/DDF/SRC.LIBS/php-fast-code.git"
     }
   ],
   "autoload": {

@@ -196,7 +196,11 @@ class PhpRule extends BaseRule
             if ($this->isImplicit()) {
                 $initValue = "null";
             } else {
-                $initValue = "{$this->getType()}::create()";
+                if (Config::get("code.options.model-factory", false)) {
+                    $initValue = "\$this->createObject(ModelObject::{$this->getType()})";
+                } else {
+                    $initValue = "{$this->getType()}::create()";
+                }
             }
         }
 
