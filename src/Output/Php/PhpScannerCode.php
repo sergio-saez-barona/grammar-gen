@@ -62,11 +62,11 @@ class PhpScannerCode extends PhpClassCode
         $symbols_l = array_keys($this->grammar->getSymbols());
 
         /** @var PhpMember $symbolMember */
-        $symbolMember = $this->body->at("members")->addMember("symbols");
+        $symbolMember = $this->body->at("members")->addMember("symbols", "array");
+        $symbolMember->setVisibility("protected");
 
         $symbols = array_map(PhpScannerCode::class . "::escape", $symbols_l);
-        $symbolMember->setVisibility("protected")
-            ->setValue("['" . implode("', '", $symbols) . "']");
+        $symbolMember->setValue("['" . implode("', '", $symbols) . "']");
 
     }
 
