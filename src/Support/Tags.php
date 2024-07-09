@@ -1,6 +1,6 @@
 <?php
 
-namespace IGrammar\Support;
+namespace ItiCps\IGrammar\Support;
 
 class Tags
 {

@@ -1,0 +1,81 @@
+<?php
+
+namespace ItiCps\IGrammar\Grammar;
+
+use ItiCps\IGrammar\Code\Php\PhpCondition;
+use ItiCps\IGrammar\Contracts\GrammarElementInterface;
+use ItiCps\IGrammar\Grammar\SyntaxTree\NextItem;
+use ItiCps\IGrammar\Grammar\SyntaxTree\SyntaxItem;
+use ItiCps\IGrammar\Model\Option;
+use ItiCps\Support\Facades\Log;
+
+class BaseOption extends Option implements GrammarElementInterface
+{
+    use BaseElementTrait;
+
+    private ?SyntaxItem $conditionSyntaxItem = null;
+
+    function __construct()
+    {
+        parent::__construct();
+    }
+
+    public function getConditionSyntaxItem(): ?SyntaxItem
+    {
+        return $this->conditionSyntaxItem;
+    }
+
+    public function computeSyntaxItem(): SyntaxItem
+    {
+        /** @var GrammarElementInterface $child */
+        $child = $this->getChild();
+        $childSyntax = $child->computeSyntaxItem();
+        if ($childSyntax->hasEmpty()) {
+            Log::critical("Node inside an option cannot be empty (optionId '{$this->getNodeId()}')");
+        }
+
+        $syntaxItem = SyntaxItem::create();
+        $syntaxItem->mergeSyntaxItem($childSyntax, $this->getNodeId());
+        $syntaxItem->setEmpty(true);
+
+        // Resolve identifiers
+        $syntaxItem->resolveIdentifiers($this->getGrammar()->getSyntaxTree(), $this->getNodeId());
+
+        $this->addNode($syntaxItem);
+
+        return $syntaxItem;
+    }
+
+    public function computeNextItem(NextItem $selfItem): void
+    {
+        $this->getGrammar()->getSyntaxTree()->addToNextItems($selfItem);
+
+        /** @var GrammarElementInterface $child */
+        $child = $this->getChild();
+        $this->createChildNextItem($child, $selfItem);
+    }
+
+    public function resolveConflicts(): void
+    {
+        /** @var GrammarElementInterface $child */
+        $child = $this->getChild();
+        $child->resolveConflicts();
+
+        // Compute condition
+        $syntaxTree = $this->getGrammar()->getSyntaxTree();
+
+        $nodeId = $this->getNodeId();
+        $itemSyntax = $syntaxTree->getItemSyntax($nodeId);
+        $nextSyntax = $syntaxTree->getNextSyntax($nodeId);
+
+//        Log::info("Rule: {$this->getGrammar()->getCurrentRule()?->getName()} Node: {$this->getNodeId()}");
+        $this->conditionSyntaxItem =
+            $itemSyntax->getConditionSyntaxItem($syntaxTree, $nextSyntax, $this->getGrammar()->getMaxK());
+
+//        $this->conditionSyntaxItem->print();
+//        $expression = PhpCondition::getSyntaxCondition($this->conditionSyntaxItem);
+//        Log::info( "  EXPR: " . $expression);
+
+    }
+
+}

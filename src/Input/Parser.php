@@ -7,13 +7,11 @@
  * @author Instituto Tecnológico de Informática
  */
 
-namespace IGrammar\Input;
+namespace ItiCps\IGrammar\Input;
 
-use \DOMDocument;
-use \DOMElement;
-use \DOMNode;
-
-use IGrammar\DOM\CheckGrammar;
+use DOMElement;
+use DOMNode;
+use ItiCps\IGrammar\DOM\CheckGrammar;
 use ItiCps\Support\Facades\Log;
 use Psr\Log\LogLevel;
 
@@ -48,7 +46,7 @@ class Parser extends BaseParser
         $stream = $this->getStream();
 
         /** @var \DOMNode $syntax */
-        $syntax = $this->dom->createElement(Type::SYNTAX);
+        $syntax = $this->dom->createElement(Type::GRAMMAR);
         $syntax->setAttribute('type', "ebnf");
         $syntax->setAttribute('meta', self::$DEFAULT_META);
 

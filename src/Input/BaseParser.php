@@ -1,6 +1,6 @@
 <?php
 
-namespace IGrammar\Input;
+namespace ItiCps\IGrammar\Input;
 
 use IGrammar\Contracts\ParserInterface;
 use ItiCps\Support\Facades\Log;

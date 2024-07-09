@@ -22,11 +22,11 @@
  *
  */
 
-namespace IGrammar\DOM;
+namespace ItiCps\IGrammar\DOM;
 
 use \DOMDocument;
 use \DOMElement;
-use IGrammar\Input\Type;
+use ItiCps\IGrammar\Input\Type;
 use ItiCps\Support\Facades\Log;
 
 /**
@@ -60,7 +60,7 @@ class SimplifyGrammar
 
     public function convert($stop_on_error = false)
     {
-        $this->syntax = $this->dom->createElement(Type::SYNTAX);
+        $this->syntax = $this->dom->createElement(Type::GRAMMAR);
         $this->syntax->setAttribute('type', "ebnf");
 
         if ($this->src->childNodes->item(0)->hasAttribute("title")) {

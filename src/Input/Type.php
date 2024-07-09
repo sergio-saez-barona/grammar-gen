@@ -18,7 +18,7 @@
  * @author  Sven Strittmatter <ich@weltraumschaf.de>
  */
 
-namespace IGrammar\Input;
+namespace ItiCps\IGrammar\Input;
 
 /**
  * Represents the type of an EBNF node type.
@@ -35,8 +35,10 @@ class Type {
     const RULE       = "rule";
     const TOKENDEF   = "tokendef";
     const SEQUENCE   = "sequence";
-    const SYNTAX     = "syntax";
+    const GRAMMAR    = "grammar";
     const TERMINAL   = "terminal";
+    const KEYWORD    = "keyword";  // subtype of terminal
+    const SYMBOL     = "symbol";   // subtype of terminal
     const REGEXP     = "regexp";
     const USERDEF    = "userdef";
     const NONE       = "none";

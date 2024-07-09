@@ -1,14 +1,14 @@
 <?php
 
-namespace IGrammar\DOM;
+namespace ItiCps\IGrammar\DOM;
 
 use \DOMDocument;
 use \DOMElement;
 use \DOMXPath;
 
-use IGrammar\Input\Type;
-use IGrammar\Support\HtmlHelper;
-use IGrammar\Support\Tags;
+use ItiCps\IGrammar\Input\Type;
+use ItiCps\IGrammar\Support\HtmlHelper;
+use ItiCps\IGrammar\Support\Tags;
 use ItiCps\Support\Facades\Log;
 
 

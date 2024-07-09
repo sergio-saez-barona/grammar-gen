@@ -22,11 +22,11 @@
  *
  */
 
-namespace IGrammar\DOM;
+namespace ItiCps\IGrammar\DOM;
 
 use \DOMDocument;
 use \DOMElement;
-use IGrammar\Input\Type;
+use ItiCps\IGrammar\Input\Type;
 use ItiCps\Support\Facades\Log;
 
 /**
@@ -75,7 +75,7 @@ class FilterGrammar
     public function convert($stop_on_error = false)
     {
 
-        $this->syntax = $this->dom->createElement(Type::SYNTAX);
+        $this->syntax = $this->dom->createElement(Type::GRAMMAR);
         $this->syntax->setAttribute('type', $this->src->firstChild->getAttribute("type"));
         if ($this->src->firstChild->hasAttribute("title")) {
             $title = $this->src->firstChild->getAttribute("title");

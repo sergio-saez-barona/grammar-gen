@@ -1,0 +1,221 @@
+<?php
+
+namespace ItiCps\IGrammar\Code\Php;
+
+use ItiCps\Code\Core\TextBlock;
+use ItiCps\Code\Facades\CodeFactory;
+use ItiCps\Code\Php\PhpMethod;
+use ItiCps\IGrammar\Grammar\BaseRule;
+use ItiCps\Support\Facades\Config;
+use ItiCps\Support\Facades\Log;
+use ItiCps\Utilities\Str;
+
+class PhpRule extends BaseRule
+{
+    use PhpElementTrait;
+
+    const builtInTypes = ["int", "bool", "float", "string"];
+
+    function __construct()
+    {
+        parent::__construct();
+    }
+
+    public function getType(): string
+    {
+        $type = parent::getType();
+
+        return (!$this->hasBuiltInType()) ? PhpHelper::identToType($type) : $type;
+    }
+
+    public function addConstant(TextBlock $text): void
+    {
+        $text->addConst(parent::getName(), $this->getName(), true, true);
+    }
+
+    /**
+     * Add any class declaration the rule can need
+     * @param TextBlock $code
+     * @return void
+     */
+    public function addMember(TextBlock $code): void
+    {
+        if ($this->getVarname() && !$this->hasBuiltInType()) {
+            $code->addSentence("private ?{$this->getType()} \${$this->getVarname()} = null");
+        }
+    }
+
+    /**
+     * Add access method for the required members
+     * @param TextBlock $code
+     * @return void
+     */
+    public function addAccessMethod(TextBlock $code): void
+    {
+        if ($this->getVarname() && !$this->hasBuiltInType()) {
+            /** @var PhpMethod $method */
+            $method = $code->addMethod("get" . Str::ucfirst($this->getVarname()));
+            $method->setReturn("?{$this->getType()}");
+            $method->setVisibility("public");
+            $method->addSentence("return \$this->{$this->getVarname()}");
+
+            /** @var PhpMethod $method */
+            $method = $code->addMethod("set" . Str::ucfirst($this->getVarname()));
+            $method->setVisibility("protected");
+            $method->addParameter("_{$this->getVarname()}", $this->getType());
+            $method->addSentence("\$this->{$this->getVarname()} = \$_{$this->getVarname()}");
+        }
+    }
+
+    /**
+     * Add required type and use clause, if needed, to the provided array
+     * @param array $types
+     * @param string $modelNS
+     * @return void
+     */
+    public function addImport(array &$types, string $modelNS): void
+    {
+        if (!$this->hasBuiltInType()) {
+            $types[$this->getType()] = "use {$modelNS}\\{$this->getType()}";
+        } elseif ($this->getAlias()) {
+            $alias = PhpHelper::identToType($this->getAlias());
+            $types[$alias] = "use {$modelNS}\\{$alias}";
+        }
+    }
+
+    /**
+     * Add parse rule method
+     * @param TextBlock $code
+     * @return void
+     */
+    public function addParseMethod(TextBlock $code): void
+    {
+        $nodeVar = $this->getRuleVariable();
+
+        $text = "@rule:\n" . $this->getGrammar()->getTextGrammar()?->getRuleText(parent::getName());
+        $code->addCommentBlock($text);
+
+        /** @var PhpMethod $method */
+        $method = $code->addMethod("parse{$this->getName()}");
+        $method->setVisibility("private");
+
+        $method->addSentence("\$stream = \$this->getStream()");
+        $method->addNewLine();
+
+        if ($this->isReference()) {
+            $method->addParameter($nodeVar, $this->getType());
+            $objectNew = false;
+        } else {
+            // Return type
+            $method->setReturn($this->getType());
+            $objectNew = !$this->hasBuiltInType() && !$this->isImplicit();
+
+            // Return code
+            $footer = CodeFactory::createTextBlock();
+            $footer->addEmptyLine();
+            $footer->addSentence("return \${$nodeVar}");
+
+            $method->getFooter()->appendContents($footer);
+
+            // Variable initialization
+            $initValue = $this->getInitValue();
+
+            if ($initValue) {
+                $method->addSentence("\${$nodeVar} = $initValue");
+                $method->addNewLine();
+            }
+        }
+
+        if (Config::get("code.options.parser-code")) {
+            $freshObject = ($objectNew) ? "true" : "false";
+            $ruleConst = $this->getIdentifier();
+            $objectStr = (!$this->hasBuiltInType()) ? "\$$nodeVar" : "null";
+            $typeName = $this->getType();
+
+            $method->addText("\$this->beginRule({$ruleConst}, {$objectStr}, \"{$typeName}\", {$freshObject});");
+            $method->addEmptyLine();
+
+            /** @var TextBlock $footer */
+            $footer = CodeFactory::createTextBlock();
+            $footer->addNewLine();
+            $footer->addText("\$this->endRule({$ruleConst}, {$objectStr}, \"{$typeName}\", {$freshObject});");
+
+            $method->getFooter()->prependContents($footer);
+        }
+
+        $this->getChild()->addElementCode($method, $nodeVar);
+
+    }
+
+    private function getIdentifier(): string
+    {
+        return "Rules::" . strtoupper(parent::getName());
+    }
+
+    public function hasBuiltInType(): bool
+    {
+        return in_array(parent::getType(), self::builtInTypes);
+    }
+
+    /**
+     * @return string
+     */
+    private function getInitValue(): string
+    {
+        $initValue = "";
+
+        if ($this->hasBuiltInType()) {
+            if ($this->getDefault()) {
+                $defaultValue = ucfirst($this->getDefault());
+                switch ($this->getType()) {
+                    case "float":
+                    case "int":
+                        if ($this->getAlias()) {
+                            $initValue = PhpHelper::identToType($this->getAlias()) . "::{$defaultValue}";
+                        } else {
+                            Log::critical("Error in rule '{$this->getName()}'. int|float default values require alias!");
+                        }
+                        break;
+                    case "bool":
+                        if ($this->getAlias()) {
+                            $initValue = PhpHelper::identToType($this->getAlias()) . "::{$defaultValue}";
+                        } elseif (in_array($this->getDefault(), ["true", "false"])) {
+                            $initValue = $this->getDefault();
+                        }
+                        break;
+                    case "string":
+                        if ($this->getAlias()) {
+                            $initValue = PhpHelper::identToType($this->getAlias()) . "::{$defaultValue}";
+                        } else {
+                            $initValue = "\"{$this->getDefault()}\"";
+                        }
+                        break;
+                }
+            }
+        } else {
+            if ($this->isImplicit()) {
+                $initValue = "null";
+            } else {
+                if (Config::get("code.options.model-factory", false)) {
+                    $initValue = "\$this->createObject(ModelObject::{$this->getType()})";
+                } else {
+                    $initValue = "{$this->getType()}::create()";
+                }
+            }
+        }
+
+        return $initValue;
+    }
+
+    /**
+     * @return string
+     */
+    public function getRuleVariable(): string
+    {
+        if ($this->hasBuiltInType()) {
+            return PhpHelper::identToVar($this->getName());
+        } else {
+            return PhpHelper::identToVar($this->getType());
+        }
+    }
+}

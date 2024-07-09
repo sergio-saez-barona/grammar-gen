@@ -1,0 +1,136 @@
+
+package SyntaxTree
+
+    class SyntaxTree is transient
+        rules => SyntaxRule * is map indexedBy name
+        nodes => SyntaxTreeNode * is map indexedBy nodeId
+        nextItems => NextItem * is map indexedBy nodeId
+
+        getItemSyntax (in nodeId : EString) -> SyntaxItem ?
+        getNextSyntax (in nodeId : EString) -> SyntaxItem ?
+
+    class SyntaxRule is transient
+        name : EString
+        nodeId : EString
+        syntax => SyntaxItem
+
+        pending : EBoolean is readonly, derived
+            with eData::prefix = "is"
+
+        createRule (in name : EString, in nodeId : EString, in syntax -> SyntaxItem ?) -> SyntaxRule is static
+        print ()
+
+    class SyntaxTreeNode is transient
+        nodeId : EString
+        syntax => SyntaxItem
+
+        createNode (in nodeId : EString, in syntax -> SyntaxItem) -> SyntaxTreeNode is static
+
+    class NextItem is transient
+        nodeId : EString
+
+        syntax => SyntaxItem ?
+
+        references => NodeReference * is map indexedBy nodeId
+        aliases => NodeReference * is map indexedBy nodeId
+
+        createNext (in nodeId : EString) -> NextItem is static
+        mergeNextItem (in parentItem -> NextItem)
+
+        addReference (in nodeId : EString)
+        addAlias (in nodeId : EString)
+
+    class NodeReference is transient
+        nodeId : EString
+
+    ############################################
+    # Syntax Item
+    ############################################
+    class SyntaxItem is transient
+        typeItems => TypeItem * is map indexedBy type
+
+        firstType -> TypeItem is derived, readonly
+        multipleTypes : EBoolean is derived, readonly
+            with eData::prefix = "has"
+
+        empty : EBoolean
+            with eData::prefix = "has"
+        identifiers : EBoolean is derived, readonly
+            with eData::prefix = "has"
+
+        addToken (in type : TokenType, in value : EString, in nodeId : EString)
+        mergeSyntaxItem (in item -> SyntaxItem, in ownerId : EString)
+        resolveIdentifiers ()
+
+        getConflictingNodes(in type : TokenType, in value : EString, in nodeId : EString) -> NodeItem *
+        getConditionItem(in nextSyntax -> SyntaxItem, in depth :EInt) -> SyntaxItem
+
+        print ()
+
+    enum TokenType is transient
+        Identifier as "identifier"
+        Keyword  as "keyword"
+        Symbol as "symbol"
+        Token as "token"
+        EOF as "EOF"
+
+    class TypeItem is transient
+        type : TokenType
+        valueItems => ValueItem * is map indexedBy value
+
+        firstValue -> ValueItem is derived, readonly
+        multipleValues : EBoolean is derived, readonly
+            with eData::prefix = "has"
+
+        createType (in type : TokenType) -> TypeItem is static
+        addValue (in value : EString, in nodeId : EString, in ownerId : EString)
+        mergeTypeItem (in typeItem -> TypeItem, in ownerId : EString)
+
+    class ValueItem is transient
+        value : EString
+        nodeItems => NodeItem * is map indexedBy nodeId
+
+        # Nodes of the next elements that conflict with this one
+        conflictingNodes => NodeItem * is map indexedBy nodeId
+
+        # Node owners mainly used for choices
+        nodeOwners => NodeOwner * is map indexedBy ownerId
+
+        firstNode -> NodeItem is derived, readonly
+        multipleNodes : EBoolean is derived, readonly
+            with eData::prefix = "has"
+
+        firstOwner -> NodeOwner is derived, readonly
+        multipleOwners : EBoolean is derived, readonly
+            with eData::prefix = "has"
+
+        conflict : EBoolean is derived, readonly
+            with eData::prefix = "has"
+
+        createValue (in value : EString) -> ValueItem is static
+        addNode (in nodeId : EString)
+        mergeValueItem (in valueItem -> ValueItem, in ownerId : EString)
+
+        resolveConflictingNodes(in depth : EInt)
+
+    class NodeOwner is transient
+        ownerId : EString
+        nodes -> NodeItem *
+
+        createOwner (in ownerId : EString) -> NodeOwner is static
+
+    class NodeItem is transient
+        nodeId : EString
+
+        # Syntax is only used in the conflicting nodes
+        syntax => SyntaxItem ?
+
+        createNode (in nodeId : EString) -> NodeItem is static
+
+    # DEPRECATED
+    class SyntaxToken is transient
+        type : TokenType
+        value : EString ?
+        nodeId : EString ?
+
+        createToken (in type : TokenType, in value : EString, in nodeId : EString) -> SyntaxToken is static

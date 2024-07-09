@@ -1,0 +1,18 @@
+
+syntax      ::= { rule | token_def }* .
+
+rule        ::= IDENT type '::=' expression '.' .
+
+type        ::= [ '<' IDENT [ '&' ] '>' ] .
+
+expression  ::= term { '|' term }* .
+term        ::= { [ IDENT '=' [ '+' ] ] factor }+ .
+factor      ::=
+    literal |
+    '[' expression ']' |
+    '(' expression ')' |
+    '{' expression '}' ('+' | '*') .
+
+literal     ::= STRING .
+
+token_def   ::= IDENT '=' STRING .

@@ -3,16 +3,14 @@
 
 namespace App\Commands;
 
-use IGrammar\Contracts\ParserInterface;
-use IGrammar\DOM\ExpandGrammar;
-use IGrammar\DOM\SimplifyGrammar;
-use ItiCps\Console\InputFile;
-
 use ItiCps\Console\Command;
+use ItiCps\Console\InputFile;
 use ItiCps\Console\OptionList;
 use ItiCps\Console\Terminal;
-
 use ItiCps\Console\Value;
+use ItiCps\IGrammar\Contracts\ParserInterface;
+use ItiCps\IGrammar\DOM\ExpandGrammar;
+use ItiCps\IGrammar\DOM\SimplifyGrammar;
 use ItiCps\Support\Facades\Log;
 
 abstract class IGrammarCommand extends Command

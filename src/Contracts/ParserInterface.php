@@ -1,6 +1,6 @@
 <?php
 
-namespace IGrammar\Contracts;
+namespace ItiCps\IGrammar\Contracts;
 
 interface ParserInterface
 {

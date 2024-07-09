@@ -76,6 +76,7 @@ return [
      */
 
     'classes' => [
+        \ItiCps\IGrammar\Contracts\SyntaxInterface::class => \ItiCps\IGrammar\Support\SyntaxFactory::class,
     ],
 
     /**

@@ -22,12 +22,12 @@
  *
  */
 
-namespace IGrammar\DOM;
+namespace ItiCps\IGrammar\DOM;
 
 
 use \DOMDocument;
 use \DOMElement;
-use IGrammar\Input\Type;
+use ItiCps\IGrammar\Input\Type;
 
 /**
  * Converts a DOM EBNF grammar in a simpler DOM grammar (similar to BNF)
@@ -75,7 +75,7 @@ class ConvertGrammar
 
     public function convert($stop_on_error = false)
     {
-        $this->syntax = $this->dom->createElement(Type::SYNTAX);
+        $this->syntax = $this->dom->createElement(Type::GRAMMAR);
         $this->syntax->setAttribute('type', "bnf");
         if ($this->src->childNodes->item(0)->hasAttribute("title")) {
             $title = $this->src->childNodes->item(0)->getAttribute("title");
