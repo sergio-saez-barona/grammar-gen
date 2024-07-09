@@ -2,7 +2,7 @@
 
 namespace ItiCps\IGrammar\Input;
 
-use IGrammar\Contracts\ParserInterface;
+use ItiCps\IGrammar\Contracts\ParserInterface;
 use ItiCps\Support\Facades\Log;
 use JetBrains\PhpStorm\NoReturn;
 

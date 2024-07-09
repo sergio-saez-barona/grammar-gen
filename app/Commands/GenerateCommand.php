@@ -5,19 +5,13 @@ namespace App\Commands;
 
 
 use App\Console;
-use ItiCps\IGrammar\DOM\SyntaxGrammar;
-use ItiCps\IGrammar\Grammar\BaseGrammar;
-use ItiCps\IGrammar\Output\CodeBuilder;
-use ItiCps\IGrammar\Output\ebnf\EBNFGrammar;
-use ItiCps\IGrammar\Output\Php\PhpBuilderCode;
-use ItiCps\IGrammar\Syntax\SyntaxTable;
 use ItiCps\Console\Flag;
-use ItiCps\Console\Option;
-use ItiCps\Console\OptionList;
 use ItiCps\Console\OutputDirectory;
 use ItiCps\Console\Value;
+use ItiCps\IGrammar\DOM\SyntaxGrammar;
+use ItiCps\IGrammar\Grammar\BaseGrammar;
+use ItiCps\IGrammar\Output\Php\PhpBuilderCode;
 use ItiCps\Support\Facades\Config;
-use ItiCps\Support\Facades\Log;
 
 class GenerateCommand extends IGrammarCommand
 {

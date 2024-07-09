@@ -59,7 +59,7 @@ return [
      */
 
     'singletons' => [
-        \IGrammar\Contracts\ParserInterface::class => \IGrammar\Input\Parser::class,
+        \ItiCps\IGrammar\Contracts\ParserInterface::class => \ItiCps\IGrammar\Input\Parser::class,
     ],
 
     /**
@@ -93,7 +93,7 @@ return [
      */
 
     'aliases' => [
-        "parser" => \IGrammar\Contracts\ParserInterface::class,
+        "parser" => \ItiCps\IGrammar\Contracts\ParserInterface::class,
     ],
 
     /**
