@@ -2,7 +2,7 @@
   "require": {
     "iticps/appsupport": "dev-master",
     "iticps/parsersupport": "dev-develop",
-    "iticps/phpfastcode": "dev-dev-ssaez-01",
+    "iticps/phpfastcode": "dev-develop",
     "php": "^8.1",
     "ext-dom": "*",
     "ext-gd": "*"

@@ -41,7 +41,7 @@ class PhpRule extends BaseRule
     public function addMember(TextBlock $code): void
     {
         if ($this->getVarname() && !$this->hasBuiltInType()) {
-            $code->addSentence("private ?{$this->getType()} \${$this->getVarname()} = null");
+            $code->addSentence("protected ?{$this->getType()} \${$this->getVarname()} = null");
         }
     }
 
@@ -122,6 +122,9 @@ class PhpRule extends BaseRule
 
             if ($initValue) {
                 $method->addSentence("\${$nodeVar} = $initValue");
+                if ($this->getVarname() && !$this->hasBuiltInType()) {
+                    $method->addSentence("\$this->set" . Str::ucfirst($this->getVarname()). "(\${$nodeVar})");
+                }
                 $method->addNewLine();
             }
         }
