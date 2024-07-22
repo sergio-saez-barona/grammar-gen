@@ -115,17 +115,22 @@ class PhpHelper
 
     public static function identToType(string $ident): string
     {
-        return Str::studly(str_replace("_", " ", $ident));
+        return Str::studly($ident);
     }
 
     public static function identToMemberSuffix(string $ident): string
     {
-        return Str::studly(str_replace("_", " ", $ident));
+        return Str::studly($ident);
+    }
+
+    public static function identToMember(string $ident): string
+    {
+        return Str::camel($ident);
     }
 
     public static function identToVar(string $ident): string
     {
-        return "_" . Str::camel(str_replace("_", " ", $ident));
+        return "_" . Str::camel($ident);
     }
 
     public static function nameToPlural(string $name): string

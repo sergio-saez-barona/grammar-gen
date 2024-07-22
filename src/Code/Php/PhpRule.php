@@ -28,6 +28,17 @@ class PhpRule extends BaseRule
         return (!$this->hasBuiltInType()) ? PhpHelper::identToType($type) : $type;
     }
 
+    private function hasVarname(): bool {
+        return !empty(parent::getVarname());
+    }
+
+    public function getVarname(): string
+    {
+        $varname = parent::getVarname();
+
+        return (!$this->hasBuiltInType()) ? PhpHelper::identToMember($varname) : $varname;
+    }
+
     public function addConstant(TextBlock $text): void
     {
         $text->addConst(parent::getName(), $this->getName(), true, true);
@@ -40,7 +51,7 @@ class PhpRule extends BaseRule
      */
     public function addMember(TextBlock $code): void
     {
-        if ($this->getVarname() && !$this->hasBuiltInType()) {
+        if ($this->hasVarname() && !$this->hasBuiltInType()) {
             $code->addSentence("protected ?{$this->getType()} \${$this->getVarname()} = null");
         }
     }
@@ -52,7 +63,7 @@ class PhpRule extends BaseRule
      */
     public function addAccessMethod(TextBlock $code): void
     {
-        if ($this->getVarname() && !$this->hasBuiltInType()) {
+        if ($this->hasVarname() && !$this->hasBuiltInType()) {
             /** @var PhpMethod $method */
             $method = $code->addMethod("get" . Str::ucfirst($this->getVarname()));
             $method->setReturn("?{$this->getType()}");
