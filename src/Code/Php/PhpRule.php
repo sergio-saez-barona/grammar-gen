@@ -124,7 +124,12 @@ class PhpRule extends BaseRule
             // Return code
             $footer = CodeFactory::createTextBlock();
             $footer->addEmptyLine();
-            $footer->addSentence("return \${$nodeVar}");
+            if ($this->hasBuiltInType()) {
+                $footer->addSentence("return (". parent::getType() .")\${$nodeVar}");
+            } else {
+                $footer->addSentence("return \${$nodeVar}");
+            }
+
 
             $method->getFooter()->appendContents($footer);
 

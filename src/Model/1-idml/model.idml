@@ -45,8 +45,7 @@ package Model
     class Identifier extends SyntaxItem
 
     # Token definitions
-    class TokenDefinition extends Input::ParserNode
-        name : EString
+    class TokenDefinition extends SyntaxElement
         value : EString
         modifier : EString
 
