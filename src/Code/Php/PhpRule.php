@@ -130,7 +130,6 @@ class PhpRule extends BaseRule
                 $footer->addSentence("return \${$nodeVar}");
             }
 
-
             $method->getFooter()->appendContents($footer);
 
             // Variable initialization

@@ -2,6 +2,7 @@
 
 namespace ItiCps\IGrammar\Code\Php;
 
+use ItiCps\Code\C\CSwitch;
 use ItiCps\Code\Core\TextBlock;
 use ItiCps\Code\Facades\CodeFactory;
 use ItiCps\IGrammar\Grammar\BaseChoice;
@@ -129,23 +130,30 @@ class PhpChoice extends BaseChoice implements PhpCodeInterface
 
         if (!$syntaxItem->hasMultipleTypes()) {
             $typeItem = $syntaxItem->getFirstType();
+            if ($typeItem->getType() != TokenType::Token) {
+                $testStr = PhpHelper::convertType($typeItem);
+                $expression = "$condStr == $testStr";
 
-            $testStr = PhpHelper::convertType($typeItem);
-            $expression = "$condStr == $testStr";
+                $nestedCode = $code->addIf($expression);
+                $this->generateTypeCode($nestedCode, $typeItem, $textBlocks, $expectedTokens, $lookahead);
 
-            $nestedCode = $code->addIf($expression);
-            $this->generateTypeCode($nestedCode, $typeItem, $textBlocks, $expectedTokens, $lookahead);
-
-            if ($expectedTokens) {
-                $errorCode = $nestedCode->at("else");
-                $errorCode->addSentence("\$stream->unexpectedToken(\$stream->{$tokenStr}, \"$expectedTokens\")");
+                if ($expectedTokens) {
+                    $errorCode = $nestedCode->at("else");
+                    $errorCode->addSentence("\$stream->unexpectedToken(\$stream->{$tokenStr}, \"$expectedTokens\")");
+                }
+            } else {
+                $this->generateTypeCode($code, $typeItem, $textBlocks, $expectedTokens, $lookahead);
             }
         } else {
             $switch = $code->addSwitch($condStr);
             foreach ($syntaxItem->getTypeItems() as $typeItem) {
-                $testStr = PhpHelper::convertType($typeItem);
-                $nestedCode = $switch->addCase($testStr);
-                $this->generateTypeCode($nestedCode, $typeItem, $textBlocks, $expectedTokens, $lookahead);
+                if ($typeItem->getType() != TokenType::Token) {
+                    $testStr = PhpHelper::convertType($typeItem);
+                    $nestedCode = $switch->addCase($testStr);
+                    $this->generateTypeCode($nestedCode, $typeItem, $textBlocks, $expectedTokens, $lookahead);
+                } else {
+                    $this->generateTypeCases($switch, $typeItem, $textBlocks, $lookahead);
+                }
             }
 
             if ($expectedTokens) {
@@ -159,10 +167,21 @@ class PhpChoice extends BaseChoice implements PhpCodeInterface
         TextBlock $code, TypeItem $typeItem, array $textBlocks,
         string    $expectedTokens, int $lookahead): void
     {
-        $optionCache = [];
-
         $tokenStr = ($lookahead > 0) ? "look($lookahead)" : "current()";
-        $switch = $code->addSwitch("\$stream->{$tokenStr}->value");
+        $fieldStr = ($typeItem->getType() == TokenType::Token) ? "type" : "value";
+        $switch = $code->addSwitch("\$stream->{$tokenStr}->{$fieldStr}");
+        $this->generateTypeCases($switch, $typeItem, $textBlocks, $lookahead);
+
+        if ($expectedTokens) {
+            $errorCode = $switch->at("default");
+            $errorCode->addSentence("\$stream->unexpectedToken(\$stream->{$tokenStr}, \"$expectedTokens\")");
+        }
+
+    }
+
+    private function generateTypeCases(CSwitch $switch, TypeItem $typeItem, array $textBlocks, int $lookahead): void
+    {
+        $optionCache= [];
         foreach ($typeItem->getValueItems() as $valueItem) {
             $testStr = PhpHelper::convertValue($typeItem, $valueItem);
             if (!$valueItem->hasMultipleOwners()) {
@@ -184,12 +203,6 @@ class PhpChoice extends BaseChoice implements PhpCodeInterface
             }
 
         }
-
-        if ($expectedTokens) {
-            $errorCode = $switch->at("default");
-            $errorCode->addSentence("\$stream->unexpectedToken(\$stream->{$tokenStr}, \"$expectedTokens\")");
-        }
-
     }
 
     private function getExpectedTokens(SyntaxItem $syntaxItem): string
@@ -204,5 +217,6 @@ class PhpChoice extends BaseChoice implements PhpCodeInterface
 
         return "'" . implode("' | '", $token_l) . "'";
     }
+
 
 }
