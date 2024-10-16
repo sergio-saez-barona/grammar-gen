@@ -149,46 +149,76 @@ class PhpChoice extends BaseChoice implements PhpCodeInterface
         Log::debug("generateChoiceCode");
         $syntaxItem->print(str_repeat("  ", $this->depth));
 
-        $tokenStr = ($lookahead > 0) ? "look($lookahead)" : "current()";
-        $condStr = "\$stream->{$tokenStr}->type";
-
-        if (!$syntaxItem->hasMultipleTypes()) {
+        if (!$syntaxItem->hasMultipleTypes() && !$syntaxItem->getFirstType()->hasMultipleValues()) {
             $typeItem = $syntaxItem->getFirstType();
+            $valueItem = $typeItem->getFirstValue();
+            $lookStr = ($lookahead > 0) ? ", $lookahead" : "";
+
             if ($typeItem->getType() != TokenType::Token) {
-                Log::debug("Only one type");
-                $testStr = PhpHelper::convertType($typeItem);
-                $expression = "$condStr == $testStr";
-
-                Log::debug("if ($expression)");
-                $nestedCode = $code->addIf($expression);
-                $this->generateTypeCode($nestedCode, $typeItem, $textBlocks, $expectedTokens, $lookahead);
-
-                if ($expectedTokens) {
-                    $errorCode = $nestedCode->at("else");
-                    $errorCode->addSentence("\$stream->unexpectedToken(\$stream->{$tokenStr}, \"$expectedTokens\")");
-                }
+                $typeStr = PhpHelper::convertType($typeItem);
+                $valueStr = PhpHelper::convertValue($typeItem, $valueItem);
+                $lookStr = ($lookahead > 0) ? ", $lookahead" : "";
+                $condStr = "\$stream->test({$typeStr}, {$valueStr}{$lookStr})";
             } else {
-                Log::debug("Type is token");
-                $this->generateTypeCode($code, $typeItem, $textBlocks, $expectedTokens, $lookahead);
+                $typeStr = PhpHelper::convertValue($typeItem, $valueItem);
+                $lookStr = ($lookahead > 0) ? ", null, $lookahead" : "";
+                $condStr = "\$stream->test({$typeStr}{$lookStr})";
             }
-        } else {
-            Log::debug("Multiple types");
-            Log::debug("switch ($condStr)");
-            $switch = $code->addSwitch($condStr);
-            foreach ($syntaxItem->getTypeItems() as $typeItem) {
-                if ($typeItem->getType() != TokenType::Token) {
-                    $testStr = PhpHelper::convertType($typeItem);
-                    Log::debug("case ($testStr)");
-                    $nestedCode = $switch->addCase($testStr);
-                    $this->generateTypeCode($nestedCode, $typeItem, $textBlocks, $expectedTokens, $lookahead);
-                } else {
-                    $this->generateTypeCases($switch, $typeItem, $textBlocks, $lookahead);
-                }
-            }
+
+            Log::debug("  if ($condStr)");
+            $ifCode = $code->addIf($condStr);
+
+            Log::debug("    NeXT");
+            $nestedNodes = $valueItem->getNextNodes();
+            // var_dump($nestedNodes);
+            $this->insertChoiceCode($ifCode, $nestedNodes, $textBlocks, $lookahead + 1);
 
             if ($expectedTokens) {
-                $errorCode = $switch->at("default");
+                $errorCode = $ifCode->at("else");
                 $errorCode->addSentence("\$stream->unexpectedToken(\$stream->{$tokenStr}, \"$expectedTokens\")");
+            }
+        } else {
+            $tokenStr = ($lookahead > 0) ? "look($lookahead)" : "current()";
+            $condStr = "\$stream->{$tokenStr}->type";
+
+            if (!$syntaxItem->hasMultipleTypes()) {
+                $typeItem = $syntaxItem->getFirstType();
+                if ($typeItem->getType() != TokenType::Token) {
+                    Log::debug("Only one type");
+                    $testStr = PhpHelper::convertType($typeItem);
+                    $expression = "$condStr == $testStr";
+
+                    Log::debug("if ($expression)");
+                    $nestedCode = $code->addIf($expression);
+                    $this->generateTypeCode($nestedCode, $typeItem, $textBlocks, $expectedTokens, $lookahead);
+
+                    if ($expectedTokens) {
+                        $errorCode = $nestedCode->at("else");
+                        $errorCode->addSentence("\$stream->unexpectedToken(\$stream->{$tokenStr}, \"$expectedTokens\")");
+                    }
+                } else {
+                    Log::debug("Type is token");
+                    $this->generateTypeCode($code, $typeItem, $textBlocks, $expectedTokens, $lookahead);
+                }
+            } else {
+                Log::debug("Multiple types");
+                Log::debug("switch ($condStr)");
+                $switch = $code->addSwitch($condStr);
+                foreach ($syntaxItem->getTypeItems() as $typeItem) {
+                    if ($typeItem->getType() != TokenType::Token) {
+                        $testStr = PhpHelper::convertType($typeItem);
+                        Log::debug("case ($testStr)");
+                        $nestedCode = $switch->addCase($testStr);
+                        $this->generateTypeCode($nestedCode, $typeItem, $textBlocks, $expectedTokens, $lookahead);
+                    } else {
+                        $this->generateTypeCases($switch, $typeItem, $textBlocks, $lookahead);
+                    }
+                }
+
+                if ($expectedTokens) {
+                    $errorCode = $switch->at("default");
+                    $errorCode->addSentence("\$stream->unexpectedToken(\$stream->{$tokenStr}, \"$expectedTokens\")");
+                }
             }
         }
     }
@@ -238,7 +268,7 @@ class PhpChoice extends BaseChoice implements PhpCodeInterface
 
                 Log::debug("    NeXT");
                 $nestedNodes = $valueItem->getNextNodes();
-                var_dump($nestedNodes);
+                // var_dump($nestedNodes);
                 die();
                 $this->insertChoiceCode($ifCode, $nestedNodes, $textBlocks, $lookahead + 1);
             }
@@ -273,7 +303,7 @@ class PhpChoice extends BaseChoice implements PhpCodeInterface
             } else {
                 Log::debug("    Value: Multiple owners");
                 Log::debug("    case ($testStr)");
-                var_dump($valueItem);
+                // var_dump($valueItem);
                 $nestedCode = $switch->addCase($testStr);
 
                 $nestedNodes = $valueItem->getOptionNodes();
