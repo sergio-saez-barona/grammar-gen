@@ -5,17 +5,19 @@ namespace ItiCps\IGrammar\Code\Php;
 use ItiCps\Code\C\CSwitch;
 use ItiCps\Code\Core\TextBlock;
 use ItiCps\Code\Facades\CodeFactory;
-use ItiCps\IGrammar\Grammar\BaseChoice;
 use ItiCps\IGrammar\Contracts\PhpCodeInterface;
+use ItiCps\IGrammar\Grammar\BaseChoice;
 use ItiCps\IGrammar\Grammar\SyntaxTree\SyntaxItem;
-use ItiCps\IGrammar\Grammar\SyntaxTree\SyntaxTree;
 use ItiCps\IGrammar\Grammar\SyntaxTree\TokenType;
 use ItiCps\IGrammar\Grammar\SyntaxTree\TypeItem;
-use ItiCps\IGrammar\Grammar\SyntaxTree\ValueItem;
 use ItiCps\IGrammar\Input\Token;
+use ItiCps\Support\Facades\Log;
+use Psr\Log\LogLevel;
 
 class PhpChoice extends BaseChoice implements PhpCodeInterface
 {
+    private int $depth = 0;
+
     use PhpElementTrait;
 
     function __construct()
@@ -25,7 +27,9 @@ class PhpChoice extends BaseChoice implements PhpCodeInterface
 
     public function addElementCode(TextBlock $code, string $nodeVar): void
     {
-        $syntaxTree = $this->getGrammar()->getSyntaxTree();
+        $this->depth = 0;
+        Log::debug("CODE: Choice {$this->getNodeId()}");
+        Log::incTab(LogLevel::DEBUG);
 
         // If choice can be empty, the condition has to be checked
         $conditionSyntax = $this->getConditionSyntaxItem();
@@ -48,6 +52,8 @@ class PhpChoice extends BaseChoice implements PhpCodeInterface
         }
 
         $this->insertChoiceCode($choice, $optionNodes, $textBlocks);
+
+        Log::decTab(LogLevel::DEBUG);
     }
 
     /**
@@ -60,12 +66,24 @@ class PhpChoice extends BaseChoice implements PhpCodeInterface
     private function insertChoiceCode(
         TextBlock $code, array $optionNodes, array $textBlocks, int $lookahead = 0): void
     {
+        Log::debug("insertChoiceCode");
+
+        $this->depth++;
+
+        if ($this->depth > 15) {
+            Log::critical("Max recursion exceeded!");
+        }
+
         $syntaxTree = $this->getGrammar()->getSyntaxTree();
 
         $childrenSyntax = SyntaxItem::create();
         foreach ($optionNodes as $ownerId => $nodes) {
             foreach ($nodes as $nodeId) {
-                $childSyntax = $syntaxTree->getItemSyntax($nodeId);
+                if ($nodeId instanceof SyntaxItem) {
+                    $childSyntax = $nodeId;
+                } else {
+                    $childSyntax = $syntaxTree->getItemSyntax($nodeId);
+                }
                 $childrenSyntax->mergeSyntaxItem($childSyntax, $ownerId);
             }
         }
@@ -104,9 +122,12 @@ class PhpChoice extends BaseChoice implements PhpCodeInterface
             $conditionSyntax = $identSyntax->getConditionSyntaxItem($syntaxTree, $childrenSyntax,
                 $this->getGrammar()->getMaxK());
 
-            $ifCode = $code->addIf(PhpCondition::getSyntaxCondition($conditionSyntax));
+            $condition = PhpCondition::getSyntaxCondition($conditionSyntax);
+            Log::debug("if ($condition)");
+            $ifCode = $code->addIf($condition);
             if (!$identValue->hasMultipleOwners()) {
                 $ownerId = $identValue->getFirstOwner()->getOwnerId();
+                Log::debug("  CODE[$ownerId]");
                 $ifCode->appendContents($textBlocks[$ownerId]);
             } else {
                 // First level is already checked
@@ -125,15 +146,20 @@ class PhpChoice extends BaseChoice implements PhpCodeInterface
         TextBlock $code, SyntaxItem $syntaxItem, array $textBlocks,
         string    $expectedTokens, int $lookahead): void
     {
+        Log::debug("generateChoiceCode");
+        $syntaxItem->print(str_repeat("  ", $this->depth));
+
         $tokenStr = ($lookahead > 0) ? "look($lookahead)" : "current()";
         $condStr = "\$stream->{$tokenStr}->type";
 
         if (!$syntaxItem->hasMultipleTypes()) {
             $typeItem = $syntaxItem->getFirstType();
             if ($typeItem->getType() != TokenType::Token) {
+                Log::debug("Only one type");
                 $testStr = PhpHelper::convertType($typeItem);
                 $expression = "$condStr == $testStr";
 
+                Log::debug("if ($expression)");
                 $nestedCode = $code->addIf($expression);
                 $this->generateTypeCode($nestedCode, $typeItem, $textBlocks, $expectedTokens, $lookahead);
 
@@ -142,13 +168,17 @@ class PhpChoice extends BaseChoice implements PhpCodeInterface
                     $errorCode->addSentence("\$stream->unexpectedToken(\$stream->{$tokenStr}, \"$expectedTokens\")");
                 }
             } else {
+                Log::debug("Type is token");
                 $this->generateTypeCode($code, $typeItem, $textBlocks, $expectedTokens, $lookahead);
             }
         } else {
+            Log::debug("Multiple types");
+            Log::debug("switch ($condStr)");
             $switch = $code->addSwitch($condStr);
             foreach ($syntaxItem->getTypeItems() as $typeItem) {
                 if ($typeItem->getType() != TokenType::Token) {
                     $testStr = PhpHelper::convertType($typeItem);
+                    Log::debug("case ($testStr)");
                     $nestedCode = $switch->addCase($testStr);
                     $this->generateTypeCode($nestedCode, $typeItem, $textBlocks, $expectedTokens, $lookahead);
                 } else {
@@ -167,26 +197,72 @@ class PhpChoice extends BaseChoice implements PhpCodeInterface
         TextBlock $code, TypeItem $typeItem, array $textBlocks,
         string    $expectedTokens, int $lookahead): void
     {
+        Log::debug("generateTypeCode");
+
         $tokenStr = ($lookahead > 0) ? "look($lookahead)" : "current()";
         $fieldStr = ($typeItem->getType() == TokenType::Token) ? "type" : "value";
-        $switch = $code->addSwitch("\$stream->{$tokenStr}->{$fieldStr}");
-        $this->generateTypeCases($switch, $typeItem, $textBlocks, $lookahead);
+        $valueStr = "\$stream->{$tokenStr}->{$fieldStr}";
 
-        if ($expectedTokens) {
-            $errorCode = $switch->at("default");
-            $errorCode->addSentence("\$stream->unexpectedToken(\$stream->{$tokenStr}, \"$expectedTokens\")");
+        if ($typeItem->hasMultipleValues()) {
+            Log::debug("  Type: multiple values");
+            Log::debug("  switch ($valueStr)");
+            $switch = $code->addSwitch($valueStr);
+            $this->generateTypeCases($switch, $typeItem, $textBlocks, $lookahead);
+
+            if ($expectedTokens) {
+                $errorCode = $switch->at("default");
+                $errorCode->addSentence("\$stream->unexpectedToken(\$stream->{$tokenStr}, \"$expectedTokens\")");
+            }
+        } else {
+            $valueItem = $typeItem->getFirstValue();
+
+            if (!$valueItem->hasMultipleOwners()) {
+                Log::debug("  Type: One value, one owner");
+                $ownerId = $valueItem->getFirstOwner()->getOwnerId();
+
+                $testStr = PhpHelper::convertValue($typeItem, $valueItem);
+                $expression = "$valueStr == $testStr";
+
+                Log::debug("  if ($expression)");
+                $ifCode = $code->addIf($expression);
+
+                Log::debug("    CODE[$ownerId]");
+                $ifCode->appendContents($textBlocks[$ownerId]);
+            } else {
+                Log::debug("  Type: One value, multiple owners");
+                $testStr = PhpHelper::convertValue($typeItem, $valueItem);
+                $expression = "$valueStr == $testStr";
+
+                Log::debug("  if ($expression)");
+                $ifCode = $code->addIf($expression);
+
+                Log::debug("    NeXT");
+                $nestedNodes = $valueItem->getNextNodes();
+                var_dump($nestedNodes);
+                die();
+                $this->insertChoiceCode($ifCode, $nestedNodes, $textBlocks, $lookahead + 1);
+            }
+
+            if ($expectedTokens) {
+                $errorCode = $ifCode->at("else");
+                $errorCode->addSentence("\$stream->unexpectedToken(\$stream->{$tokenStr}, \"$expectedTokens\")");
+            }
         }
-
     }
 
     private function generateTypeCases(CSwitch $switch, TypeItem $typeItem, array $textBlocks, int $lookahead): void
     {
-        $optionCache= [];
+        Log::debug("generateTypeCases");
+
+        $optionCache = [];
         foreach ($typeItem->getValueItems() as $valueItem) {
             $testStr = PhpHelper::convertValue($typeItem, $valueItem);
             if (!$valueItem->hasMultipleOwners()) {
+                Log::debug("    Value: Only one owner");
+                Log::debug("    case ($testStr)");
                 $ownerId = $valueItem->getFirstOwner()->getOwnerId();
 
+                Log::debug("      CODE[$ownerId]");
                 if (!isset($optionCache[$ownerId])) {
                     $nestedCode = $switch->addCase($testStr);
                     $nestedCode->appendContents($textBlocks[$ownerId]);
@@ -195,10 +271,12 @@ class PhpChoice extends BaseChoice implements PhpCodeInterface
                     $optionCache[$ownerId]->addLabel($testStr);
                 }
             } else {
+                Log::debug("    Value: Multiple owners");
+                Log::debug("    case ($testStr)");
+                var_dump($valueItem);
                 $nestedCode = $switch->addCase($testStr);
 
                 $nestedNodes = $valueItem->getOptionNodes();
-
                 $this->insertChoiceCode($nestedCode, $nestedNodes, $textBlocks, $lookahead + 1);
             }
 

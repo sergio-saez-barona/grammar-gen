@@ -57,7 +57,6 @@ abstract class IGrammarCommand extends Command
     protected function parseGrammar($filename)
     {
         Terminal::println("Parsing EBNF grammar from '{$filename}' ...", Terminal::Blue);
-        Log::incTab();
 
         $dom = null;
         $this->parser = new Parser();
@@ -66,9 +65,6 @@ abstract class IGrammarCommand extends Command
         } catch (\Exception $e) {
             Log::critical($e->getMessage());
         }
-
-        Log::decTab();
-        Terminal::println("done.", Terminal::Blue);
 
         if ($this->config->isset("filter")) {
             foreach ((array)$this->config->get("filter") as $filter) {

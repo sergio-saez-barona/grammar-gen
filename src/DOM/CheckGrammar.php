@@ -54,6 +54,8 @@ class CheckGrammar
 
     /** Original grammar */
     private $dom;
+    private bool $error = false;
+
     /** Name of the root rule */
     private string $rootname = "first-rule";
     private array $rules = [];
@@ -82,6 +84,11 @@ class CheckGrammar
         }
     }
 
+    public function hasError(): bool
+    {
+        return $this->error;
+    }
+
     public static function checkInternalToken(string $tokenName): bool
     {
         return in_array($tokenName, self::$internalTokens);
@@ -92,7 +99,7 @@ class CheckGrammar
         return in_array($tokenName, self::$predefinedTokens);
     }
 
-    public function getReport()
+    public function getReport(): array
     {
 
         $rules = $this->dom->getElementsByTagName(Type::RULE);
@@ -124,6 +131,7 @@ class CheckGrammar
                 } else if (!isset($info["undefined-identifiers"][$identifier])) {
                     $info["undefined-identifiers"][$identifier]["position"] = $position;
                     $info["undefined-identifiers"][$identifier]["rule"] = $rulename;
+                    $this->error = true;
                 } // endif
             } // endfor
 
@@ -162,7 +170,7 @@ class CheckGrammar
         return $this->report;
     }
 
-    public function buildTextReport(array $report)
+    public function buildTextReport(array $report): string
     {
         $lines = [];
 
@@ -181,6 +189,7 @@ class CheckGrammar
         if (isset($this->report["undefined-identifier"])) {
             foreach ($this->report["undefined-identifier"] as $identifier => $position) {
                 $lines[$position][] = "Undefined identifier '$identifier'";
+                $error = true;
             } //endfor
         }
 

@@ -9,6 +9,7 @@ use ItiCps\IGrammar\Grammar\BaseRule;
 use ItiCps\Support\Facades\Config;
 use ItiCps\Support\Facades\Log;
 use ItiCps\Utilities\Str;
+use Psr\Log\LogLevel;
 
 class PhpRule extends BaseRule
 {
@@ -101,6 +102,9 @@ class PhpRule extends BaseRule
      */
     public function addParseMethod(TextBlock $code): void
     {
+        Log::debug("CODE: Rule '{$this->getName()}'");
+        Log::incTab(LogLevel::DEBUG);
+
         $nodeVar = $this->getRuleVariable();
 
         $text = "@rule:\n" . $this->getGrammar()->getTextGrammar()?->getRuleText(parent::getName());
@@ -163,6 +167,7 @@ class PhpRule extends BaseRule
 
         $this->getChild()->addElementCode($method, $nodeVar);
 
+        Log::decTab(LogLevel::DEBUG);
     }
 
     private function getIdentifier(): string

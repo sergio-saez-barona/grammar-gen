@@ -15,6 +15,7 @@
 
 namespace ItiCps\IGrammar\Grammar\SyntaxTree;
 
+use ItiCps\IGrammar\Facades\Grammar;
 use ItiCps\Support\Facades\Log;
 
 trait ValueItemOperations
@@ -132,6 +133,27 @@ trait ValueItemOperations
             }
         }
         return $optionNodes;
+    }
+
+    /**
+     * @return array
+     */
+    public function getNextNodes(): array
+    {
+        /** @var SyntaxTree $syntaxTree */
+        $syntaxTree = Grammar::getSyntaxTree();
+        $nextNodes = [];
+        foreach ($this->getNodeOwners() as $owner) {
+            $nextNodes[$owner->getOwnerId()] = [];
+            foreach ($owner->getNodes() as $nodeItem) {
+                $nodeId = $nodeItem->getNodeId();
+                $nextItem = $syntaxTree->getNextSyntax($nodeId);
+                if (!is_null($nextItem)) {
+                    $nextNodes[$owner->getOwnerId()][] = $nextItem;
+                }
+            }
+        }
+        return $nextNodes;
     }
 
     /**
