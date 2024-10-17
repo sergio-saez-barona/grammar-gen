@@ -45,6 +45,11 @@ class Grammar
      * @var Keyword[] $keywords_
      */
     private array $keywords_ = [];
+    /**
+     * List of references #nodes_ of type #SyntaxNode (cardinality 0..*)
+     * @var SyntaxNode[] $nodes_
+     */
+    private array $nodes_ = [];
 
     /* -- Methods -- */
 
@@ -93,6 +98,11 @@ class Grammar
             }
 
             $this->keywords_ = [];
+        }
+
+        if (!empty($this->nodes_)) {
+
+            $this->nodes_ = [];
         }
 
     }
@@ -290,6 +300,52 @@ class Grammar
             unset($this->keywords_[$keyword->getValue()]);
         } else {
             unset($this->keywords_[$key]);
+        }
+    }
+
+    /**
+     * It returns the map of references contained in #nodes_
+     * @return SyntaxNode[]
+     */
+    function getNodes(): array
+    {
+        return $this->nodes_;
+    }
+
+    /**
+     * It returns a given reference of type #SyntaxNode contained in #nodes_, null otherwise
+     * @return SyntaxNode|null
+     */
+    function findInNodes(string $syntaxNodeNodeId): ?SyntaxNode
+    {
+        if (array_key_exists($syntaxNodeNodeId, $this->nodes_)) {
+            return $this->nodes_[$syntaxNodeNodeId];
+        } else {
+            return null;
+        }
+    }
+
+    /**
+     * It adds a new reference of type #SyntaxNode to the map contained in #nodes_
+     */
+    function addToNodes(SyntaxNode $syntaxNode, string $key = ''): void
+    {
+        if ($key === "") {
+            $this->nodes_[$syntaxNode->getNodeId()] = $syntaxNode;
+        } else {
+            $this->nodes_[$key] = $syntaxNode;
+        }
+    }
+
+    /**
+     * It removes an existing reference from the map contained in #nodes_
+     */
+    function removeFromNodes(SyntaxNode $syntaxNode, string $key = ''): void
+    {
+        if ($key === "") {
+            unset($this->nodes_[$syntaxNode->getNodeId()]);
+        } else {
+            unset($this->nodes_[$key]);
         }
     }
 

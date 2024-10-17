@@ -15,7 +15,6 @@
 
 namespace ItiCps\IGrammar\Model;
 
-use ecore\BasicEnum;
 
 /* Forward declarations */
 

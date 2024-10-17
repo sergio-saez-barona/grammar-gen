@@ -80,6 +80,8 @@ abstract class MultipleBlock extends SyntaxNode
      */
     function addToChildren(SyntaxNode $syntaxNode): void
     {
+        $syntaxNode->setParent($this);
+
         $this->children_[] = $syntaxNode;
     }
 
@@ -88,6 +90,8 @@ abstract class MultipleBlock extends SyntaxNode
      */
     function removeFromChildren(SyntaxNode $syntaxNode): void
     {
+        $syntaxNode->unsetParent();
+
         $key = array_search($syntaxNode, $this->children_);
         if ($key !== false) {
             unset($this->children_[$key]);

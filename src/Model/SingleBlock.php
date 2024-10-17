@@ -79,6 +79,8 @@ abstract class SingleBlock extends SyntaxNode
      */
     function setChild(SyntaxNode $refChild): void
     {
+        $refChild->setParent($this);
+
         $this->child_ = $refChild;
     }
 
@@ -87,6 +89,8 @@ abstract class SingleBlock extends SyntaxNode
      */
     function unsetChild(): void
     {
+        $this->child_->unsetParent();
+
         $this->child_ = null;
     }
 

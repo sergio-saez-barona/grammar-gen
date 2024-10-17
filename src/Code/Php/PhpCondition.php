@@ -17,7 +17,7 @@ class PhpCondition
         }
 
         if (count($or_l) > 1) {
-            $expression = "(" . implode(") or\n(", $or_l) . ")";
+            $expression = "((" . implode(") or\n(", $or_l) . "))";
         } else {
             $expression = $or_l[0];
         }

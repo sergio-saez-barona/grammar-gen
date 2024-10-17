@@ -4,11 +4,11 @@
 
 DEBUG = info
 
-SETTINGS = --ROOT-NS 'IGrammar' --php-root-ns 'ItiCps'
+SETTINGS = --ROOT-NS 'IGrammar'
 
 # IDML
 
-PHP_FLAGS = -F use-package-ns -F use-root-ns -F no-php-generate-providers -F php-one-line-param-list
+PHP_FLAGS = -F use-package-ns --no-php-remove-code --no-use-root-ns -F no-php-generate-providers -F php-one-line-param-list
 INCLUDES = -I ../../../vendor/iticps/parsersupport/src/Input/Parser/auto
 # ITI-DATAMODEL-GEN = ../../../vendor/art2kitekt/iti-datamodel-gen/bin/iti-datamodel-gen generate -v ${DEBUG} ${SETTINGS}
 ITI-DATAMODEL-GEN = iti-datamodel-gen generate -v ${DEBUG} ${SETTINGS}

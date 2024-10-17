@@ -243,6 +243,31 @@ trait SyntaxItemOperations
                     Log::info("{$tab}  {$sep_type}{$sep_value}{$sep_node}-- Node: '{$nodeItem->getNodeId()}'");
                 }
 
+                $i_owner = 0;
+                $n_owners = count($valueItem->getNodeOwners());
+                foreach ($valueItem->getNodeOwners() as $nodeOwner) {
+                    $i_owner++;
+                    if ($i_owner < $n_owners) {
+                        $sep_owner = "|--";
+                    } else {
+                        $sep_owner = "+--";
+                    }
+                    Log::info("{$tab}  {$sep_type}{$sep_value}{$sep_owner}-- Owner: '{$nodeOwner->getOwnerId()}'");
+
+                    $i_node = 0;
+                    $n_nodes = count($nodeOwner->getNodes());
+                    foreach ($nodeOwner->getNodes() as $nodeItem) {
+                        $i_node++;
+                        if ($i_node < $n_nodes) {
+                            $sep_node = "|--";
+                        } else {
+                            $sep_node = "+--";
+                        }
+                        Log::info("{$tab}  {$sep_type}{$sep_value}{$sep_owner[0]}  {$sep_node}-- Node: '{$nodeItem->getNodeId()}'");
+                    }
+
+                }
+
                 foreach ($valueItem->getConflictingNodes() as $nodeItem) {
                     $i_node++;
                     if ($i_node < $n_nodes) {

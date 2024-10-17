@@ -123,37 +123,25 @@ trait ValueItemOperations
     /**
      * @return array
      */
-    public function getOptionNodes(): array
-    {
-        $optionNodes = [];
-        foreach ($this->getNodeOwners() as $owner) {
-            $optionNodes[$owner->getOwnerId()] = [];
-            foreach ($owner->getNodes() as $nodeItem) {
-                $optionNodes[$owner->getOwnerId()][] = $nodeItem->getNodeId();
-            }
-        }
-        return $optionNodes;
-    }
-
-    /**
-     * @return array
-     */
-    public function getNextNodes(): array
+    public function getOptionSyntax(): array
     {
         /** @var SyntaxTree $syntaxTree */
         $syntaxTree = Grammar::getSyntaxTree();
-        $nextNodes = [];
+
+        $optionSyntax = [];
         foreach ($this->getNodeOwners() as $owner) {
-            $nextNodes[$owner->getOwnerId()] = [];
+            $ownerId = $owner->getOwnerId();
+            $optionSyntax[$ownerId] = SyntaxItem::create();
             foreach ($owner->getNodes() as $nodeItem) {
                 $nodeId = $nodeItem->getNodeId();
-                $nextItem = $syntaxTree->getNextSyntax($nodeId);
-                if (!is_null($nextItem)) {
-                    $nextNodes[$owner->getOwnerId()][] = $nextItem;
-                }
+                $nextSyntax = $syntaxTree->getNextSyntax($nodeId);
+                // $nextSyntax->print(sprintf("%-15s :", $nodeId));
+                $optionSyntax[$ownerId]->mergeSyntaxItem($nextSyntax, $ownerId);
+                // $optionSyntax[$ownerId]->print(sprintf("%-15s >", $ownerId));
             }
         }
-        return $nextNodes;
+
+        return $optionSyntax;
     }
 
     /**

@@ -36,6 +36,13 @@ abstract class SyntaxNode extends SyntaxElement
      */
     private string $check_ = "";
 
+    /* References */
+
+    /**
+     * Reference #parent_ of type #SyntaxNode (cardinality 1)
+     * @var SyntaxNode|null $parent_
+     */
+    private ?SyntaxNode $parent_ = null;
 
     /* -- Methods -- */
 
@@ -57,6 +64,12 @@ abstract class SyntaxNode extends SyntaxElement
         /* Cleaning Up references */
 
         parent::cleanup();
+
+        /* Cleaning Up references */
+
+        if ($this->parent_) {
+            $this->parent_ = null;
+        }
 
     }
 
@@ -94,6 +107,33 @@ abstract class SyntaxNode extends SyntaxElement
     public function setCheck($valCheck): void
     {
         $this->check_ = $valCheck;
+    }
+
+    /* Reference management methods */
+
+    /**
+     * It returns the reference #parent_
+     * @return SyntaxNode|null
+     */
+    function getParent(): ?SyntaxNode
+    {
+        return $this->parent_;
+    }
+
+    /**
+     * It sets a new value for reference #parent_
+     */
+    function setParent(SyntaxNode $refParent): void
+    {
+        $this->parent_ = $refParent;
+    }
+
+    /**
+     * It unsets the current value for reference #parent_
+     */
+    function unsetParent(): void
+    {
+        $this->parent_ = null;
     }
 
 }

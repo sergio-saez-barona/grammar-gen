@@ -33,6 +33,7 @@ class SyntaxGrammar
     public function getGrammar(): Grammar
     {
         $this->grammar = Syntax::create(Type::GRAMMAR);
+        Syntax::setGrammar($this->grammar);
 
         foreach ($this->dom->getElementsByTagName(Type::RULE) as $element) {
             $rule = $this->newRule($element);

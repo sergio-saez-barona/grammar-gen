@@ -1,5 +1,5 @@
 
-package SyntaxTree
+package ItiCps.IGrammar.Grammar.SyntaxTree
 
     class SyntaxTree is transient
         rules => SyntaxRule * is map indexedBy name
