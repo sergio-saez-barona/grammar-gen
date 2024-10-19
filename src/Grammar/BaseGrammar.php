@@ -130,7 +130,7 @@ class BaseGrammar extends Grammar
         $this->syntaxTree->addToNodes($eofNode);
 
         $eofNext = NextItem::createNext("EOF");
-        $eofNext->setSyntax($eofItem);
+        //        $eofNext->setSyntax($eofItem);
         $this->syntaxTree->addToNextItems($eofNext);
 
         // $this->printNextSyntax();

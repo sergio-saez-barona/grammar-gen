@@ -149,7 +149,13 @@ trait SyntaxItemOperations
                     }
                 }
 
+                // $conditionItem->print("1>>");
+                // Log::info("");
+
                 $conditionValue->resolveConflictingNodes($syntaxTree, $depth);
+
+                // $conditionItem->print("2>>");
+                // Log::info("");
             }
         }
 
@@ -162,9 +168,9 @@ trait SyntaxItemOperations
      */
     public function getConflictingNodes(int $type, string $value): array
     {
-//        $typeName = TokenType::convertTokenTypeToString[$type];
-//        Log::info("  Checking: type: {$typeName} value: '{$value}'");
-//        $this->print("  #>>");
+        // $typeName = TokenType::convertTokenTypeToString[$type];
+        // Log::info("  Checking: type: {$typeName} value: '{$value}'");
+        // $this->print("  #>>");
 
         $nodeItems = [];
 
@@ -195,9 +201,19 @@ trait SyntaxItemOperations
                 Log::critical("Unsupported type: " . TokenType::convertTokenTypeToString[$type]);
         }
 
-//        Log::info("  ==> ". implode(", ", array_keys($nodeItems)));
+        // Log::info("  ==> ". implode(", ", array_keys($nodeItems)));
 
-        return $nodeItems;
+        // return $nodeItems
+
+        $outNodes = [];
+        foreach ($nodeItems as $node) {
+            /** @var NodeItem $copy */
+            $copy = clone $node;
+            $copy->unsetSyntax();
+            $outNodes[] = $copy;
+        }
+
+        return $outNodes;
     }
 
     /**

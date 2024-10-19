@@ -29,8 +29,6 @@ package ItiCps.IGrammar.Grammar.SyntaxTree
     class NextItem is transient
         nodeId : EString
 
-        syntax => SyntaxItem ?
-
         references => NodeReference * is map indexedBy nodeId
         aliases => NodeReference * is map indexedBy nodeId
 

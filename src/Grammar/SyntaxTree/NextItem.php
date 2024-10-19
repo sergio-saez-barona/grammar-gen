@@ -38,11 +38,6 @@ class NextItem
     /* References */
 
     /**
-     * Reference #syntax_ of type #SyntaxItem (cardinality 0,1)
-     * @var SyntaxItem|null $syntax_
-     */
-    private ?SyntaxItem $syntax_ = null;
-    /**
      * List of references #references_ of type #NodeReference (cardinality 0..*)
      * @var NodeReference[] $references_
      */
@@ -69,11 +64,6 @@ class NextItem
     function cleanup(): void
     {
         /* Cleaning Up references */
-
-        if ($this->syntax_) {
-            $this->syntax_->cleanup();
-            $this->syntax_ = null;
-        }
 
         if (!empty($this->references_)) {
             foreach ($this->references_ as $elemNodeReference) {
@@ -123,31 +113,6 @@ class NextItem
     }
 
     /* Reference management methods */
-
-    /**
-     * It returns the reference #syntax_
-     * @return SyntaxItem|null
-     */
-    function getSyntax(): ?SyntaxItem
-    {
-        return $this->syntax_;
-    }
-
-    /**
-     * It sets a new value for reference #syntax_
-     */
-    function setSyntax(SyntaxItem $refSyntax): void
-    {
-        $this->syntax_ = $refSyntax;
-    }
-
-    /**
-     * It unsets the current value for reference #syntax_
-     */
-    function unsetSyntax(): void
-    {
-        $this->syntax_ = null;
-    }
 
     /**
      * It returns the map of references contained in #references_

@@ -61,19 +61,26 @@ class BaseRepeat extends Repeat implements GrammarElementInterface
         $child = $this->getChild();
         $child->resolveConflicts();
 
+        // Log::info("Rule: {$this->getGrammar()->getCurrentRule()?->getName()} Node: {$this->getNodeId()}");
+
         // Compute condition
         $syntaxTree = $this->getGrammar()->getSyntaxTree();
 
         $syntaxItem = $syntaxTree->findInNodes($this->getNodeId())->getSyntax();
         $nextItem = $syntaxTree->getNextSyntax($this->getNodeId());
 
-//        Log::info("Rule: {$this->getGrammar()->getCurrentRule()?->getName()} Node: {$this->getNodeId()}");
+        // Log::info("  ITEM SYNTAX");
+        // $syntaxItem->print("   ");
+        // Log::info("  NEXT SYNTAX");
+        // $nextItem->print("   ");
+
         $this->conditionSyntaxItem =
             $syntaxItem->getConditionSyntaxItem($syntaxTree, $nextItem, $this->getGrammar()->getMaxK());
 
-//        $this->conditionSyntaxItem->print();
-//        $expression = PhpCondition::getSyntaxCondition($this->conditionSyntaxItem);
-//        Log::info( "  EXPR: " . $expression);
+        // Log::info("  COND SYNTAX");
+        // $this->conditionSyntaxItem->print();
+        // $expression = PhpCondition::getSyntaxCondition($this->conditionSyntaxItem);
+        // Log::info( "  EXPR: " . $expression);
     }
 
 }
