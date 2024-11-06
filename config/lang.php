@@ -3,7 +3,7 @@
 use ItiCps\IGrammar\Input\Type;
 
 return [
-    "Php" => [
+    "php" => [
         "builder" => \ItiCps\IGrammar\Output\Php\PhpBuilderCode::class,
         "grammar" => [
             Type::GRAMMAR => \ItiCps\IGrammar\Code\Php\PhpGrammar::class,
