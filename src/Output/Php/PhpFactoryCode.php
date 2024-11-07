@@ -62,7 +62,7 @@ class PhpFactoryCode extends PhpClassCode
         $this->body->addText("private array \$classes = [");
         /** @var PhpRule $rule */
         foreach ($this->types_l as $type) {
-            $this->body->addText("    ModelObject::{$type} => {$modelNs}\\{$type}::class,");
+            $this->body->addText("    ModelObject::{$type} => \\{$modelNs}\\{$type}::class,");
         }
         $this->body->addText("];");
         $this->body->addNewLine();

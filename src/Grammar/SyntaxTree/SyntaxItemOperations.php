@@ -197,6 +197,8 @@ trait SyntaxItemOperations
                     }
                 }
                 break;
+            case TokenType::EOF:
+                break;
             default:
                 Log::critical("Unsupported type: " . TokenType::convertTokenTypeToString[$type]);
         }
