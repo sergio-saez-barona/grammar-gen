@@ -8,6 +8,7 @@ use ItiCps\IGrammar\Grammar\SyntaxTree\SyntaxItem;
 use ItiCps\IGrammar\Grammar\SyntaxTree\SyntaxTreeNode;
 use ItiCps\IGrammar\Grammar\SyntaxTree\SyntaxRule;
 use ItiCps\IGrammar\Model\Rule;
+use ItiCps\Support\Facades\Log;
 
 class BaseRule extends Rule implements GrammarElementInterface
 {

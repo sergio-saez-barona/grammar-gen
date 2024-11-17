@@ -110,7 +110,8 @@ trait SyntaxItemOperations
             $identifier = $identifierValue->getValue();
             $syntaxRule = $syntax->findInRules($identifier);
             if ($syntaxRule->isPending()) {
-                Log::critical("Grammar is left-recursive. Offending rule: '$identifier'");
+                Log::warning("Grammar is left-recursive. Offending rule: '$identifier'");
+                continue;
             }
 
             // Update the syntax with the syntax of the referred rule
