@@ -118,7 +118,7 @@ class Parser extends BaseParser
     /**
      * @rule:
      * rule_type ::=
-     *     '<' [ '$' varname=IDENT | reference='&' | implicit='!' ]
+     *     '<' [ '$' varname=IDENT [ '?' ] | reference='&' | implicit='!' ]
      *       [ type=IDENT ] [ '|' alias=IDENT ] [ '=' default=IDENT ] '>' .
      */
     private function parseRuleType(DOMElement $rule)
@@ -136,7 +136,12 @@ class Parser extends BaseParser
         if ($stream->check(Token::SYMBOL, '$')) {
             $ruleVar = $stream->expect(Token::IDENT)->value;
             $rule->setAttribute('varname', $ruleVar);
-        } elseif ($stream->check(Token::SYMBOL, '&')) {
+            if ($stream->check(Token::SYMBOL, '?')) {
+                $rule->setAttribute('volatile', true);
+            }
+        }
+
+        if ($stream->check(Token::SYMBOL, '&')) {
             $rule->setAttribute('reference', true);
         } elseif ($stream->check(Token::SYMBOL, '!')) {
             $rule->setAttribute('implicit', true);

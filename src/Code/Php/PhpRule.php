@@ -74,7 +74,7 @@ class PhpRule extends BaseRule
             /** @var PhpMethod $method */
             $method = $code->addMethod("set" . Str::ucfirst($this->getVarname()));
             $method->setVisibility("protected");
-            $method->addParameter("_{$this->getVarname()}", $this->getType());
+            $method->addParameter("_{$this->getVarname()}", "?".$this->getType());
             $method->addSentence("\$this->{$this->getVarname()} = \$_{$this->getVarname()}");
         }
     }
@@ -141,12 +141,19 @@ class PhpRule extends BaseRule
 
             if ($initValue) {
                 $method->addSentence("\${$nodeVar} = $initValue");
-                if ($this->getVarname() && !$this->hasBuiltInType()) {
-                    $method->addSentence("\$this->set" . Str::ucfirst($this->getVarname()). "(\${$nodeVar})");
-                }
-                $method->addNewLine();
             }
         }
+
+        if ($this->getVarname() && !$this->hasBuiltInType()) {
+            $method->addSentence("\$this->set" . Str::ucfirst($this->getVarname()). "(\${$nodeVar})");
+            if ($this->isVolatile()) {
+                $footer = CodeFactory::createTextBlock();
+                $footer->addSentence("\$this->set" . Str::ucfirst($this->getVarname()). "(null)");
+                $method->getFooter()->prependContents($footer);
+            }
+            $method->addNewLine();
+        }
+
 
         if (Config::get("code.options.parser-code")) {
             $freshObject = ($objectNew) ? "true" : "false";

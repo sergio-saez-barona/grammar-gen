@@ -46,6 +46,11 @@ class Rule extends SyntaxElement
      */
     private bool $implicit_ = false;
     /**
+     * Attribute #volatile_ (cardinality 1)
+     * @var bool $volatile_
+     */
+    private bool $volatile_ = false;
+    /**
      * Attribute #alias_ (cardinality 1)
      * @var string $alias_
      */
@@ -172,6 +177,23 @@ class Rule extends SyntaxElement
     public function setImplicit($valImplicit): void
     {
         $this->implicit_ = $valImplicit;
+    }
+
+    /**
+     * Returns attribute #volatile_
+     * @return bool
+     */
+    public function isVolatile(): bool
+    {
+        return $this->volatile_;
+    }
+
+    /**
+     * Sets attribute #volatile_
+     */
+    public function setVolatile($valVolatile): void
+    {
+        $this->volatile_ = $valVolatile;
     }
 
     /**

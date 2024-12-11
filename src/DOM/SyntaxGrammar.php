@@ -107,6 +107,9 @@ class SyntaxGrammar
 
         if ($element->hasAttribute("varname")) {
             $rule->setVarname($element->getAttribute("varname"));
+            if ($element->hasAttribute("volatile")) {
+                $rule->setVolatile(true);
+            }
         }
         if ($element->hasAttribute("reference")) {
             $rule->setReference(true);

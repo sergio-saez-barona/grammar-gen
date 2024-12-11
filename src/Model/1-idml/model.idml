@@ -19,6 +19,8 @@ package ItiCps.IGrammar.Model
             with eData::prefix = "is"
         implicit : EBoolean = false
             with eData::prefix = "is"
+        volatile : EBoolean = false
+            with eData::prefix = "is"
         alias : EString
         default : EString
 
