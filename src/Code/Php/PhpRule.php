@@ -17,6 +17,9 @@ class PhpRule extends BaseRule
 
     const builtInTypes = ["int", "bool", "float", "string"];
 
+    static array $addedMembers = [];
+    static array $addedMethods = [];
+
     function __construct()
     {
         parent::__construct();
@@ -52,8 +55,11 @@ class PhpRule extends BaseRule
      */
     public function addMember(TextBlock $code): void
     {
-        if ($this->hasVarname() && !$this->hasBuiltInType()) {
+        if ($this->hasVarname() && !$this->hasBuiltInType() &&
+            !isset(self::$addedMembers[$this->getVarname()])) {
             $code->addSentence("protected ?{$this->getType()} \${$this->getVarname()} = null");
+
+            self::$addedMembers[$this->getVarname()] = true;
         }
     }
 
@@ -64,7 +70,8 @@ class PhpRule extends BaseRule
      */
     public function addAccessMethod(TextBlock $code): void
     {
-        if ($this->hasVarname() && !$this->hasBuiltInType()) {
+        if ($this->hasVarname() && !$this->hasBuiltInType() &&
+            !isset(self::$addedMethods[$this->getVarname()])) {
             /** @var PhpMethod $method */
             $method = $code->addMethod("get" . Str::ucfirst($this->getVarname()));
             $method->setReturn("?{$this->getType()}");
@@ -76,6 +83,8 @@ class PhpRule extends BaseRule
             $method->setVisibility("protected");
             $method->addParameter("_{$this->getVarname()}", "?".$this->getType());
             $method->addSentence("\$this->{$this->getVarname()} = \$_{$this->getVarname()}");
+
+            self::$addedMethods[$this->getVarname()] = true;
         }
     }
 
