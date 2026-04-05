@@ -1,8 +1,10 @@
 
 # Gramática
 
-[ ] Poder especificar que una regla la implementa el usuario final. 
+[X] Poder especificar que una regla la implementa el usuario final. 
     Interesante para cuando se quiera hacer algún truco que no se pueda definir con una gramática, v.g. las macros.
+
+[ ] Comprobar si en los choices hay más de reglas repetidas.
 
 # Modelo de datos
 
@@ -14,3 +16,4 @@
 [X] Revisar la generación de código para choices con un elemento con opción inicial.
     * Ahora SyntaxItem->mergeItem propaga empty. Parece que funciona, pero hay ir con cuidado. 
   
+[ ] Eliminar los expected cuando los posibles valores ya se han comprobado.

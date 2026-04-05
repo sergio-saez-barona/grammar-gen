@@ -5,6 +5,7 @@ namespace ItiCps\IGrammar\Code\Php;
 use ItiCps\Code\Core\TextBlock;
 use ItiCps\IGrammar\Contracts\PhpCodeInterface;
 use ItiCps\IGrammar\Grammar\BaseIdentifier;
+use ItiCps\Support\Facades\Log;
 
 class PhpIdentifier extends BaseIdentifier implements PhpCodeInterface
 {
@@ -22,6 +23,8 @@ class PhpIdentifier extends BaseIdentifier implements PhpCodeInterface
 
     public function addElementCode(TextBlock $code, string $nodeVar): void
     {
+        Log::debug("CODE: Identifier {$this->getNodeId()} ({$this->getValue()})");
+
         /** @var PhpRule $rule */
         $rule = $this->getGrammar()->findInRules($this->getValue());
 

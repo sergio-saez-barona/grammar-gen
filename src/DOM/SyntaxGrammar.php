@@ -33,6 +33,7 @@ class SyntaxGrammar
     public function getGrammar(): Grammar
     {
         $this->grammar = Syntax::create(Type::GRAMMAR);
+        Syntax::setGrammar($this->grammar);
 
         foreach ($this->dom->getElementsByTagName(Type::RULE) as $element) {
             $rule = $this->newRule($element);
@@ -106,6 +107,9 @@ class SyntaxGrammar
 
         if ($element->hasAttribute("varname")) {
             $rule->setVarname($element->getAttribute("varname"));
+            if ($element->hasAttribute("volatile")) {
+                $rule->setVolatile(true);
+            }
         }
         if ($element->hasAttribute("reference")) {
             $rule->setReference(true);

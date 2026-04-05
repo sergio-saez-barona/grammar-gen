@@ -17,7 +17,7 @@ class PhpCondition
         }
 
         if (count($or_l) > 1) {
-            $expression = "(" . implode(") or\n(", $or_l) . ")";
+            $expression = "((" . implode(") or\n(", $or_l) . "))";
         } else {
             $expression = $or_l[0];
         }
@@ -75,10 +75,14 @@ class PhpCondition
 
         $or_l = [];
         foreach ($valueItem->getConflictingNodes() as $conflictingNode) {
-            $or_l[] = self::getSyntaxCondition($conflictingNode->getSyntax(), $lookahead + 1);
+            $cond = self::getSyntaxCondition($conflictingNode->getSyntax(), $lookahead + 1);
+            if (!in_array($cond, $or_l)) {
+                $or_l[] = $cond;
+            }
         }
+
         if (count($or_l) > 1) {
-            $nested = "(" . implode(") or\n(", $or_l) . ")";
+            $nested = "((" . implode(") or\n(", $or_l) . "))";
         } else {
             $nested = $or_l[0];
         }

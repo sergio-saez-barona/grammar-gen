@@ -4,9 +4,6 @@ use ItiCps\IGrammar\Input\Type;
 
 return [
     "php" => [
-        "builder" => \ItiCps\IGrammar\Output\php\PhpBuilder::class,
-    ],
-    "Php" => [
         "builder" => \ItiCps\IGrammar\Output\Php\PhpBuilderCode::class,
         "grammar" => [
             Type::GRAMMAR => \ItiCps\IGrammar\Code\Php\PhpGrammar::class,

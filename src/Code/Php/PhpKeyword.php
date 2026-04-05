@@ -5,6 +5,7 @@ namespace ItiCps\IGrammar\Code\Php;
 use ItiCps\Code\Core\TextBlock;
 use ItiCps\IGrammar\Grammar\BaseKeyword;
 use ItiCps\IGrammar\Contracts\PhpCodeInterface;
+use ItiCps\Support\Facades\Log;
 
 class PhpKeyword extends BaseKeyword implements PhpCodeInterface
 {
@@ -26,6 +27,8 @@ class PhpKeyword extends BaseKeyword implements PhpCodeInterface
 
     public function addElementCode(TextBlock $code, string $nodeVar)
     {
+        Log::debug("CODE: Keyword {$this->getNodeId()} ({$this->getValue()})");
+
         $code->addSentence("\$stream->expect(Token::IDENT, {$this->getKeywordConstant()})");
         PhpHelper::addNameCode($code, $this->getGrammar()->getCurrentRule(), $this);
     }

@@ -5,6 +5,8 @@ namespace ItiCps\IGrammar\Code\Php;
 use ItiCps\Code\Core\TextBlock;
 use ItiCps\IGrammar\Grammar\BaseSequence;
 use ItiCps\IGrammar\Contracts\PhpCodeInterface;
+use ItiCps\Support\Facades\Log;
+use Psr\Log\LogLevel;
 
 class PhpSequence extends BaseSequence implements PhpCodeInterface
 {
@@ -16,6 +18,9 @@ class PhpSequence extends BaseSequence implements PhpCodeInterface
 
     public function addElementCode(TextBlock $code, string $nodeVar)
     {
+        Log::debug("CODE: Sequence {$this->getNodeId()}");
+        Log::incTab(LogLevel::DEBUG);
+
         $first = true;
         foreach ($this->getChildren() as $child) {
             if (!$first) {
@@ -24,6 +29,8 @@ class PhpSequence extends BaseSequence implements PhpCodeInterface
             $child->addElementCode($code, $nodeVar);
             $first = false;
         }
+
+        Log::decTab(LogLevel::DEBUG);
     }
 
 }

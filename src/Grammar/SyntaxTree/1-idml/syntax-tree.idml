@@ -1,5 +1,5 @@
 
-package SyntaxTree
+package ItiCps.IGrammar.Grammar.SyntaxTree
 
     class SyntaxTree is transient
         rules => SyntaxRule * is map indexedBy name
@@ -28,8 +28,6 @@ package SyntaxTree
 
     class NextItem is transient
         nodeId : EString
-
-        syntax => SyntaxItem ?
 
         references => NodeReference * is map indexedBy nodeId
         aliases => NodeReference * is map indexedBy nodeId

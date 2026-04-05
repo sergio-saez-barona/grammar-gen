@@ -1,6 +1,6 @@
 import "parser-support.idml" as Input
 
-package Model
+package ItiCps.IGrammar.Model
 
     # Root node
     class Grammar is transient
@@ -9,6 +9,8 @@ package Model
         symbols => Symbol * is map indexedBy value
         keywords => Keyword * is map indexedBy value
 
+        nodes -> SyntaxNode * is map indexedBy nodeId
+
     # Intermediate nodes
     class Rule extends SyntaxElement
         varname : EString ?
@@ -16,6 +18,8 @@ package Model
         reference : EBoolean = false
             with eData::prefix = "is"
         implicit : EBoolean = false
+            with eData::prefix = "is"
+        volatile : EBoolean = false
             with eData::prefix = "is"
         alias : EString
         default : EString
@@ -45,17 +49,16 @@ package Model
     class Identifier extends SyntaxItem
 
     # Token definitions
-    class TokenDefinition extends Input::ParserNode
-        name : EString
+    class TokenDefinition extends SyntaxElement
         value : EString
         modifier : EString
 
     # Common types
     class MultipleBlock extends SyntaxNode is abstract
-        children => SyntaxNode *
+        children => parent : SyntaxNode *
 
     class SingleBlock extends SyntaxNode is abstract
-        child => SyntaxNode
+        child => parent : SyntaxNode
 
     class SyntaxItem extends SyntaxNode is abstract
         value : EString
@@ -65,6 +68,8 @@ package Model
         multiple : EBoolean = false
             with eData::prefix = "is"
         check : EString ?
+
+        parent -> SyntaxNode
 
     class SyntaxElement extends Input::ParserNode is abstract
         nodeId : EString

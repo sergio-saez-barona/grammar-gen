@@ -110,7 +110,8 @@ trait SyntaxItemOperations
             $identifier = $identifierValue->getValue();
             $syntaxRule = $syntax->findInRules($identifier);
             if ($syntaxRule->isPending()) {
-                Log::critical("Grammar is left-recursive. Offending rule: '$identifier'");
+                Log::warning("Grammar is left-recursive. Offending rule: '$identifier'");
+                continue;
             }
 
             // Update the syntax with the syntax of the referred rule
@@ -149,7 +150,13 @@ trait SyntaxItemOperations
                     }
                 }
 
+                // $conditionItem->print("1>>");
+                // Log::info("");
+
                 $conditionValue->resolveConflictingNodes($syntaxTree, $depth);
+
+                // $conditionItem->print("2>>");
+                // Log::info("");
             }
         }
 
@@ -162,9 +169,9 @@ trait SyntaxItemOperations
      */
     public function getConflictingNodes(int $type, string $value): array
     {
-//        $typeName = TokenType::convertTokenTypeToString[$type];
-//        Log::info("  Checking: type: {$typeName} value: '{$value}'");
-//        $this->print("  #>>");
+        // $typeName = TokenType::convertTokenTypeToString[$type];
+        // Log::info("  Checking: type: {$typeName} value: '{$value}'");
+        // $this->print("  #>>");
 
         $nodeItems = [];
 
@@ -191,13 +198,25 @@ trait SyntaxItemOperations
                     }
                 }
                 break;
+            case TokenType::EOF:
+                break;
             default:
                 Log::critical("Unsupported type: " . TokenType::convertTokenTypeToString[$type]);
         }
 
-//        Log::info("  ==> ". implode(", ", array_keys($nodeItems)));
+        // Log::info("  ==> ". implode(", ", array_keys($nodeItems)));
 
-        return $nodeItems;
+        // return $nodeItems
+
+        $outNodes = [];
+        foreach ($nodeItems as $node) {
+            /** @var NodeItem $copy */
+            $copy = clone $node;
+            $copy->unsetSyntax();
+            $outNodes[] = $copy;
+        }
+
+        return $outNodes;
     }
 
     /**
@@ -241,6 +260,31 @@ trait SyntaxItemOperations
                         $sep_node = "+--";
                     }
                     Log::info("{$tab}  {$sep_type}{$sep_value}{$sep_node}-- Node: '{$nodeItem->getNodeId()}'");
+                }
+
+                $i_owner = 0;
+                $n_owners = count($valueItem->getNodeOwners());
+                foreach ($valueItem->getNodeOwners() as $nodeOwner) {
+                    $i_owner++;
+                    if ($i_owner < $n_owners) {
+                        $sep_owner = "|--";
+                    } else {
+                        $sep_owner = "+--";
+                    }
+                    Log::info("{$tab}  {$sep_type}{$sep_value}{$sep_owner}-- Owner: '{$nodeOwner->getOwnerId()}'");
+
+                    $i_node = 0;
+                    $n_nodes = count($nodeOwner->getNodes());
+                    foreach ($nodeOwner->getNodes() as $nodeItem) {
+                        $i_node++;
+                        if ($i_node < $n_nodes) {
+                            $sep_node = "|--";
+                        } else {
+                            $sep_node = "+--";
+                        }
+                        Log::info("{$tab}  {$sep_type}{$sep_value}{$sep_owner[0]}  {$sep_node}-- Node: '{$nodeItem->getNodeId()}'");
+                    }
+
                 }
 
                 foreach ($valueItem->getConflictingNodes() as $nodeItem) {

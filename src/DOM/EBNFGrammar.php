@@ -184,7 +184,7 @@ class EBNFGrammar
         if ($node->hasAttribute("name"))
             $factorname = $node->getAttribute("name") . "=";
 
-        $this->sendToParent($node, "{$factorname}( $childText )");
+        $this->sendToParent($node, "{$factorname}( $childText ) ");
     }
 
     public function visitUserdef(DOMElement $node): void

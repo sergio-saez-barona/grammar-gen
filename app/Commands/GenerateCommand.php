@@ -5,6 +5,15 @@ namespace App\Commands;
 
 
 use App\Console;
+use ItiCps\Console\Terminal;
+use ItiCps\IGrammar\Contracts\GrammarInterface;
+use ItiCps\IGrammar\DOM\CheckGrammar;
+use ItiCps\IGrammar\DOM\SyntaxGrammar;
+use ItiCps\IGrammar\Grammar\BaseGrammar;
+use ItiCps\IGrammar\Output\CodeBuilder;
+use ItiCps\IGrammar\Output\ebnf\EBNFGrammar;
+use ItiCps\IGrammar\Output\Php\PhpBuilderCode;
+use ItiCps\IGrammar\Syntax\SyntaxTable;
 use ItiCps\Console\Flag;
 use ItiCps\Console\OutputDirectory;
 use ItiCps\Console\Value;
@@ -104,17 +113,32 @@ class GenerateCommand extends IGrammarCommand
 
         $dom = $this->parseGrammar($grammarFile);
 
-        $languageSupport = $this->langs[$this->config->get("lang")];
+        Terminal::println("Checking EBNF grammar ... ", Terminal::Blue);
+        $checker = new CheckGrammar($dom);
+        $report = $checker->getReport();
+        if ($checker->hasError()) {
+            fwrite(STDERR, $checker->buildTextReport($report));
+            Terminal::println("Invalid EBNF grammar ... STOP", Terminal::Red);
+            exit(1);
+        }
 
+        $lang = $this->config->get("lang");
+        $languageSupport = $this->langs[$lang];
+
+        Terminal::println("Analysing EBNF grammar ... ", Terminal::Blue);
         /** @var BaseGrammar $grammar */
         $grammar = (new SyntaxGrammar($dom, $languageSupport["grammar"]))->getGrammar();
 
         $grammar->computeSyntax();
+        app()->instance(GrammarInterface::class, $grammar);
 
+        Terminal::println("Generating '$lang' code ... ", Terminal::Blue);
         /** @var PhpBuilderCode $builder */
         $builder = new $languageSupport["builder"]($this->config->get("outputdir"));
 
         $builder->run($grammar, $dom, $this->config);
+
+        Terminal::println("done.", Terminal::Blue);
     }
 
 }

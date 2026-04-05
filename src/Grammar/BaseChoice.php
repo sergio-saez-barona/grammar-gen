@@ -2,12 +2,10 @@
 
 namespace ItiCps\IGrammar\Grammar;
 
-use ItiCps\IGrammar\Code\Php\PhpCondition;
+use ItiCps\IGrammar\Contracts\GrammarElementInterface;
 use ItiCps\IGrammar\Grammar\SyntaxTree\NextItem;
 use ItiCps\IGrammar\Grammar\SyntaxTree\SyntaxItem;
 use ItiCps\IGrammar\Model\Choice;
-use ItiCps\IGrammar\Contracts\GrammarElementInterface;
-use ItiCps\Support\Facades\Log;
 
 class BaseChoice extends Choice implements GrammarElementInterface
 {
@@ -70,8 +68,6 @@ class BaseChoice extends Choice implements GrammarElementInterface
         $syntaxTree = $this->getGrammar()->getSyntaxTree();
         $syntaxItem = $syntaxTree->getItemSyntax($this->getNodeId());
 
-//        Log::info("Rule: {$this->getGrammar()->getCurrentRule()?->getName()} Choice: {$this->getNodeId()}");
-
         // If any choice member is empty, the choice has to be checked
         if ($syntaxItem->hasEmpty()) {
             $nextItem = $syntaxTree->getNextSyntax($this->getNodeId());
@@ -79,9 +75,6 @@ class BaseChoice extends Choice implements GrammarElementInterface
             $this->conditionSyntaxItem =
                 $syntaxItem->getConditionSyntaxItem($syntaxTree, $nextItem, $this->getGrammar()->getMaxK());
 
-//            $this->conditionSyntaxItem->print();
-//            $expression = PhpCondition::getSyntaxCondition($this->conditionSyntaxItem);
-//            Log::info( "  EXPR: " . $expression);
         }
 
     }

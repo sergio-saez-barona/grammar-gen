@@ -15,6 +15,7 @@
 
 namespace ItiCps\IGrammar\Grammar\SyntaxTree;
 
+use ItiCps\IGrammar\Facades\Grammar;
 use ItiCps\Support\Facades\Log;
 
 trait ValueItemOperations
@@ -122,16 +123,25 @@ trait ValueItemOperations
     /**
      * @return array
      */
-    public function getOptionNodes(): array
+    public function getOptionSyntax(): array
     {
-        $optionNodes = [];
+        /** @var SyntaxTree $syntaxTree */
+        $syntaxTree = Grammar::getSyntaxTree();
+
+        $optionSyntax = [];
         foreach ($this->getNodeOwners() as $owner) {
-            $optionNodes[$owner->getOwnerId()] = [];
+            $ownerId = $owner->getOwnerId();
+            $optionSyntax[$ownerId] = SyntaxItem::create();
             foreach ($owner->getNodes() as $nodeItem) {
-                $optionNodes[$owner->getOwnerId()][] = $nodeItem->getNodeId();
+                $nodeId = $nodeItem->getNodeId();
+                $nextSyntax = $syntaxTree->getNextSyntax($nodeId);
+                // $nextSyntax->print(sprintf("%-15s :", $nodeId));
+                $optionSyntax[$ownerId]->mergeSyntaxItem($nextSyntax, $ownerId);
+                // $optionSyntax[$ownerId]->print(sprintf("%-15s >", $ownerId));
             }
         }
-        return $optionNodes;
+
+        return $optionSyntax;
     }
 
     /**

@@ -44,27 +44,21 @@ trait SyntaxTreeOperations
             Log::critical("Next item for '{$nodeId}' cannot be found!");
         }
 
-        // Check if it has already been computed
-        $syntaxItem = $nextItem->getSyntax();
-        if (is_null($syntaxItem)) {
-            $syntaxItem = SyntaxItem::create();
+        $syntaxItem = SyntaxItem::create();
 
-            // Merge the syntax of all the references
-            foreach ($nextItem->getReferences() as $reference) {
-                $refSyntax = $this->getItemSyntax($reference->getNodeId());
-                if (is_null($refSyntax)) {
-                    Log::critical("Node '{$reference->getNodeId()}' cannot be found while computing '$nodeId' next syntax!");
-                }
-                $syntaxItem->mergeSyntaxItem($refSyntax, $nodeId);
-
-                // If one of the next nodes can be empty, then we need to recurse
-                if ($refSyntax->hasEmpty()) {
-                    $nextSyntax = $this->getNextSyntax($reference->getNodeId());
-                    $syntaxItem->mergeSyntaxItem($nextSyntax, $nodeId);
-                }
+        // Merge the syntax of all the references
+        foreach ($nextItem->getReferences() as $reference) {
+            $refSyntax = $this->getItemSyntax($reference->getNodeId());
+            if (is_null($refSyntax)) {
+                Log::critical("Node '{$reference->getNodeId()}' cannot be found while computing '$nodeId' next syntax!");
             }
+            $syntaxItem->mergeSyntaxItem($refSyntax, $nodeId);
 
-            $nextItem->setSyntax($syntaxItem);
+            // If one of the next nodes can be empty, then we need to recurse
+            if ($refSyntax->hasEmpty()) {
+                $nextSyntax = $this->getNextSyntax($reference->getNodeId());
+                $syntaxItem->mergeSyntaxItem($nextSyntax, $nodeId);
+            }
         }
 
         return $syntaxItem;

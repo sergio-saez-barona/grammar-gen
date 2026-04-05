@@ -9,12 +9,16 @@ use ItiCps\IGrammar\Grammar\BaseRule;
 use ItiCps\Support\Facades\Config;
 use ItiCps\Support\Facades\Log;
 use ItiCps\Utilities\Str;
+use Psr\Log\LogLevel;
 
 class PhpRule extends BaseRule
 {
     use PhpElementTrait;
 
     const builtInTypes = ["int", "bool", "float", "string"];
+
+    static array $addedMembers = [];
+    static array $addedMethods = [];
 
     function __construct()
     {
@@ -26,6 +30,17 @@ class PhpRule extends BaseRule
         $type = parent::getType();
 
         return (!$this->hasBuiltInType()) ? PhpHelper::identToType($type) : $type;
+    }
+
+    private function hasVarname(): bool {
+        return !empty(parent::getVarname());
+    }
+
+    public function getVarname(): string
+    {
+        $varname = parent::getVarname();
+
+        return (!$this->hasBuiltInType()) ? PhpHelper::identToMember($varname) : $varname;
     }
 
     public function addConstant(TextBlock $text): void
@@ -40,8 +55,11 @@ class PhpRule extends BaseRule
      */
     public function addMember(TextBlock $code): void
     {
-        if ($this->getVarname() && !$this->hasBuiltInType()) {
-            $code->addSentence("private ?{$this->getType()} \${$this->getVarname()} = null");
+        if ($this->hasVarname() && !$this->hasBuiltInType() &&
+            !isset(self::$addedMembers[$this->getVarname()])) {
+            $code->addSentence("protected ?{$this->getType()} \${$this->getVarname()} = null");
+
+            self::$addedMembers[$this->getVarname()] = true;
         }
     }
 
@@ -52,7 +70,8 @@ class PhpRule extends BaseRule
      */
     public function addAccessMethod(TextBlock $code): void
     {
-        if ($this->getVarname() && !$this->hasBuiltInType()) {
+        if ($this->hasVarname() && !$this->hasBuiltInType() &&
+            !isset(self::$addedMethods[$this->getVarname()])) {
             /** @var PhpMethod $method */
             $method = $code->addMethod("get" . Str::ucfirst($this->getVarname()));
             $method->setReturn("?{$this->getType()}");
@@ -62,8 +81,10 @@ class PhpRule extends BaseRule
             /** @var PhpMethod $method */
             $method = $code->addMethod("set" . Str::ucfirst($this->getVarname()));
             $method->setVisibility("protected");
-            $method->addParameter("_{$this->getVarname()}", $this->getType());
+            $method->addParameter("_{$this->getVarname()}", "?".$this->getType());
             $method->addSentence("\$this->{$this->getVarname()} = \$_{$this->getVarname()}");
+
+            self::$addedMethods[$this->getVarname()] = true;
         }
     }
 
@@ -90,6 +111,9 @@ class PhpRule extends BaseRule
      */
     public function addParseMethod(TextBlock $code): void
     {
+        Log::debug("CODE: Rule '{$this->getName()}'");
+        Log::incTab(LogLevel::DEBUG);
+
         $nodeVar = $this->getRuleVariable();
 
         $text = "@rule:\n" . $this->getGrammar()->getTextGrammar()?->getRuleText(parent::getName());
@@ -113,7 +137,11 @@ class PhpRule extends BaseRule
             // Return code
             $footer = CodeFactory::createTextBlock();
             $footer->addEmptyLine();
-            $footer->addSentence("return \${$nodeVar}");
+            if ($this->hasBuiltInType()) {
+                $footer->addSentence("return (". parent::getType() .")\${$nodeVar}");
+            } else {
+                $footer->addSentence("return \${$nodeVar}");
+            }
 
             $method->getFooter()->appendContents($footer);
 
@@ -122,9 +150,19 @@ class PhpRule extends BaseRule
 
             if ($initValue) {
                 $method->addSentence("\${$nodeVar} = $initValue");
-                $method->addNewLine();
             }
         }
+
+        if ($this->getVarname() && !$this->hasBuiltInType()) {
+            $method->addSentence("\$this->set" . Str::ucfirst($this->getVarname()). "(\${$nodeVar})");
+            if ($this->isVolatile()) {
+                $footer = CodeFactory::createTextBlock();
+                $footer->addSentence("\$this->set" . Str::ucfirst($this->getVarname()). "(null)");
+                $method->getFooter()->prependContents($footer);
+            }
+            $method->addNewLine();
+        }
+
 
         if (Config::get("code.options.parser-code")) {
             $freshObject = ($objectNew) ? "true" : "false";
@@ -145,6 +183,7 @@ class PhpRule extends BaseRule
 
         $this->getChild()->addElementCode($method, $nodeVar);
 
+        Log::decTab(LogLevel::DEBUG);
     }
 
     private function getIdentifier(): string
