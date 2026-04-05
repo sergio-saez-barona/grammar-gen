@@ -1,22 +1,14 @@
 <?php
 
-
 namespace App\Commands;
 
-
 use App\Console;
-use ItiCps\Console\Terminal;
-use ItiCps\IGrammar\Contracts\GrammarInterface;
-use ItiCps\IGrammar\DOM\CheckGrammar;
-use ItiCps\IGrammar\DOM\SyntaxGrammar;
-use ItiCps\IGrammar\Grammar\BaseGrammar;
-use ItiCps\IGrammar\Output\CodeBuilder;
-use ItiCps\IGrammar\Output\ebnf\EBNFGrammar;
-use ItiCps\IGrammar\Output\Php\PhpBuilderCode;
-use ItiCps\IGrammar\Syntax\SyntaxTable;
 use ItiCps\Console\Flag;
 use ItiCps\Console\OutputDirectory;
+use ItiCps\Console\Terminal;
 use ItiCps\Console\Value;
+use ItiCps\IGrammar\Contracts\GrammarInterface;
+use ItiCps\IGrammar\DOM\CheckGrammar;
 use ItiCps\IGrammar\DOM\SyntaxGrammar;
 use ItiCps\IGrammar\Grammar\BaseGrammar;
 use ItiCps\IGrammar\Output\Php\PhpBuilderCode;
@@ -109,9 +101,9 @@ class GenerateCommand extends IGrammarCommand
 
         $args = $this->getActualArguments();
 
-        $grammarFile = $args[0];
+        $grammarfile = $args[0];
 
-        $dom = $this->parseGrammar($grammarFile);
+        $dom = $this->parseGrammar($grammarfile);
 
         Terminal::println("Checking EBNF grammar ... ", Terminal::Blue);
         $checker = new CheckGrammar($dom);

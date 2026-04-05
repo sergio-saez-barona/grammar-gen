@@ -17,10 +17,10 @@ return [
         'name' => 'iti-grammar-tool',
 
         // Version
-        'version' => '0.5',
+        'version' => '0.6',
 
         // Date
-        'date' => '2021-07-30',
+        'date' => '2026-04-05',
 
         // Short description
         'brief' => 'A tool to document and generate parser code from EBNF grammars.',
@@ -43,7 +43,7 @@ return [
      *
      */
 
-    'log_level' => \Psr\Log\LogLevel::DEBUG,
+    'log_level' => \Psr\Log\LogLevel::INFO,
 
     /**
      *--------------------------------------------------------------------------
