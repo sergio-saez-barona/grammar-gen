@@ -12,7 +12,7 @@ La herramienta es capaz de:
 
 * Generar el código completo de un analizador recursivo descendente por la izquierda para el lenguaje PHP basado en gramáticas LL(k). El valor máximo permitido de `k` se puede especificar. 
 
-* Es capaz de rellenar el modelo de datos del AST con una interfaz compatible con la generada por IDML. El analizador generado tiene los *hooks* necesarios para completar el código necesario para el análisis. 
+* Es capaz de rellenar el modelo de datos del AST con una interfaz compatible con la generada por CDML. El analizador generado tiene los *hooks* necesarios para completar el código necesario para el análisis. 
 
 La herramienta también tiene varios filtros y órdenes que permiten verificar la corrección de la gramática, simplificarla, eliminar las reglas sin usar, etc. 
 

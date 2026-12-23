@@ -1,4 +1,4 @@
-idml_spec ::=
+cdml_spec ::=
     { import_statement | extension_statement }* package_spec .
 
 import_statement ::=
