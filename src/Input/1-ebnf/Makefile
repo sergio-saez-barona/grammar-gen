@@ -1,6 +1,6 @@
 
-IGRAMMAR_TOOL = cdt-grammar-gen
-IGRAMMAR_OPTS =
+GRAMMAR_GEN = cdt-grammar-gen
+GRAMMAR_GEN_OPTS =
 GRAMMAR_FILE = grammar.ebnf
 
 PARSER_NS = 'Ssaezba\Grammar\Input'
@@ -8,13 +8,13 @@ PARSER_NS = 'Ssaezba\Grammar\Input'
 MODEL_NS = 'Ssaezba\Grammar\Input'
 
 default:
-	${IGRAMMAR_TOOL} code --lang php --ns ${PARSER_NS} --model ${MODEL_NS} ${IGRAMMAR_OPTS} -o code ${GRAMMAR_FILE}
+	${GRAMMAR_GEN} code --lang php --ns ${PARSER_NS} --model ${MODEL_NS} ${GRAMMAR_GEN_OPTS} -o code ${GRAMMAR_FILE}
 
 check:
-	${IGRAMMAR_TOOL} check ${GRAMMAR_FILE}
+	${GRAMMAR_GEN} check ${GRAMMAR_FILE}
 
 html:
-	${IGRAMMAR_TOOL} html -o doc.html ${GRAMMAR_FILE}
+	${GRAMMAR_GEN} html -o doc.html ${GRAMMAR_FILE}
 
 clean:
 	@rm -rvf code
