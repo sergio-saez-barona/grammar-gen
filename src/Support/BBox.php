@@ -23,7 +23,7 @@
  */
 
 
-namespace ItiCps\IGrammar\Support;
+namespace Ssaezba\Grammar\Support;
 
 class BBox {
    public $width;

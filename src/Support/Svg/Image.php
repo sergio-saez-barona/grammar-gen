@@ -1,6 +1,6 @@
 <?php
 
-namespace ItiCps\IGrammar\Support\Svg;
+namespace Ssaezba\Grammar\Support\Svg;
 
 class Image extends BasicShape
 {

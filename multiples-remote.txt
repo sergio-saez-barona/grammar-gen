@@ -1,3 +1,0 @@
-git remote -v
-git remote add public git@gitlab.iti.upv.es:cps/tools/iti-grammar-tool
-git branch -u public public 

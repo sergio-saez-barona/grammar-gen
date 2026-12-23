@@ -22,7 +22,7 @@
  *
  */
 
-namespace ItiCps\IGrammar\Support;
+namespace Ssaezba\Grammar\Support;
 
 class HtmlHelper
 {

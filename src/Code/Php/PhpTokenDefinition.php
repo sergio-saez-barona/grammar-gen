@@ -1,10 +1,10 @@
 <?php
 
-namespace ItiCps\IGrammar\Code\Php;
+namespace Ssaezba\Grammar\Code\Php;
 
-use ItiCps\Code\Core\TextBlock;
-use ItiCps\IGrammar\DOM\CheckGrammar;
-use ItiCps\IGrammar\Grammar\BaseTokenDefinition;
+use Ssaezba\PhpFastCode\Core\TextBlock;
+use Ssaezba\Grammar\DOM\CheckGrammar;
+use Ssaezba\Grammar\Grammar\BaseTokenDefinition;
 
 class PhpTokenDefinition extends BaseTokenDefinition
 {

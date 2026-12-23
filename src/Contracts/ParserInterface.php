@@ -1,6 +1,6 @@
 <?php
 
-namespace ItiCps\IGrammar\Contracts;
+namespace Ssaezba\Grammar\Contracts;
 
 interface ParserInterface
 {

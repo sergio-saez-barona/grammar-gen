@@ -1,15 +1,15 @@
 <?php
 
-namespace ItiCps\IGrammar\DOM;
+namespace Ssaezba\Grammar\DOM;
 
 use \DOMDocument;
 use \DOMElement;
 use \DOMXPath;
 
-use ItiCps\IGrammar\Input\Type;
-use ItiCps\IGrammar\Support\HtmlHelper;
-use ItiCps\IGrammar\Support\Tags;
-use ItiCps\Support\Facades\Log;
+use Ssaezba\Grammar\Input\Type;
+use Ssaezba\Grammar\Support\HtmlHelper;
+use Ssaezba\Grammar\Support\Tags;
+use Ssaezba\AppSupport\Support\Facades\Log;
 
 
 /**

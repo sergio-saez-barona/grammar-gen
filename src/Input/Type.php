@@ -15,10 +15,12 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  *
  * @license http://www.gnu.org/licenses/ GNU General Public License
- * @author  Sven Strittmatter <ich@weltraumschaf.de>
+ * @author Sergio Sáez <ssaezba@upv.edu.es>
+ * @author Instituto Universitario Mixto Tecnológico de Informática
+ * @author Universitat Politècnica de València
  */
 
-namespace ItiCps\IGrammar\Input;
+namespace Ssaezba\Grammar\Input;
 
 /**
  * Represents the type of an EBNF node type.

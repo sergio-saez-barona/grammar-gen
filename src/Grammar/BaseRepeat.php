@@ -1,13 +1,13 @@
 <?php
 
-namespace ItiCps\IGrammar\Grammar;
+namespace Ssaezba\Grammar\Grammar;
 
-use ItiCps\IGrammar\Code\Php\PhpCondition;
-use ItiCps\IGrammar\Grammar\SyntaxTree\NextItem;
-use ItiCps\IGrammar\Grammar\SyntaxTree\SyntaxItem;
-use ItiCps\IGrammar\Model\Repeat;
-use ItiCps\IGrammar\Contracts\GrammarElementInterface;
-use ItiCps\Support\Facades\Log;
+use Ssaezba\Grammar\Code\Php\PhpCondition;
+use Ssaezba\Grammar\Grammar\SyntaxTree\NextItem;
+use Ssaezba\Grammar\Grammar\SyntaxTree\SyntaxItem;
+use Ssaezba\Grammar\Model\Repeat;
+use Ssaezba\Grammar\Contracts\GrammarElementInterface;
+use Ssaezba\AppSupport\Support\Facades\Log;
 
 class BaseRepeat extends Repeat implements GrammarElementInterface
 {

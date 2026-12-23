@@ -1,13 +1,13 @@
 <?php
 
-namespace ItiCps\IGrammar\Output\php;
+namespace Ssaezba\Grammar\Output\php;
 
 // require_once "code-helpers.php";
 
-use ItiCps\Code\Core\Directory;
-use ItiCps\IGrammar\Grammar\BaseGrammar;
-use ItiCps\IGrammar\DOM\EBNFGrammar;
-use ItiCps\Support\Facades\Config;
+use Ssaezba\PhpFastCode\Core\Directory;
+use Ssaezba\Grammar\Grammar\BaseGrammar;
+use Ssaezba\Grammar\DOM\EBNFGrammar;
+use Ssaezba\AppSupport\Support\Facades\Config;
 
 /**
  * Converts a DOM EBNF grammar back to ebnf format.

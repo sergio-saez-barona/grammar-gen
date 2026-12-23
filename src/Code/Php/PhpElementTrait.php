@@ -1,6 +1,6 @@
 <?php
 
-namespace ItiCps\IGrammar\Code\Php;
+namespace Ssaezba\Grammar\Code\Php;
 
 trait PhpElementTrait
 {

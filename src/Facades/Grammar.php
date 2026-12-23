@@ -1,9 +1,9 @@
 <?php
 
-namespace ItiCps\IGrammar\Facades;
+namespace Ssaezba\Grammar\Facades;
 
-use ItiCps\IGrammar\Contracts\GrammarInterface;
-use ItiCps\Support\Facades\Facade;
+use Ssaezba\Grammar\Contracts\GrammarInterface;
+use Ssaezba\AppSupport\Support\Facades\Facade;
 
 /**
  * @method static getSyntaxTree(): SyntaxTree

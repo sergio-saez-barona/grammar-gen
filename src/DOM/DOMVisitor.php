@@ -22,7 +22,7 @@
  *
  */
 
-namespace ItiCps\IGrammar\DOM;
+namespace Ssaezba\Grammar\DOM;
 
 use \DOMElement;
 

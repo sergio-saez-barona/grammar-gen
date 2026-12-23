@@ -2,12 +2,12 @@
 /**
  * @file Scanner.php
  * 
- * @author Sergio Sáez <ssaez@iti.es>
- * @author Cyber-Physical Systems Group
- * @author Instituto Tecnológico de Informática
+ * @author Sergio Sáez <ssaezba@upv.edu.es>
+ * @author Instituto Universitario Mixto Tecnológico de Informática
+ * @author Universitat Politècnica de València
  */
 
-namespace ItiCps\IGrammar\Input;
+namespace Ssaezba\Grammar\Input;
 
 class Scanner extends BaseScanner
 {

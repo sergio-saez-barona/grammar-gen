@@ -1,8 +1,8 @@
 <?php
 
-namespace ItiCps\IGrammar\Contracts;
+namespace Ssaezba\Grammar\Contracts;
 
-use ItiCps\Code\Core\TextBlock;
+use Ssaezba\PhpFastCode\Core\TextBlock;
 
 interface PhpCodeInterface
 {

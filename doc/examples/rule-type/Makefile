@@ -5,10 +5,10 @@ OPTIONS=-L php --ns "Example\\Parser" --model "Example\\Model"
 default: code
 
 code: 
-	@iti-grammar-tool code ${OPTIONS} -o code rule-type.e2bnf
+	@ssb-grammar-gen code ${OPTIONS} -o code rule-type.e2bnf
 
 check:
-	@iti-grammar-tool check rule-type.e2bnf
+	@ssb-grammar-gen check rule-type.e2bnf
 
 clean:
 	@rm -rfv code

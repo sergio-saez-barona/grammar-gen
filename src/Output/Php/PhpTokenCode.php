@@ -1,18 +1,18 @@
 <?php
 
-namespace ItiCps\IGrammar\Output\Php;
+namespace Ssaezba\Grammar\Output\Php;
 
-use ItiCps\Code\Core\Directory;
-use ItiCps\Code\Core\TextBlock;
-use ItiCps\Code\Php\PhpClass;
-use ItiCps\Code\Php\PhpMember;
-use ItiCps\IGrammar\Code\Php\PhpToken;
-use ItiCps\IGrammar\Code\Php\PhpTokenDefinition;
-use ItiCps\IGrammar\DOM\CheckGrammar;
-use ItiCps\IGrammar\Code\Php\PhpGrammar;
-use ItiCps\IGrammar\Grammar\BaseGrammar;
-use ItiCps\IGrammar\Model\TokenDefinition;
-use ItiCps\Support\Facades\Log;
+use Ssaezba\PhpFastCode\Core\Directory;
+use Ssaezba\PhpFastCode\Core\TextBlock;
+use Ssaezba\PhpFastCode\Php\PhpClass;
+use Ssaezba\PhpFastCode\Php\PhpMember;
+use Ssaezba\Grammar\Code\Php\PhpToken;
+use Ssaezba\Grammar\Code\Php\PhpTokenDefinition;
+use Ssaezba\Grammar\DOM\CheckGrammar;
+use Ssaezba\Grammar\Code\Php\PhpGrammar;
+use Ssaezba\Grammar\Grammar\BaseGrammar;
+use Ssaezba\Grammar\Model\TokenDefinition;
+use Ssaezba\AppSupport\Support\Facades\Log;
 
 /**
  * It generates the lexer files

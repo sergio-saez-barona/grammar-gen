@@ -14,7 +14,7 @@ return [
 
     'info' => [
         // Name
-        'name' => 'iti-grammar-tool',
+        'name' => 'Grammar Gen',
 
         // Version
         'version' => '0.6',
@@ -27,10 +27,9 @@ return [
 
         // List authors
         'authors' => [
-            "Sergio Sáez <ssaez@iti.es>",
-            "Cyber-Physical Systems Group",
-            "Instituto Tecnológico de Informática",
-
+            "Sergio Sáez <ssaezba@upv.edu.es>",
+            "Instituto Universitario Mixto Tecnológico de Informática",
+            "Universitat Politècnica de València",
         ],
     ],
 
@@ -59,7 +58,7 @@ return [
      */
 
     'singletons' => [
-        \ItiCps\IGrammar\Contracts\ParserInterface::class => \ItiCps\IGrammar\Input\Parser::class,
+        \Ssaezba\Grammar\Contracts\ParserInterface::class => \Ssaezba\Grammar\Input\Parser::class,
     ],
 
     /**
@@ -76,7 +75,7 @@ return [
      */
 
     'classes' => [
-        \ItiCps\IGrammar\Contracts\SyntaxInterface::class => \ItiCps\IGrammar\Support\SyntaxFactory::class,
+        \Ssaezba\Grammar\Contracts\SyntaxInterface::class => \Ssaezba\Grammar\Support\SyntaxFactory::class,
     ],
 
     /**
@@ -93,7 +92,7 @@ return [
      */
 
     'aliases' => [
-        "parser" => \ItiCps\IGrammar\Contracts\ParserInterface::class,
+        "parser" => \Ssaezba\Grammar\Contracts\ParserInterface::class,
     ],
 
     /**
@@ -108,9 +107,9 @@ return [
      */
 
     'providers' => [
-        \ItiCps\Code\Contracts\CodeInterface::class => \ItiCps\Code\CodeManager::class,
-        "code.c" => \ItiCps\Code\C\CLangSupport::class,
-        "code.php" => \ItiCps\Code\Php\PhpLangSupport::class,
+        \Ssaezba\PhpFastCode\Contracts\CodeInterface::class => \Ssaezba\PhpFastCode\CodeManager::class,
+        "code.c" => \Ssaezba\PhpFastCode\C\CLangSupport::class,
+        "code.php" => \Ssaezba\PhpFastCode\Php\PhpLangSupport::class,
     ],
 
 

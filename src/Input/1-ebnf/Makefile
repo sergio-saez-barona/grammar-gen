@@ -1,11 +1,11 @@
 
-IGRAMMAR_TOOL = iti-grammar-tool
+IGRAMMAR_TOOL = ssb-grammar-gen
 IGRAMMAR_OPTS =
 GRAMMAR_FILE = grammar.ebnf
 
-PARSER_NS = 'IGrammar\Input'
+PARSER_NS = 'Ssaezba\Grammar\Input'
 
-MODEL_NS = 'IGrammar\Input'
+MODEL_NS = 'Ssaezba\Grammar\Input'
 
 default:
 	${IGRAMMAR_TOOL} code --lang php --ns ${PARSER_NS} --model ${MODEL_NS} ${IGRAMMAR_OPTS} -o code ${GRAMMAR_FILE}

@@ -1,16 +1,16 @@
 <?php
 
-namespace ItiCps\IGrammar\Grammar;
+namespace Ssaezba\Grammar\Grammar;
 
-use ItiCps\IGrammar\Grammar\SyntaxTree\NextItem;
-use ItiCps\IGrammar\Grammar\SyntaxTree\SyntaxItem;
-use ItiCps\IGrammar\Grammar\SyntaxTree\SyntaxTreeNode;
-use ItiCps\IGrammar\Grammar\SyntaxTree\SyntaxTree;
-use ItiCps\IGrammar\Grammar\SyntaxTree\TokenType;
-use ItiCps\IGrammar\Model\Grammar;
-use ItiCps\IGrammar\DOM\EBNFGrammar;
-use ItiCps\Support\Facades\Config;
-use ItiCps\Support\Facades\Log;
+use Ssaezba\Grammar\Grammar\SyntaxTree\NextItem;
+use Ssaezba\Grammar\Grammar\SyntaxTree\SyntaxItem;
+use Ssaezba\Grammar\Grammar\SyntaxTree\SyntaxTreeNode;
+use Ssaezba\Grammar\Grammar\SyntaxTree\SyntaxTree;
+use Ssaezba\Grammar\Grammar\SyntaxTree\TokenType;
+use Ssaezba\Grammar\Model\Grammar;
+use Ssaezba\Grammar\DOM\EBNFGrammar;
+use Ssaezba\AppSupport\Support\Facades\Config;
+use Ssaezba\AppSupport\Support\Facades\Log;
 
 class BaseGrammar extends Grammar
 {

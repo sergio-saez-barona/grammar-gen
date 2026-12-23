@@ -1,9 +1,9 @@
 <?php
 
-namespace ItiCps\IGrammar\Output;
+namespace Ssaezba\Grammar\Output;
 
-use ItiCps\IGrammar\Syntax\SyntaxTable;
-use ItiCps\Contracts\Config;
+use Ssaezba\Grammar\Syntax\SyntaxTable;
+use Ssaezba\AppSupport\Contracts\Config;
 
 abstract class CodeBuilder
 {

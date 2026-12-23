@@ -1,10 +1,10 @@
 <?php
 
-namespace ItiCps\IGrammar\Facades;
+namespace Ssaezba\Grammar\Facades;
 
-use ItiCps\IGrammar\Contracts\SyntaxInterface;
-use ItiCps\IGrammar\Model\Grammar;
-use ItiCps\Support\Facades\Facade;
+use Ssaezba\Grammar\Contracts\SyntaxInterface;
+use Ssaezba\Grammar\Model\Grammar;
+use Ssaezba\AppSupport\Support\Facades\Facade;
 
 /**
  * @method static setModel(array $model) : void

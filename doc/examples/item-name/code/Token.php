@@ -2,14 +2,14 @@
 /**
  * @file Token.php
  * 
- * @author Sergio Sáez <ssaez@iti.es>
- * @author Cyber-Physical Systems Group
- * @author Instituto Tecnológico de Informática
+ * @author Sergio Sáez <ssaezba@upv.edu.es>
+ * @author Instituto Universitario Mixto Tecnológico de Informática
+ * @author Universitat Politècnica de València
  */
 
 namespace Example\Parser;
 
-class Token extends \ItiCps\Input\Parser\TokenBase
+class Token extends \Ssaezba\ParserSupport\TokenBase
 {
 
 }

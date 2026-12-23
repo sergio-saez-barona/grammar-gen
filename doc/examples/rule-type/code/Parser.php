@@ -2,14 +2,14 @@
 /**
  * @file Parser.php
  * 
- * @author Sergio Sáez <ssaez@iti.es>
- * @author Cyber-Physical Systems Group
- * @author Instituto Tecnológico de Informática
+ * @author Sergio Sáez <ssaezba@upv.edu.es>
+ * @author Instituto Universitario Mixto Tecnológico de Informática
+ * @author Universitat Politècnica de València
  */
 
 namespace Example\Parser;
 
-use ItiCps\Input\Parser\ScannerBase;
+use Ssaezba\ParserSupport\ScannerBase;
 
 use Example\Model\AttributeSpec;
 use Example\Model\ClassSpec;
@@ -19,7 +19,7 @@ use Example\Model\ModelSpec;
 use Example\Model\ReferenceSpec;
 use Example\Model\Visibility;
 
-class Parser extends \ItiCps\Input\Parser\ParserBase
+class Parser extends \Ssaezba\ParserSupport\ParserBase
 {
     use ParserCode;
 

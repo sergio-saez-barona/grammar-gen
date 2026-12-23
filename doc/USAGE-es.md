@@ -4,11 +4,11 @@
 
 ## Introducción
 
-En este documento se va a describir la utilización de la herramienta `iti-grammar-tool` para la generación de analizadores y cómo completar el código de los mismos con lso comportamientos específicos de cada DSL.
+En este documento se va a describir la utilización de la herramienta `ssb-grammar-gen` para la generación de analizadores y cómo completar el código de los mismos con lso comportamientos específicos de cada DSL.
 
 ## Invocación de la herramienta
 
-La herramienta `iti-grammar-tool` dispone de varias opciones para comprobar la corrección de una gramática, para generar documentación en varios formatos, etc. Sin embargo, este documento se centrará únicamente en la generación de código. 
+La herramienta `ssb-grammar-gen` dispone de varias opciones para comprobar la corrección de una gramática, para generar documentación en varios formatos, etc. Sin embargo, este documento se centrará únicamente en la generación de código. 
 
 La ayuda actual de la herramienta para la orden de generación de código es la siguiente:
 
@@ -18,7 +18,7 @@ La ayuda actual de la herramienta para la orden de generación de código es la 
    / /  / /  / /   / / __/ ___/ __ `/ __ `__ \/ __ `__ \/ __ `/ ___/    / / / __ \/ __ \/ / 
  _/ /  / / _/ /   / /_/ / /  / /_/ / / / / / / / / / / / /_/ / /       / / / /_/ / /_/ / /  
 /___/ /_/ /___/   \____/_/   \__,_/_/ /_/ /_/_/ /_/ /_/\__,_/_/       /_/  \____/\____/_/   
-iti-grammar-tool version 0.4 2021-07-15
+ssb-grammar-gen version 0.4 2021-07-15
 
 Generates parser and scanner code in the selected high level language
 
@@ -48,7 +48,7 @@ Options:
 Como se puede ver la orden de invocación será:
 
 ```bash
-$ iti-grammar-tool code [options] <input-grammar>
+$ ssb-grammar-gen code [options] <input-grammar>
 ```
 
 Donde `input-grammar` será un fichero en formato EBNF extendido y las opciones mínimas requeridas son:
@@ -92,17 +92,17 @@ Para utilizar el código generado se deben incluir las siguientes líneas en el 
 ```json 
 {
   "require": {
-    "iticps/appsupport": "dev-master",
-    "iticps/parsersupport": "dev-master"
+    "ssaezba/appsupport": "^2.0",
+    "ssaezba/parsersupport": "dev-main"
   },
   "repositories": [
     {
-      "type": "git",
-      "url": "git@gitlab.iti.upv.es:cps/repositories/app-support.git"
+      "type": "vcs",
+      "url": "git@github.com:sergio-saez-barona/app-support.git"
     },
     {
-      "type": "git",
-      "url": "git@gitlab.iti.upv.es:cps/repositories/parser-support.git"
+      "type": "vcs",
+      "url": "git@github.com:sergio-saez-barona/parser-support.git"
     }
   ]
 }

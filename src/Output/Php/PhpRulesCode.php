@@ -1,10 +1,10 @@
 <?php
 
-namespace ItiCps\IGrammar\Output\Php;
+namespace Ssaezba\Grammar\Output\Php;
 
-use ItiCps\Code\Core\Directory;
-use ItiCps\IGrammar\Code\Php\PhpRule;
-use ItiCps\IGrammar\Grammar\BaseGrammar;
+use Ssaezba\PhpFastCode\Core\Directory;
+use Ssaezba\Grammar\Code\Php\PhpRule;
+use Ssaezba\Grammar\Grammar\BaseGrammar;
 
 class PhpRulesCode extends PhpClassCode
 {

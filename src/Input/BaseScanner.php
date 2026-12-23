@@ -1,8 +1,8 @@
 <?php
 
-namespace ItiCps\IGrammar\Input;
+namespace Ssaezba\Grammar\Input;
 
-use ItiCps\Support\Facades\Log;
+use Ssaezba\AppSupport\Support\Facades\Log;
 
 class BaseScanner
 {

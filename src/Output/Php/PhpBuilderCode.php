@@ -1,19 +1,19 @@
 <?php
 
-namespace ItiCps\IGrammar\Output\Php;
+namespace Ssaezba\Grammar\Output\Php;
 
 // require_once "code-helpers.php";
 
-use ItiCps\Code\Core\TextBlock;
-use ItiCps\Code\Facades\Buffer;
-use ItiCps\Code\Facades\Code;
-use ItiCps\Code\Facades\CodeFactory;
-use ItiCps\Code\Php\PhpClass;
-use ItiCps\Code\Php\PhpMethod;
-use ItiCps\IGrammar\Grammar\BaseGrammar;
-use ItiCps\Support\Facades\Config;
-use ItiCps\Support\Facades\Log;
-use ItiCps\IGrammar\DOM\EBNFGrammar;
+use Ssaezba\PhpFastCode\Core\TextBlock;
+use Ssaezba\PhpFastCode\Facades\Buffer;
+use Ssaezba\PhpFastCode\Facades\Code;
+use Ssaezba\PhpFastCode\Facades\CodeFactory;
+use Ssaezba\PhpFastCode\Php\PhpClass;
+use Ssaezba\PhpFastCode\Php\PhpMethod;
+use Ssaezba\Grammar\Grammar\BaseGrammar;
+use Ssaezba\AppSupport\Support\Facades\Config;
+use Ssaezba\AppSupport\Support\Facades\Log;
+use Ssaezba\Grammar\DOM\EBNFGrammar;
 
 class PhpBuilderCode
 {
@@ -28,7 +28,7 @@ class PhpBuilderCode
         $this->outputDir = $outputDir;
     }
 
-    public function run(BaseGrammar $grammar, \DOMDocument $dom, \ItiCps\Contracts\Config $config): void
+    public function run(BaseGrammar $grammar, \DOMDocument $dom, \Ssaezba\AppSupport\Contracts\Config $config): void
     {
         $namespace = $config->get("ns");
         $modelNs = $config->get("model");

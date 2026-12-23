@@ -1,11 +1,11 @@
 <?php
 
-namespace ItiCps\IGrammar\Code\Php;
+namespace Ssaezba\Grammar\Code\Php;
 
-use ItiCps\Code\Core\TextBlock;
-use ItiCps\IGrammar\Grammar\BaseKeyword;
-use ItiCps\IGrammar\Contracts\PhpCodeInterface;
-use ItiCps\Support\Facades\Log;
+use Ssaezba\PhpFastCode\Core\TextBlock;
+use Ssaezba\Grammar\Grammar\BaseKeyword;
+use Ssaezba\Grammar\Contracts\PhpCodeInterface;
+use Ssaezba\AppSupport\Support\Facades\Log;
 
 class PhpKeyword extends BaseKeyword implements PhpCodeInterface
 {

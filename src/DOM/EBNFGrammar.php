@@ -1,12 +1,12 @@
 <?php
 
-namespace ItiCps\IGrammar\DOM;
+namespace Ssaezba\Grammar\DOM;
 
 use DOMDocument;
 use DOMElement;
-use ItiCps\Console\Terminal;
-use ItiCps\IGrammar\Input\Type;
-use ItiCps\Support\Facades\Log;
+use Ssaezba\AppSupport\Console\Terminal;
+use Ssaezba\Grammar\Input\Type;
+use Ssaezba\AppSupport\Support\Facades\Log;
 
 /**
  * Converts a DOM EBNF grammar back to ebnf format.

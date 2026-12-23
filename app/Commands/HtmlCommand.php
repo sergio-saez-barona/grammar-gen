@@ -5,14 +5,14 @@ namespace App\Commands;
 
 
 use App\Console;
-use ItiCps\IGrammar\DOM\FilterGrammar;
-use ItiCps\IGrammar\DOM\HtmlGrammar;
-use ItiCps\Console\OptionList;
-use ItiCps\Console\Terminal;
-use ItiCps\Console\Value;
-use ItiCps\Support\Facades\Log;
+use Ssaezba\Grammar\DOM\FilterGrammar;
+use Ssaezba\Grammar\DOM\HtmlGrammar;
+use Ssaezba\AppSupport\Console\OptionList;
+use Ssaezba\AppSupport\Console\Terminal;
+use Ssaezba\AppSupport\Console\Value;
+use Ssaezba\AppSupport\Support\Facades\Log;
 
-class HtmlCommand extends IGrammarCommand
+class HtmlCommand extends GrammarCommand
 {
 
     /**

@@ -1,12 +1,12 @@
 <?php
 
-namespace ItiCps\IGrammar\Code\Php;
+namespace Ssaezba\Grammar\Code\Php;
 
-use ItiCps\Code\Core\TextBlock;
-use ItiCps\IGrammar\Grammar\BaseSymbol;
-use ItiCps\IGrammar\Contracts\PhpCodeInterface;
-use ItiCps\IGrammar\Input\Token;
-use ItiCps\Support\Facades\Log;
+use Ssaezba\PhpFastCode\Core\TextBlock;
+use Ssaezba\Grammar\Grammar\BaseSymbol;
+use Ssaezba\Grammar\Contracts\PhpCodeInterface;
+use Ssaezba\Grammar\Input\Token;
+use Ssaezba\AppSupport\Support\Facades\Log;
 
 class PhpSymbol extends BaseSymbol implements PhpCodeInterface
 {

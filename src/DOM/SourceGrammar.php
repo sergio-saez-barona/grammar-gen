@@ -4,11 +4,11 @@
  *
  */
 
-namespace ItiCps\IGrammar\DOM;
+namespace Ssaezba\Grammar\DOM;
 
 use \DOMDocument;
 use \DOMElement;
-use ItiCps\IGrammar\Input\Type;
+use Ssaezba\Grammar\Input\Type;
 
 /**
  * Converts a DOM EBNF grammar back to ebnf format.

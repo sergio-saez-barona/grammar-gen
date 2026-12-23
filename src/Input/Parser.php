@@ -2,17 +2,17 @@
 /**
  * @file Parser.php
  *
- * @author Sergio Sáez <ssaez@iti.es>
- * @author Cyber-Physical Systems Group
- * @author Instituto Tecnológico de Informática
+ * @author Sergio Sáez <ssaezba@upv.edu.es>
+ * @author Instituto Universitario Mixto Tecnológico de Informática
+ * @author Universitat Politècnica de València
  */
 
-namespace ItiCps\IGrammar\Input;
+namespace Ssaezba\Grammar\Input;
 
 use DOMElement;
 use DOMNode;
-use ItiCps\IGrammar\DOM\CheckGrammar;
-use ItiCps\Support\Facades\Log;
+use Ssaezba\Grammar\DOM\CheckGrammar;
+use Ssaezba\AppSupport\Support\Facades\Log;
 use Psr\Log\LogLevel;
 
 class Parser extends BaseParser

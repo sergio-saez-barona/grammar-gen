@@ -22,21 +22,21 @@
  *
  */
 
-namespace ItiCps\IGrammar\DOM;
+namespace Ssaezba\Grammar\DOM;
 
 
 use App\Console;
 use DOMElement;
-use ItiCps\IGrammar\Input\Type;
-use ItiCps\IGrammar\Support\BBox;
-use ItiCps\IGrammar\Support\Svg\Anchor;
-use ItiCps\IGrammar\Support\Svg\Group;
-use ItiCps\IGrammar\Support\Svg\Line;
-use ItiCps\IGrammar\Support\Svg\Path;
-use ItiCps\IGrammar\Support\Svg\Polygon;
-use ItiCps\IGrammar\Support\Svg\Rect;
-use ItiCps\IGrammar\Support\Svg\Svg;
-use ItiCps\IGrammar\Support\Svg\Text;
+use Ssaezba\Grammar\Input\Type;
+use Ssaezba\Grammar\Support\BBox;
+use Ssaezba\Grammar\Support\Svg\Anchor;
+use Ssaezba\Grammar\Support\Svg\Group;
+use Ssaezba\Grammar\Support\Svg\Line;
+use Ssaezba\Grammar\Support\Svg\Path;
+use Ssaezba\Grammar\Support\Svg\Polygon;
+use Ssaezba\Grammar\Support\Svg\Rect;
+use Ssaezba\Grammar\Support\Svg\Svg;
+use Ssaezba\Grammar\Support\Svg\Text;
 
 class SVGGrammar
 {

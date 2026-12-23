@@ -1,12 +1,12 @@
 <?php
 
-namespace ItiCps\IGrammar\Code\Php;
+namespace Ssaezba\Grammar\Code\Php;
 
-use ItiCps\Code\Core\TextBlock;
-use ItiCps\Code\Php\PhpMethod;
-use ItiCps\IGrammar\Grammar\BaseGrammar;
-use ItiCps\Support\Facades\Config;
-use ItiCps\Utilities\Str;
+use Ssaezba\PhpFastCode\Core\TextBlock;
+use Ssaezba\PhpFastCode\Php\PhpMethod;
+use Ssaezba\Grammar\Grammar\BaseGrammar;
+use Ssaezba\AppSupport\Support\Facades\Config;
+use Ssaezba\AppSupport\Utilities\Str;
 
 class PhpGrammar extends BaseGrammar
 {

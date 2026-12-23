@@ -5,12 +5,12 @@ namespace App\Commands;
 
 
 use App\Console;
-use ItiCps\IGrammar\DOM\CheckGrammar;
-use ItiCps\IGrammar\DOM\SyntaxGrammar;
-use ItiCps\IGrammar\Syntax\SyntaxTable;
-use ItiCps\Support\Facades\Config;
+use Ssaezba\Grammar\DOM\CheckGrammar;
+use Ssaezba\Grammar\DOM\SyntaxGrammar;
+use Ssaezba\Grammar\Syntax\SyntaxTable;
+use Ssaezba\AppSupport\Support\Facades\Config;
 
-class CheckCommand extends IGrammarCommand
+class CheckCommand extends GrammarCommand
 {
 
     /**

@@ -3,17 +3,17 @@
 
 namespace App\Commands;
 
-use ItiCps\Console\Command;
-use ItiCps\Console\InputFile;
-use ItiCps\Console\OptionList;
-use ItiCps\Console\Terminal;
-use ItiCps\Console\Value;
-use ItiCps\IGrammar\Contracts\ParserInterface;
-use ItiCps\IGrammar\DOM\ExpandGrammar;
-use ItiCps\IGrammar\DOM\SimplifyGrammar;
-use ItiCps\Support\Facades\Log;
+use Ssaezba\AppSupport\Console\Command;
+use Ssaezba\AppSupport\Console\InputFile;
+use Ssaezba\AppSupport\Console\OptionList;
+use Ssaezba\AppSupport\Console\Terminal;
+use Ssaezba\AppSupport\Console\Value;
+use Ssaezba\Grammar\Contracts\ParserInterface;
+use Ssaezba\Grammar\DOM\ExpandGrammar;
+use Ssaezba\Grammar\DOM\SimplifyGrammar;
+use Ssaezba\AppSupport\Support\Facades\Log;
 
-abstract class IGrammarCommand extends Command
+abstract class GrammarCommand extends Command
 {
     protected OptionList $options;
     protected ?ParserInterface $parser = null;
@@ -24,7 +24,7 @@ abstract class IGrammarCommand extends Command
     ];
 
     /**
-     * IGrammarCommand constructor.
+     * GrammarCommand constructor.
      */
     public function __construct()
     {

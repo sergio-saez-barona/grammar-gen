@@ -1,11 +1,11 @@
 <?php
 
-namespace ItiCps\IGrammar\Support;
+namespace Ssaezba\Grammar\Support;
 
-use ItiCps\IGrammar\Contracts\SyntaxInterface;
-use ItiCps\IGrammar\Model\Grammar;
-use ItiCps\IGrammar\Model\SyntaxNode;
-use ItiCps\Support\Facades\Log;
+use Ssaezba\Grammar\Contracts\SyntaxInterface;
+use Ssaezba\Grammar\Model\Grammar;
+use Ssaezba\Grammar\Model\SyntaxNode;
+use Ssaezba\AppSupport\Support\Facades\Log;
 
 class SyntaxFactory implements SyntaxInterface
 {

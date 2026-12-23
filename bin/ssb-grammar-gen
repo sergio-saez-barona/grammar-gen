@@ -22,7 +22,7 @@ require __DIR__.'/../bootstrap/autoload.php';
 |
 */
 
-/** @var \ItiCps\Console\Console $app */
+/** @var \Ssaezba\AppSupport\Console\Console $app */
 $app = require_once __DIR__.'/../bootstrap/app.php';
 
 /*

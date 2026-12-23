@@ -4,8 +4,8 @@
 include __DIR__ . "/../src/Output/php/code-helpers.php";
 
 const SRC = "src/";
-const ROOT_NS = "ItiCps\\IGrammar\\";
-const CONTRACTS_NS = "ItiCps\\IGrammar\\Contracts\\";
+const ROOT_NS = "Ssaezba\\Grammar\\";
+const CONTRACTS_NS = "Ssaezba\\Grammar\\Contracts\\";
 
 $elements = [
     "Grammar", "Rule", "Sequence", "Choice", "Group", "Repeat", "Option",

@@ -2,25 +2,28 @@
 /*
  * test
  * @file: Condole.php
- * @author: ssaez
+ * @author Sergio Sáez <ssaezba@upv.edu.es>
+ * @author Instituto Universitario Mixto Tecnológico de Informática
+ * @author Universitat Politècnica de València
  */
 
 namespace App;
 
-use ItiCps\Console\Terminal;
+use Ssaezba\AppSupport\Console\Terminal;
 
-class Console extends \ItiCps\Console\Console
+class Console extends \Ssaezba\AppSupport\Console\Console
 {
     public function showLogo()
     {
         Terminal::color(Terminal::Blue);
-        // Font: Slant, URL: https://www.ascii-art-generator.org/
-        echo <<<EOT
-    ______________   ______                                             ______            __
-   /  _/_  __/  _/  / ____/________ _____ ___  ____ ___  ____ ______   /_  __/___  ____  / /
-   / /  / /  / /   / / __/ ___/ __ `/ __ `__ \/ __ `__ \/ __ `/ ___/    / / / __ \/ __ \/ / 
- _/ /  / / _/ /   / /_/ / /  / /_/ / / / / / / / / / / / /_/ / /       / / / /_/ / /_/ / /  
-/___/ /_/ /___/   \____/_/   \__,_/_/ /_/ /_/_/ /_/ /_/\__,_/_/       /_/  \____/\____/_/   
+        // Font: Standard (figlet)
+        echo <<<'EOT'
+
+  __ _ _ __ __ _ _ __ ___  _ __ ___   __ _ _ __       __ _  ___ _ __
+ / _` | '__/ _` | '_ ` _ \| '_ ` _ \ / _` | '__|____ / _` |/ _ \ '_ \
+| (_| | | | (_| | | | | | | | | | | | (_| | | |_____| (_| |  __/ | | |
+ \__, |_|  \__,_|_| |_| |_|_| |_| |_|\__,_|_|        \__, |\___|_| |_|
+ |___/                                               |___/
 EOT;
         Terminal::reset();
         echo "\n";

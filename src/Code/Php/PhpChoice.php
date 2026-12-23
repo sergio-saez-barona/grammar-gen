@@ -1,19 +1,19 @@
 <?php
 
-namespace ItiCps\IGrammar\Code\Php;
+namespace Ssaezba\Grammar\Code\Php;
 
-use ItiCps\Code\C\CSwitch;
-use ItiCps\Code\Core\TextBlock;
-use ItiCps\Code\Facades\CodeFactory;
-use ItiCps\IGrammar\Contracts\PhpCodeInterface;
-use ItiCps\IGrammar\Grammar\BaseChoice;
-use ItiCps\IGrammar\Grammar\SyntaxTree\SyntaxItem;
-use ItiCps\IGrammar\Grammar\SyntaxTree\TokenType;
-use ItiCps\IGrammar\Grammar\SyntaxTree\TypeItem;
-use ItiCps\IGrammar\Grammar\SyntaxTree\ValueItem;
-use ItiCps\IGrammar\Input\Token;
-use ItiCps\Support\Facades\Config;
-use ItiCps\Support\Facades\Log;
+use Ssaezba\PhpFastCode\C\CSwitch;
+use Ssaezba\PhpFastCode\Core\TextBlock;
+use Ssaezba\PhpFastCode\Facades\CodeFactory;
+use Ssaezba\Grammar\Contracts\PhpCodeInterface;
+use Ssaezba\Grammar\Grammar\BaseChoice;
+use Ssaezba\Grammar\Grammar\SyntaxTree\SyntaxItem;
+use Ssaezba\Grammar\Grammar\SyntaxTree\TokenType;
+use Ssaezba\Grammar\Grammar\SyntaxTree\TypeItem;
+use Ssaezba\Grammar\Grammar\SyntaxTree\ValueItem;
+use Ssaezba\Grammar\Input\Token;
+use Ssaezba\AppSupport\Support\Facades\Config;
+use Ssaezba\AppSupport\Support\Facades\Log;
 use Psr\Log\LogLevel;
 
 class PhpChoice extends BaseChoice implements PhpCodeInterface

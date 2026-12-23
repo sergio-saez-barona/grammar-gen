@@ -1,4 +1,4 @@
-# iti-grammar-tool
+# ssb-grammar-gen
 
 A tool to document and generate parser code from EBNF grammars.
 

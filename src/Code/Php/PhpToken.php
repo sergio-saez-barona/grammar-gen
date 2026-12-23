@@ -1,11 +1,11 @@
 <?php
 
-namespace ItiCps\IGrammar\Code\Php;
+namespace Ssaezba\Grammar\Code\Php;
 
-use ItiCps\Code\Core\TextBlock;
-use ItiCps\IGrammar\Grammar\BaseToken;
-use ItiCps\IGrammar\Contracts\PhpCodeInterface;
-use ItiCps\Support\Facades\Log;
+use Ssaezba\PhpFastCode\Core\TextBlock;
+use Ssaezba\Grammar\Grammar\BaseToken;
+use Ssaezba\Grammar\Contracts\PhpCodeInterface;
+use Ssaezba\AppSupport\Support\Facades\Log;
 use Psr\Log\LogLevel;
 
 class PhpToken extends BaseToken implements PhpCodeInterface

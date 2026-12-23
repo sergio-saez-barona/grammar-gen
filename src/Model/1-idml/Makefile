@@ -4,14 +4,14 @@
 
 DEBUG = info
 
-SETTINGS = --ROOT-NS 'IGrammar'
+SETTINGS = --ROOT-NS 'Ssaezba\Grammar'
 
 # IDML
 
 PHP_FLAGS = -F use-package-ns --no-php-remove-code --no-use-root-ns -F no-php-generate-providers -F php-one-line-param-list
-INCLUDES = -I ../../../vendor/iticps/parsersupport/src/Input/Parser/auto
-# ITI-DATAMODEL-GEN = ../../../vendor/art2kitekt/iti-datamodel-gen/bin/iti-datamodel-gen generate -v ${DEBUG} ${SETTINGS}
-ITI-DATAMODEL-GEN = iti-datamodel-gen generate -v ${DEBUG} ${SETTINGS}
+INCLUDES = -I ../../../vendor/ssaezba/parsersupport/src/Input/Parser/auto
+# SSB-DATAMODEL-TOOL = ../../../vendor/art2kitekt/ssb-datamodel-tool/bin/ssb-datamodel-tool generate -v ${DEBUG} ${SETTINGS}
+SSB-DATAMODEL-TOOL = ssb-datamodel-tool generate -v ${DEBUG} ${SETTINGS}
 
 FILES = $(patsubst %.idml,-i %.idml, $(sort $(wildcard *.idml)))
 
@@ -32,7 +32,7 @@ PHP-TARGET = ..
 
 php:
 	@echo "\n### Generating PHP code ...\n"
-	@${ITI-DATAMODEL-GEN} ${PHP_FLAGS} ${INCLUDES} ${FILES} -o ${PHP-OUT} -l php
+	@${SSB-DATAMODEL-TOOL} ${PHP_FLAGS} ${INCLUDES} ${FILES} -o ${PHP-OUT} -l php
 
 install-php:
 	@test -d ${PHP-OUT} || (echo "\n### Error: no code be copied!\n" && exit 1)
@@ -58,7 +58,7 @@ all-php: clean-php php clean-target-php install-php
 DOC-OUT = doc
 
 html:
-	@${ITI-DATAMODEL-GEN} ${INCLUDES} ${FILES} -o ${DOC-OUT}/html -l doc --doc html
+	@${SSB-DATAMODEL-TOOL} ${INCLUDES} ${FILES} -o ${DOC-OUT}/html -l doc --doc html
 
 clean-html:
 	@test -d ${DOC-OUT} && echo "\n### Cleaning doc ...\n" || true

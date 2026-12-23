@@ -1,6 +1,6 @@
 import "parser-support.idml" as Input
 
-package ItiCps.IGrammar.Model
+package Ssaezba.Grammar.Model
 
     # Root node
     class Grammar is transient

@@ -1,14 +1,14 @@
 <?php
 
-namespace ItiCps\IGrammar\Code\Php;
+namespace Ssaezba\Grammar\Code\Php;
 
-use ItiCps\Code\Core\TextBlock;
-use ItiCps\IGrammar\Grammar\SyntaxTree\TokenType;
-use ItiCps\IGrammar\Grammar\SyntaxTree\TypeItem;
-use ItiCps\IGrammar\Grammar\SyntaxTree\ValueItem;
-use ItiCps\IGrammar\Model\SyntaxItem;
-use ItiCps\Support\Facades\Log;
-use ItiCps\Utilities\Str;
+use Ssaezba\PhpFastCode\Core\TextBlock;
+use Ssaezba\Grammar\Grammar\SyntaxTree\TokenType;
+use Ssaezba\Grammar\Grammar\SyntaxTree\TypeItem;
+use Ssaezba\Grammar\Grammar\SyntaxTree\ValueItem;
+use Ssaezba\Grammar\Model\SyntaxItem;
+use Ssaezba\AppSupport\Support\Facades\Log;
+use Ssaezba\AppSupport\Utilities\Str;
 
 class PhpHelper
 {

@@ -1,13 +1,13 @@
 <?php
 
-namespace ItiCps\IGrammar\Output\Php;
+namespace Ssaezba\Grammar\Output\Php;
 
-use ItiCps\Code\Core\Directory;
-use ItiCps\Code\Php\PhpClass;
-use ItiCps\Code\Php\PhpFile;
-use ItiCps\IGrammar\Code\Php\PhpGrammar;
-use ItiCps\IGrammar\Grammar\BaseGrammar;
-use ItiCps\Support\Facades\Log;
+use Ssaezba\PhpFastCode\Core\Directory;
+use Ssaezba\PhpFastCode\Php\PhpClass;
+use Ssaezba\PhpFastCode\Php\PhpFile;
+use Ssaezba\Grammar\Code\Php\PhpGrammar;
+use Ssaezba\Grammar\Grammar\BaseGrammar;
+use Ssaezba\AppSupport\Support\Facades\Log;
 
 class PhpClassCode
 {
@@ -38,7 +38,7 @@ class PhpClassCode
 
         $this->body = $this->file->addClass($this->name);
         if ($baseClass) {
-            $this->body->setSuperclass("\\ItiCps\\Input\\Parser\\{$this->name}Base");
+            $this->body->setSuperclass("\\Ssaezba\\ParserSupport\\{$this->name}Base");
         }
     }
 }

@@ -1,9 +1,9 @@
 <?php
 
-namespace ItiCps\IGrammar\Input;
+namespace Ssaezba\Grammar\Input;
 
-use ItiCps\IGrammar\Contracts\ParserInterface;
-use ItiCps\Support\Facades\Log;
+use Ssaezba\Grammar\Contracts\ParserInterface;
+use Ssaezba\AppSupport\Support\Facades\Log;
 use JetBrains\PhpStorm\NoReturn;
 
 abstract class BaseParser implements ParserInterface

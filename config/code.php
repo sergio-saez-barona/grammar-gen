@@ -2,9 +2,9 @@
 
 return [
     "authors" => [
-        "Sergio Sáez <ssaez@iti.es>",
-        "Cyber-Physical Systems Group",
-        "Instituto Tecnológico de Informática",
+        "Sergio Sáez <ssaezba@upv.edu.es>",
+        "Instituto Universitario Mixto Tecnológico de Informática",
+        "Universitat Politècnica de València",
     ],
     "options" => [
         // Use a factory for the model classes

@@ -1,8 +1,8 @@
 <?php
 
-namespace ItiCps\IGrammar\Contracts;
+namespace Ssaezba\Grammar\Contracts;
 
-use ItiCps\IGrammar\Model\Grammar;
+use Ssaezba\Grammar\Model\Grammar;
 
 interface SyntaxInterface
 {

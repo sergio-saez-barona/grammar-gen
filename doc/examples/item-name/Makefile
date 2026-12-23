@@ -5,7 +5,7 @@ OPTIONS=-L php --ns "Example\\Parser" --model "Example\\Model"
 default: code
 
 code: 
-	@iti-grammar-tool code ${OPTIONS} -o code item-name.e2bnf
+	@ssb-grammar-gen code ${OPTIONS} -o code item-name.e2bnf
 
 clean:
 	@rm -rfv code

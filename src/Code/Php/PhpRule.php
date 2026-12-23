@@ -1,14 +1,14 @@
 <?php
 
-namespace ItiCps\IGrammar\Code\Php;
+namespace Ssaezba\Grammar\Code\Php;
 
-use ItiCps\Code\Core\TextBlock;
-use ItiCps\Code\Facades\CodeFactory;
-use ItiCps\Code\Php\PhpMethod;
-use ItiCps\IGrammar\Grammar\BaseRule;
-use ItiCps\Support\Facades\Config;
-use ItiCps\Support\Facades\Log;
-use ItiCps\Utilities\Str;
+use Ssaezba\PhpFastCode\Core\TextBlock;
+use Ssaezba\PhpFastCode\Facades\CodeFactory;
+use Ssaezba\PhpFastCode\Php\PhpMethod;
+use Ssaezba\Grammar\Grammar\BaseRule;
+use Ssaezba\AppSupport\Support\Facades\Config;
+use Ssaezba\AppSupport\Support\Facades\Log;
+use Ssaezba\AppSupport\Utilities\Str;
 use Psr\Log\LogLevel;
 
 class PhpRule extends BaseRule

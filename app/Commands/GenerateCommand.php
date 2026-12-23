@@ -3,18 +3,18 @@
 namespace App\Commands;
 
 use App\Console;
-use ItiCps\Console\Flag;
-use ItiCps\Console\OutputDirectory;
-use ItiCps\Console\Terminal;
-use ItiCps\Console\Value;
-use ItiCps\IGrammar\Contracts\GrammarInterface;
-use ItiCps\IGrammar\DOM\CheckGrammar;
-use ItiCps\IGrammar\DOM\SyntaxGrammar;
-use ItiCps\IGrammar\Grammar\BaseGrammar;
-use ItiCps\IGrammar\Output\Php\PhpBuilderCode;
-use ItiCps\Support\Facades\Config;
+use Ssaezba\AppSupport\Console\Flag;
+use Ssaezba\AppSupport\Console\OutputDirectory;
+use Ssaezba\AppSupport\Console\Terminal;
+use Ssaezba\AppSupport\Console\Value;
+use Ssaezba\Grammar\Contracts\GrammarInterface;
+use Ssaezba\Grammar\DOM\CheckGrammar;
+use Ssaezba\Grammar\DOM\SyntaxGrammar;
+use Ssaezba\Grammar\Grammar\BaseGrammar;
+use Ssaezba\Grammar\Output\Php\PhpBuilderCode;
+use Ssaezba\AppSupport\Support\Facades\Config;
 
-class GenerateCommand extends IGrammarCommand
+class GenerateCommand extends GrammarCommand
 {
 
     private array $langs = [];

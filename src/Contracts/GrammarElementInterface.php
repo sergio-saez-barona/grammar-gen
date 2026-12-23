@@ -1,9 +1,9 @@
 <?php
 
-namespace ItiCps\IGrammar\Contracts;
+namespace Ssaezba\Grammar\Contracts;
 
-use ItiCps\IGrammar\Grammar\SyntaxTree\NextItem;
-use ItiCps\IGrammar\Grammar\SyntaxTree\SyntaxItem;
+use Ssaezba\Grammar\Grammar\SyntaxTree\NextItem;
+use Ssaezba\Grammar\Grammar\SyntaxTree\SyntaxItem;
 
 interface GrammarElementInterface
 {

@@ -1,11 +1,11 @@
 <?php
 
 /**
- * @return \ItiCps\Console\Console
+ * @return \Ssaezba\AppSupport\Console\Console
  */
 
-use ItiCps\Support\Facades\Config;
-use ItiCps\Support\Facades\Log;
+use Ssaezba\AppSupport\Support\Facades\Config;
+use Ssaezba\AppSupport\Support\Facades\Log;
 use Psr\Log\LogLevel;
 
 /**

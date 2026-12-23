@@ -1,11 +1,11 @@
 <?php
 
-namespace ItiCps\IGrammar\Code\Php;
+namespace Ssaezba\Grammar\Code\Php;
 
-use ItiCps\Code\Core\TextBlock;
-use ItiCps\IGrammar\Grammar\BaseSequence;
-use ItiCps\IGrammar\Contracts\PhpCodeInterface;
-use ItiCps\Support\Facades\Log;
+use Ssaezba\PhpFastCode\Core\TextBlock;
+use Ssaezba\Grammar\Grammar\BaseSequence;
+use Ssaezba\Grammar\Contracts\PhpCodeInterface;
+use Ssaezba\AppSupport\Support\Facades\Log;
 use Psr\Log\LogLevel;
 
 class PhpSequence extends BaseSequence implements PhpCodeInterface

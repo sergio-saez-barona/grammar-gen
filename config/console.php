@@ -2,7 +2,6 @@
 
 return [
     'commands' => [
-        "about" => \App\Commands\AboutCommand::class,
         "generate" => \App\Commands\GenerateCommand::class,
         "check" => \App\Commands\CheckCommand::class,
         "html" => \App\Commands\HtmlCommand::class,
