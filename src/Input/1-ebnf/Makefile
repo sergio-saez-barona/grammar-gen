@@ -1,5 +1,5 @@
 
-IGRAMMAR_TOOL = ssb-grammar-gen
+IGRAMMAR_TOOL = cdt-grammar-gen
 IGRAMMAR_OPTS =
 GRAMMAR_FILE = grammar.ebnf
 

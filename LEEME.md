@@ -1,4 +1,4 @@
-# ssb-grammar-gen
+# cdt-grammar-gen
 
 ## Introducción
 
@@ -16,7 +16,7 @@ La herramienta es capaz de:
 
 La herramienta también tiene varios filtros y órdenes que permiten verificar la corrección de la gramática, simplificarla, eliminar las reglas sin usar, etc. 
 
-Para ver las órdenes disponibles usar `ssb-grammar-gen [list]`, donde la orden `list` es opcional.  
+Para ver las órdenes disponibles usar `cdt-grammar-gen [list]`, donde la orden `list` es opcional.  
 
 La documentación sobre la gramática de entrada se puede encontrar [aquí](doc/GRAMMAR-es.md).
 

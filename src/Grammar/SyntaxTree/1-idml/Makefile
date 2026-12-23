@@ -10,8 +10,8 @@ SETTINGS = --ROOT-NS 'Ssaezba\Grammar\Grammar'
 
 PHP_FLAGS = -F use-package-ns --no-use-root-ns -F no-php-generate-providers -F php-one-line-param-list
 INCLUDES =
-# SSB-DATAMODEL-TOOL = ../../../vendor/art2kitekt/ssb-datamodel-tool/bin/ssb-datamodel-tool generate -v ${DEBUG} ${SETTINGS}
-SSB-DATAMODEL-TOOL = ssb-datamodel-tool generate -v ${DEBUG} ${SETTINGS}
+# CDT-DATAMODEL-TOOL = ../../../vendor/art2kitekt/cdt-datamodel-tool/bin/cdt-datamodel-tool generate -v ${DEBUG} ${SETTINGS}
+CDT-DATAMODEL-TOOL = cdt-datamodel-tool generate -v ${DEBUG} ${SETTINGS}
 
 FILES = $(patsubst %.idml,-i %.idml, $(sort $(wildcard *.idml)))
 
@@ -32,7 +32,7 @@ PHP-TARGET = ..
 
 php:
 	@echo "\n### Generating PHP code ...\n"
-	@${SSB-DATAMODEL-TOOL} ${PHP_FLAGS} ${INCLUDES} ${FILES} -o ${PHP-OUT} -l php
+	@${CDT-DATAMODEL-TOOL} ${PHP_FLAGS} ${INCLUDES} ${FILES} -o ${PHP-OUT} -l php
 
 install-php:
 	@test -d ${PHP-OUT} || (echo "\n### Error: no code be copied!\n" && exit 1)
@@ -59,7 +59,7 @@ all-php: clean-php clean-target-php php install-php
 DOC-OUT = doc
 
 html:
-	@${SSB-DATAMODEL-TOOL} ${INCLUDES} ${FILES} -o ${DOC-OUT}/html -l doc --doc html
+	@${CDT-DATAMODEL-TOOL} ${INCLUDES} ${FILES} -o ${DOC-OUT}/html -l doc --doc html
 
 clean-html:
 	@test -d ${DOC-OUT} && echo "\n### Cleaning doc ...\n" || true

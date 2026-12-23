@@ -1,4 +1,4 @@
-# ssb-grammar-gen
+# cdt-grammar-gen
 
 A tool to document and generate parser code from EBNF grammars.
 
@@ -16,5 +16,5 @@ It also has several filters and commands to check the grammar correctness, simpl
 
 The documentation about the input grammar can be found [here](doc/GRAMMAR-es.md) (in Spanish).
 
-Teh documentation about how to use the generated code can be found [here](doc/USAGE-es.md) (in Spanish).
+The documentation about how to use the generated code can be found [here](doc/USAGE-es.md) (in Spanish).
  

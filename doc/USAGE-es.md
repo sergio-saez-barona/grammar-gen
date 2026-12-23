@@ -4,11 +4,11 @@
 
 ## Introducción
 
-En este documento se va a describir la utilización de la herramienta `ssb-grammar-gen` para la generación de analizadores y cómo completar el código de los mismos con lso comportamientos específicos de cada DSL.
+En este documento se va a describir la utilización de la herramienta `cdt-grammar-gen` para la generación de analizadores y cómo completar el código de los mismos con lso comportamientos específicos de cada DSL.
 
 ## Invocación de la herramienta
 
-La herramienta `ssb-grammar-gen` dispone de varias opciones para comprobar la corrección de una gramática, para generar documentación en varios formatos, etc. Sin embargo, este documento se centrará únicamente en la generación de código. 
+La herramienta `cdt-grammar-gen` dispone de varias opciones para comprobar la corrección de una gramática, para generar documentación en varios formatos, etc. Sin embargo, este documento se centrará únicamente en la generación de código. 
 
 La ayuda actual de la herramienta para la orden de generación de código es la siguiente:
 
@@ -18,7 +18,7 @@ La ayuda actual de la herramienta para la orden de generación de código es la 
    / /  / /  / /   / / __/ ___/ __ `/ __ `__ \/ __ `__ \/ __ `/ ___/    / / / __ \/ __ \/ / 
  _/ /  / / _/ /   / /_/ / /  / /_/ / / / / / / / / / / / /_/ / /       / / / /_/ / /_/ / /  
 /___/ /_/ /___/   \____/_/   \__,_/_/ /_/ /_/_/ /_/ /_/\__,_/_/       /_/  \____/\____/_/   
-ssb-grammar-gen version 0.4 2021-07-15
+cdt-grammar-gen version 0.4 2021-07-15
 
 Generates parser and scanner code in the selected high level language
 
@@ -48,7 +48,7 @@ Options:
 Como se puede ver la orden de invocación será:
 
 ```bash
-$ ssb-grammar-gen code [options] <input-grammar>
+$ cdt-grammar-gen code [options] <input-grammar>
 ```
 
 Donde `input-grammar` será un fichero en formato EBNF extendido y las opciones mínimas requeridas son:

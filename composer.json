@@ -30,7 +30,7 @@
     }
   },
   "bin": [
-    "bin/ssb-grammar-gen"
+    "bin/cdt-grammar-gen"
   ],
   "minimum-stability": "dev",
   "prefer-stable": true
