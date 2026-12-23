@@ -10,7 +10,7 @@ The tool is able to:
 
 * Generate a full implementation of the parser/scanner in PHP for LL(k) grammars. 
 
-* It is able to fill an AST data model compatible with the interface generated using CDML. 
+* It is able to fill an AST data model compatible with the interface generated using IDML. 
 
 It also has several filters and commands to check the grammar correctness, simplify the grammar in several ways and/or discard unused rules. 
 

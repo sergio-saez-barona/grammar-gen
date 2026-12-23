@@ -1,4 +1,4 @@
-import "parser-support.cdml" as Input
+import "parser-support.idml" as Input
 
 package Ssaezba.Grammar.Model
 

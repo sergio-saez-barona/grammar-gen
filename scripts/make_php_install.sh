@@ -54,9 +54,9 @@ cd "$scriptPath"/.. || exit
 
 message "GRAMMAR/SYNTAX-TREE"
 
-generateCode src/Grammar/SyntaxTree/1-cdml php
+generateCode src/Grammar/SyntaxTree/1-idml php
 
 message "MODEL"
 
-generateCode src/Model/1-cdml php
+generateCode src/Model/1-idml php
 

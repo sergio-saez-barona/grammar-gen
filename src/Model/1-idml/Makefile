@@ -6,14 +6,14 @@ DEBUG = info
 
 SETTINGS = --ROOT-NS 'Ssaezba\Grammar'
 
-# CDML
+# IDML
 
 PHP_FLAGS = -F use-package-ns --no-php-remove-code --no-use-root-ns -F no-php-generate-providers -F php-one-line-param-list
 INCLUDES = -I ../../../vendor/ssaezba/parsersupport/src/Input/Parser/auto
 # CDT-DATAMODEL-TOOL = ../../../vendor/art2kitekt/cdt-datamodel-tool/bin/cdt-datamodel-tool generate -v ${DEBUG} ${SETTINGS}
 CDT-DATAMODEL-TOOL = cdt-datamodel-tool generate -v ${DEBUG} ${SETTINGS}
 
-FILES = $(patsubst %.cdml,-i %.cdml, $(sort $(wildcard *.cdml)))
+FILES = $(patsubst %.idml,-i %.idml, $(sort $(wildcard *.idml)))
 
 # RULES
 
