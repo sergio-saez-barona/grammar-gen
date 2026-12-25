@@ -1,0 +1,40 @@
+
+<svg id="transient_class_options" viewBox="0 0 408 106" width="408" height="106" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+   <g id="rule:transient_class_options" style="font-family: FreeSans, Sans-serif;" font-size="14pt" stroke="black" stroke-width="1px" stroke-linecap="round" stroke-dasharray="none" >
+      <polygon id="transient_class_options:barrow" fill="black" points="0,43 8,47 8,43 16,47 8,51 8,47 0,51 " >
+      </polygon>
+      <polygon id="transient_class_options:earrow" fill="black" points="392,43 400,47 408,43 408,51 400,47 392,51 " >
+      </polygon>
+      <g id="transient_class_options:0" >
+         <g id="transient_class_options:0:0" >
+            <text id="transient_class_options:0:0:name" x="28" y="25.6" fill="#666" font-size="10.5pt" stroke="none" >
+               transient
+            </text>
+            <line id="transient_class_options:0:0:bline" x1="16" x2="22" y1="47" y2="47" >
+            </line>
+            <rect id="transient_class_options:0:0:box" x="22" y="32" width="109" height="30" fill="#fd8" >
+            </rect>
+            <text id="transient_class_options:0:0:text" x="30" y="52.3" stroke="none" >
+               is_transient
+            </text>
+            <line id="transient_class_options:0:0:eline" x1="137" x2="131" y1="47" y2="47" >
+            </line>
+         </g>
+         <g id="transient_class_options:0:1" >
+            <path id="transient_class_options:0:1:path" fill="none" d="M 137 47 h 24 m 207 0 h 24 M 137 47 q 12 0 12 12 v 7 q 0 12 12 12 h 207 q 12 0 12 -12 v -7 q 0 -12 12 -12 " >
+            </path>
+            <g id="transient_class_options:0:1:0" >
+               <line id="transient_class_options:0:1:0:bline" x1="161" x2="167" y1="47" y2="47" >
+               </line>
+               <rect id="transient_class_options:0:1:0:box" x="167" y="32" width="195" height="30" fill="#fd8" >
+               </rect>
+               <text id="transient_class_options:0:1:0:text" x="175" y="52.3" stroke="none" >
+                  normal_class_options
+               </text>
+               <line id="transient_class_options:0:1:0:eline" x1="368" x2="362" y1="47" y2="47" >
+               </line>
+            </g>
+         </g>
+      </g>
+   </g>
+</svg>

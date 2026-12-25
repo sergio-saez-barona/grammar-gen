@@ -1,0 +1,63 @@
+
+<svg id="type" viewBox="0 0 326 118" width="326" height="118" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+   <g id="rule:type" style="font-family: FreeSans, Sans-serif;" font-size="14pt" stroke="black" stroke-width="1px" stroke-linecap="round" stroke-dasharray="none" >
+      <polygon id="type:barrow" fill="black" points="0,27 8,31 8,27 16,31 8,35 8,31 0,35 " >
+      </polygon>
+      <polygon id="type:earrow" fill="black" points="310,27 318,31 326,27 326,35 318,31 310,35 " >
+      </polygon>
+      <g id="type:0" >
+         <path id="type:0:path" fill="none" d="M 16 31 h 24 m 246 0 h 24 M 16 31 q 12 0 12 12 v 35 q 0 12 12 12 h 246 q 12 0 12 -12 v -35 q 0 -12 12 -12 " >
+         </path>
+         <g id="type:0:0" >
+            <g id="type:0:0:0" >
+               <line id="type:0:0:0:bline" x1="40" x2="46" y1="31" y2="31" >
+               </line>
+               <rect id="type:0:0:0:box" x="46" y="16" width="26" height="30" fill="#fa4" rx="8" ry="8" >
+               </rect>
+               <text id="type:0:0:0:text" x="54" y="36.6" stroke="none" >
+                  &lt;
+               </text>
+               <line id="type:0:0:0:eline" x1="78" x2="72" y1="31" y2="31" >
+               </line>
+            </g>
+            <g id="type:0:0:1" >
+               <line id="type:0:0:1:bline" x1="78" x2="84" y1="31" y2="31" >
+               </line>
+               <polygon id="type:0:0:1:shape" fill="#fd8" points="84,31 88,16 150,16 154,31 150,46 88,46 " >
+               </polygon>
+               <text id="type:0:0:1:text" x="92" y="37" stroke="none" >
+                  IDENT
+               </text>
+               <line id="type:0:0:1:eline" x1="160" x2="154" y1="31" y2="31" >
+               </line>
+            </g>
+            <g id="type:0:0:2" >
+               <path id="type:0:0:2:path" fill="none" d="M 160 31 h 24 m 40 0 h 24 M 160 31 q 12 0 12 12 v 7 q 0 12 12 12 h 40 q 12 0 12 -12 v -7 q 0 -12 12 -12 " >
+               </path>
+               <g id="type:0:0:2:0" >
+                  <line id="type:0:0:2:0:bline" x1="184" x2="190" y1="31" y2="31" >
+                  </line>
+                  <rect id="type:0:0:2:0:box" x="190" y="16" width="28" height="30" fill="#fa4" rx="8" ry="8" >
+                  </rect>
+                  <text id="type:0:0:2:0:text" x="198" y="36.6" stroke="none" >
+                     &amp;
+                  </text>
+                  <line id="type:0:0:2:0:eline" x1="224" x2="218" y1="31" y2="31" >
+                  </line>
+               </g>
+            </g>
+            <g id="type:0:0:3" >
+               <line id="type:0:0:3:bline" x1="248" x2="254" y1="31" y2="31" >
+               </line>
+               <rect id="type:0:0:3:box" x="254" y="16" width="26" height="30" fill="#fa4" rx="8" ry="8" >
+               </rect>
+               <text id="type:0:0:3:text" x="262" y="36.6" stroke="none" >
+                  &gt;
+               </text>
+               <line id="type:0:0:3:eline" x1="286" x2="280" y1="31" y2="31" >
+               </line>
+            </g>
+         </g>
+      </g>
+   </g>
+</svg>

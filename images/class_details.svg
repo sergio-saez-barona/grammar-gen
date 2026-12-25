@@ -1,0 +1,99 @@
+
+<svg id="class_details" viewBox="0 0 755 210" width="755" height="210" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+   <g id="rule:class_details" style="font-family: FreeSans, Sans-serif;" font-size="14pt" stroke="black" stroke-width="1px" stroke-linecap="round" stroke-dasharray="none" >
+      <polygon id="class_details:barrow" fill="black" points="0,27 8,31 8,27 16,31 8,35 8,31 0,35 " >
+      </polygon>
+      <polygon id="class_details:earrow" fill="black" points="739,27 747,31 755,27 755,35 747,31 739,35 " >
+      </polygon>
+      <g id="class_details:0" >
+         <path id="class_details:0:path0" fill="none" d="M 16 31 h 24 m 675 0 h 24 " >
+         </path>
+         <g id="class_details:0:0" >
+            <g id="class_details:0:0:0" >
+               <line id="class_details:0:0:0:bline" x1="40" x2="46" y1="31" y2="31" >
+               </line>
+               <rect id="class_details:0:0:0:box" x="46" y="16" width="148" height="30" fill="#fd8" >
+               </rect>
+               <text id="class_details:0:0:0:text" x="54" y="36.3" stroke="none" >
+                  class_extension
+               </text>
+               <line id="class_details:0:0:0:eline" x1="200" x2="194" y1="31" y2="31" >
+               </line>
+            </g>
+            <g id="class_details:0:0:1" >
+               <path id="class_details:0:0:1:path" fill="none" d="M 200 31 h 24 m 233 0 h 24 M 200 31 q 12 0 12 12 v 7 q 0 12 12 12 h 233 q 12 0 12 -12 v -7 q 0 -12 12 -12 " >
+               </path>
+               <g id="class_details:0:0:1:0" >
+                  <line id="class_details:0:0:1:0:bline" x1="224" x2="230" y1="31" y2="31" >
+                  </line>
+                  <rect id="class_details:0:0:1:0:box" x="230" y="16" width="221" height="30" fill="#fd8" >
+                  </rect>
+                  <text id="class_details:0:0:1:0:text" x="238" y="36.3" stroke="none" >
+                     interface_implementation
+                  </text>
+                  <line id="class_details:0:0:1:0:eline" x1="457" x2="451" y1="31" y2="31" >
+                  </line>
+               </g>
+            </g>
+            <g id="class_details:0:0:2" >
+               <path id="class_details:0:0:2:path" fill="none" d="M 481 31 h 24 m 186 0 h 24 M 481 31 q 12 0 12 12 v 7 q 0 12 12 12 h 186 q 12 0 12 -12 v -7 q 0 -12 12 -12 " >
+               </path>
+               <g id="class_details:0:0:2:0" >
+                  <line id="class_details:0:0:2:0:bline" x1="505" x2="511" y1="31" y2="31" >
+                  </line>
+                  <rect id="class_details:0:0:2:0:box" x="511" y="16" width="174" height="30" fill="#fd8" >
+                  </rect>
+                  <text id="class_details:0:0:2:0:text" x="519" y="36.3" stroke="none" >
+                     normal_class_flags
+                  </text>
+                  <line id="class_details:0:0:2:0:eline" x1="691" x2="685" y1="31" y2="31" >
+                  </line>
+               </g>
+            </g>
+         </g>
+         <path id="class_details:0:path1" fill="none" d="M 16 31 q 12 0 12 12 v 50 q 0 12 12 12 m 441 0 h 234 q 12 0 12 -12 v -50 q 0 -12 12 -12 " >
+         </path>
+         <g id="class_details:0:1" >
+            <g id="class_details:0:1:0" >
+               <line id="class_details:0:1:0:bline" x1="40" x2="46" y1="105" y2="105" >
+               </line>
+               <rect id="class_details:0:1:0:box" x="46" y="90" width="221" height="30" fill="#fd8" >
+               </rect>
+               <text id="class_details:0:1:0:text" x="54" y="110.3" stroke="none" >
+                  interface_implementation
+               </text>
+               <line id="class_details:0:1:0:eline" x1="273" x2="267" y1="105" y2="105" >
+               </line>
+            </g>
+            <g id="class_details:0:1:1" >
+               <path id="class_details:0:1:1:path" fill="none" d="M 273 105 h 24 m 160 0 h 24 M 273 105 q 12 0 12 12 v 7 q 0 12 12 12 h 160 q 12 0 12 -12 v -7 q 0 -12 12 -12 " >
+               </path>
+               <g id="class_details:0:1:1:0" >
+                  <line id="class_details:0:1:1:0:bline" x1="297" x2="303" y1="105" y2="105" >
+                  </line>
+                  <rect id="class_details:0:1:1:0:box" x="303" y="90" width="148" height="30" fill="#fd8" >
+                  </rect>
+                  <text id="class_details:0:1:1:0:text" x="311" y="110.3" stroke="none" >
+                     any_class_flags
+                  </text>
+                  <line id="class_details:0:1:1:0:eline" x1="457" x2="451" y1="105" y2="105" >
+                  </line>
+               </g>
+            </g>
+         </g>
+         <path id="class_details:0:path2" fill="none" d="M 28 93 v 74 q 0 12 12 12 m 160 0 h 515 q 12 0 12 -12 v -74 " >
+         </path>
+         <g id="class_details:0:2" >
+            <line id="class_details:0:2:bline" x1="40" x2="46" y1="179" y2="179" >
+            </line>
+            <rect id="class_details:0:2:box" x="46" y="164" width="148" height="30" fill="#fd8" >
+            </rect>
+            <text id="class_details:0:2:text" x="54" y="184.3" stroke="none" >
+               any_class_flags
+            </text>
+            <line id="class_details:0:2:eline" x1="200" x2="194" y1="179" y2="179" >
+            </line>
+         </g>
+      </g>
+   </g>
+</svg>

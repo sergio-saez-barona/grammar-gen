@@ -1,0 +1,37 @@
+
+<svg id="enum_literal_spec" viewBox="0 0 410 90" width="410" height="90" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+   <g id="rule:enum_literal_spec" style="font-family: FreeSans, Sans-serif;" font-size="14pt" stroke="black" stroke-width="1px" stroke-linecap="round" stroke-dasharray="none" >
+      <polygon id="enum_literal_spec:barrow" fill="black" points="0,27 8,31 8,27 16,31 8,35 8,31 0,35 " >
+      </polygon>
+      <polygon id="enum_literal_spec:earrow" fill="black" points="394,27 402,31 410,27 410,35 402,31 394,35 " >
+      </polygon>
+      <g id="enum_literal_spec:0" >
+         <g id="enum_literal_spec:0:0" >
+            <line id="enum_literal_spec:0:0:bline" x1="16" x2="22" y1="31" y2="31" >
+            </line>
+            <rect id="enum_literal_spec:0:0:box" x="22" y="16" width="192" height="30" fill="#fd8" >
+            </rect>
+            <text id="enum_literal_spec:0:0:text" x="30" y="36.3" stroke="none" >
+               enum_literal_element
+            </text>
+            <line id="enum_literal_spec:0:0:eline" x1="220" x2="214" y1="31" y2="31" >
+            </line>
+         </g>
+         <g id="enum_literal_spec:0:1" >
+            <path id="enum_literal_spec:0:1:path" fill="none" d="M 220 31 h 24 m 126 0 h 24 M 220 31 q 12 0 12 12 v 7 q 0 12 12 12 h 126 q 12 0 12 -12 v -7 q 0 -12 12 -12 " >
+            </path>
+            <g id="enum_literal_spec:0:1:0" >
+               <line id="enum_literal_spec:0:1:0:bline" x1="244" x2="250" y1="31" y2="31" >
+               </line>
+               <rect id="enum_literal_spec:0:1:0:box" x="250" y="16" width="114" height="30" fill="#fd8" >
+               </rect>
+               <text id="enum_literal_spec:0:1:0:text" x="258" y="36.3" stroke="none" >
+                  index_value
+               </text>
+               <line id="enum_literal_spec:0:1:0:eline" x1="370" x2="364" y1="31" y2="31" >
+               </line>
+            </g>
+         </g>
+      </g>
+   </g>
+</svg>

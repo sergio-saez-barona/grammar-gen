@@ -1,0 +1,55 @@
+
+<svg id="class_spec" viewBox="0 0 327 62" width="327" height="62" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+   <g id="rule:class_spec" style="font-family: FreeSans, Sans-serif;" font-size="14pt" stroke="black" stroke-width="1px" stroke-linecap="round" stroke-dasharray="none" >
+      <polygon id="class_spec:barrow" fill="black" points="0,27 8,31 8,27 16,31 8,35 8,31 0,35 " >
+      </polygon>
+      <polygon id="class_spec:earrow" fill="black" points="311,27 319,31 327,27 327,35 319,31 311,35 " >
+      </polygon>
+      <g id="class_spec:0" >
+         <g id="class_spec:0:0" >
+            <line id="class_spec:0:0:bline" x1="16" x2="22" y1="31" y2="31" >
+            </line>
+            <rect id="class_spec:0:0:box" x="22" y="16" width="94" height="30" fill="#fd8" >
+            </rect>
+            <text id="class_spec:0:0:text" x="30" y="36.3" stroke="none" >
+               class_def
+            </text>
+            <line id="class_spec:0:0:eline" x1="122" x2="116" y1="31" y2="31" >
+            </line>
+         </g>
+         <g id="class_spec:0:1" >
+            <line id="class_spec:0:1:bline" x1="122" x2="128" y1="31" y2="31" >
+            </line>
+            <rect id="class_spec:0:1:box" x="128" y="16" width="22" height="30" fill="#fa4" rx="8" ry="8" >
+            </rect>
+            <text id="class_spec:0:1:text" x="136" y="36.6" stroke="none" >
+               {
+            </text>
+            <line id="class_spec:0:1:eline" x1="156" x2="150" y1="31" y2="31" >
+            </line>
+         </g>
+         <g id="class_spec:0:2" >
+            <line id="class_spec:0:2:bline" x1="156" x2="162" y1="31" y2="31" >
+            </line>
+            <rect id="class_spec:0:2:box" x="162" y="16" width="109" height="30" fill="#fd8" >
+            </rect>
+            <text id="class_spec:0:2:text" x="170" y="36.3" stroke="none" >
+               class_body
+            </text>
+            <line id="class_spec:0:2:eline" x1="277" x2="271" y1="31" y2="31" >
+            </line>
+         </g>
+         <g id="class_spec:0:3" >
+            <line id="class_spec:0:3:bline" x1="277" x2="283" y1="31" y2="31" >
+            </line>
+            <rect id="class_spec:0:3:box" x="283" y="16" width="22" height="30" fill="#fa4" rx="8" ry="8" >
+            </rect>
+            <text id="class_spec:0:3:text" x="291" y="36.6" stroke="none" >
+               }
+            </text>
+            <line id="class_spec:0:3:eline" x1="311" x2="305" y1="31" y2="31" >
+            </line>
+         </g>
+      </g>
+   </g>
+</svg>

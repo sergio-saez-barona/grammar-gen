@@ -108,13 +108,13 @@ class PhpChoice extends BaseChoice implements PhpCodeInterface
 
             // Move Token::IDENT from childrenSyntax to identSyntax
             if ($identType->hasMultipleValues()) {
-                $identType->removeFromValueItems($identValue);
+                $identType->deleteFromValueItems($identValue);
 
                 // Create a new type item with the ident value
                 $identType = TypeItem::createType(TokenType::Token);
                 $identType->addToValueItems($identValue);
             } else {
-                $childrenSyntax->removeFromTypeItems($identType);
+                $childrenSyntax->deleteFromTypeItems($identType);
             }
 
             $identSyntax->addToTypeItems($identType);

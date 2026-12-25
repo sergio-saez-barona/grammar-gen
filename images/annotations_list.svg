@@ -1,0 +1,31 @@
+
+<svg id="annotations_list" viewBox="0 0 268 126" width="268" height="126" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+   <g id="rule:annotations_list" style="font-family: FreeSans, Sans-serif;" font-size="14pt" stroke="black" stroke-width="1px" stroke-linecap="round" stroke-dasharray="none" >
+      <polygon id="annotations_list:barrow" fill="black" points="0,63 8,67 8,63 16,67 8,71 8,67 0,71 " >
+      </polygon>
+      <polygon id="annotations_list:earrow" fill="black" points="252,63 260,67 268,63 268,71 260,67 252,71 " >
+      </polygon>
+      <g id="annotations_list:0" >
+         <path id="annotations_list:0:upath" fill="none" d="M 16 67 h 36 m 164 0 h 48 M 52 67 q -12 0 -12 -12 v -23 q 0 -12 12 -12 h 164 q 12 0 12 12 v 23 q 0 12 -12 12 " >
+         </path>
+         <polygon id="annotations_list:0:backarrow" fill="black" points="134,16 126,20 134,24 " >
+         </polygon>
+         <path id="annotations_list:0:lpath" fill="none" d="M 16 67 q 12 0 12 12 v 7 q 0 12 12 12 h 188 q 12 0 12 -12 v -7 q 0 -12 12 -12 " >
+         </path>
+         <g id="annotations_list:0:0" >
+            <text id="annotations_list:0:0:name" x="64" y="45.6" fill="#666" font-size="10.5pt" stroke="none" >
+               annotation
+            </text>
+            <line id="annotations_list:0:0:bline" x1="52" x2="58" y1="67" y2="67" >
+            </line>
+            <rect id="annotations_list:0:0:box" x="58" y="52" width="152" height="30" fill="#fd8" >
+            </rect>
+            <text id="annotations_list:0:0:text" x="66" y="72.3" stroke="none" >
+               annotation_spec
+            </text>
+            <line id="annotations_list:0:0:eline" x1="216" x2="210" y1="67" y2="67" >
+            </line>
+         </g>
+      </g>
+   </g>
+</svg>

@@ -1,0 +1,43 @@
+
+<svg id="object_init" viewBox="0 0 219 140" width="219" height="140" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+   <g id="rule:object_init" style="font-family: FreeSans, Sans-serif;" font-size="14pt" stroke="black" stroke-width="1px" stroke-linecap="round" stroke-dasharray="none" >
+      <polygon id="object_init:barrow" fill="black" points="0,43 8,47 8,43 16,47 8,51 8,47 0,51 " >
+      </polygon>
+      <polygon id="object_init:earrow" fill="black" points="203,43 211,47 219,43 219,51 211,47 203,51 " >
+      </polygon>
+      <g id="object_init:0" >
+         <path id="object_init:0:path0" fill="none" d="M 16 47 h 24 m 128 0 h 35 " >
+         </path>
+         <g id="object_init:0:0" >
+            <text id="object_init:0:0:name" x="52" y="25.6" fill="#666" font-size="10.5pt" stroke="none" >
+               attribute_init
+            </text>
+            <line id="object_init:0:0:bline" x1="40" x2="46" y1="47" y2="47" >
+            </line>
+            <rect id="object_init:0:0:box" x="46" y="32" width="116" height="30" fill="#fd8" >
+            </rect>
+            <text id="object_init:0:0:text" x="54" y="52.3" stroke="none" >
+               attribute_init
+            </text>
+            <line id="object_init:0:0:eline" x1="168" x2="162" y1="47" y2="47" >
+            </line>
+         </g>
+         <path id="object_init:0:path1" fill="none" d="M 16 47 q 12 0 12 12 v 38 q 0 12 12 12 m 139 0 h 0 q 12 0 12 -12 v -38 q 0 -12 12 -12 " >
+         </path>
+         <g id="object_init:0:1" >
+            <text id="object_init:0:1:name" x="52" y="87.6" fill="#666" font-size="10.5pt" stroke="none" >
+               reference_init
+            </text>
+            <line id="object_init:0:1:bline" x1="40" x2="46" y1="109" y2="109" >
+            </line>
+            <rect id="object_init:0:1:box" x="46" y="94" width="127" height="30" fill="#fd8" >
+            </rect>
+            <text id="object_init:0:1:text" x="54" y="114.3" stroke="none" >
+               reference_init
+            </text>
+            <line id="object_init:0:1:eline" x1="179" x2="173" y1="109" y2="109" >
+            </line>
+         </g>
+      </g>
+   </g>
+</svg>

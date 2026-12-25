@@ -1,0 +1,56 @@
+
+<svg id="element_reference" viewBox="0 0 281 106" width="281" height="106" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+   <g id="rule:element_reference" style="font-family: FreeSans, Sans-serif;" font-size="14pt" stroke="black" stroke-width="1px" stroke-linecap="round" stroke-dasharray="none" >
+      <polygon id="element_reference:barrow" fill="black" points="0,43 8,47 8,43 16,47 8,51 8,47 0,51 " >
+      </polygon>
+      <polygon id="element_reference:earrow" fill="black" points="265,43 273,47 281,43 281,51 273,47 265,51 " >
+      </polygon>
+      <g id="element_reference:0" >
+         <g id="element_reference:0:0" >
+            <path id="element_reference:0:0:path" fill="none" d="M 16 47 h 24 m 119 0 h 24 M 16 47 q 12 0 12 12 v 7 q 0 12 12 12 h 119 q 12 0 12 -12 v -7 q 0 -12 12 -12 " >
+            </path>
+            <g id="element_reference:0:0:0" >
+               <g id="element_reference:0:0:0:0" >
+                  <text id="element_reference:0:0:0:0:name" x="52" y="25.6" fill="#666" font-size="10.5pt" stroke="none" >
+                     package_alias
+                  </text>
+                  <line id="element_reference:0:0:0:0:bline" x1="40" x2="46" y1="47" y2="47" >
+                  </line>
+                  <polygon id="element_reference:0:0:0:0:shape" fill="#fd8" points="46,47 50,32 112,32 116,47 112,62 50,62 " >
+                  </polygon>
+                  <text id="element_reference:0:0:0:0:text" x="54" y="53" stroke="none" >
+                     IDENT
+                  </text>
+                  <line id="element_reference:0:0:0:0:eline" x1="122" x2="116" y1="47" y2="47" >
+                  </line>
+               </g>
+               <g id="element_reference:0:0:0:1" >
+                  <line id="element_reference:0:0:0:1:bline" x1="122" x2="128" y1="47" y2="47" >
+                  </line>
+                  <rect id="element_reference:0:0:0:1:box" x="128" y="32" width="25" height="30" fill="#fa4" rx="8" ry="8" >
+                  </rect>
+                  <text id="element_reference:0:0:0:1:text" x="136" y="52.6" stroke="none" >
+                     ::
+                  </text>
+                  <line id="element_reference:0:0:0:1:eline" x1="159" x2="153" y1="47" y2="47" >
+                  </line>
+               </g>
+            </g>
+         </g>
+         <g id="element_reference:0:1" >
+            <text id="element_reference:0:1:name" x="195" y="25.6" fill="#666" font-size="10.5pt" stroke="none" >
+               name
+            </text>
+            <line id="element_reference:0:1:bline" x1="183" x2="189" y1="47" y2="47" >
+            </line>
+            <polygon id="element_reference:0:1:shape" fill="#fd8" points="189,47 193,32 255,32 259,47 255,62 193,62 " >
+            </polygon>
+            <text id="element_reference:0:1:text" x="197" y="53" stroke="none" >
+               IDENT
+            </text>
+            <line id="element_reference:0:1:eline" x1="265" x2="259" y1="47" y2="47" >
+            </line>
+         </g>
+      </g>
+   </g>
+</svg>

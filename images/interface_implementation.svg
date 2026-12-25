@@ -1,0 +1,71 @@
+
+<svg id="interface_implementation" viewBox="0 0 559 126" width="559" height="126" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+   <g id="rule:interface_implementation" style="font-family: FreeSans, Sans-serif;" font-size="14pt" stroke="black" stroke-width="1px" stroke-linecap="round" stroke-dasharray="none" >
+      <polygon id="interface_implementation:barrow" fill="black" points="0,63 8,67 8,63 16,67 8,71 8,67 0,71 " >
+      </polygon>
+      <polygon id="interface_implementation:earrow" fill="black" points="543,63 551,67 559,63 559,71 551,67 543,71 " >
+      </polygon>
+      <g id="interface_implementation:0" >
+         <g id="interface_implementation:0:0" >
+            <line id="interface_implementation:0:0:bline" x1="16" x2="22" y1="67" y2="67" >
+            </line>
+            <rect id="interface_implementation:0:0:box" x="22" y="52" width="109" height="30" fill="#fa4" rx="8" ry="8" >
+            </rect>
+            <text id="interface_implementation:0:0:text" x="30" y="72.6" stroke="none" >
+               implements
+            </text>
+            <line id="interface_implementation:0:0:eline" x1="137" x2="131" y1="67" y2="67" >
+            </line>
+         </g>
+         <g id="interface_implementation:0:1" >
+            <text id="interface_implementation:0:1:name" x="149" y="45.6" fill="#666" font-size="10.5pt" stroke="none" >
+               interface
+            </text>
+            <line id="interface_implementation:0:1:bline" x1="137" x2="143" y1="67" y2="67" >
+            </line>
+            <rect id="interface_implementation:0:1:box" x="143" y="52" width="139" height="30" fill="#fd8" >
+            </rect>
+            <text id="interface_implementation:0:1:text" x="151" y="72.3" stroke="none" >
+               type_reference
+            </text>
+            <line id="interface_implementation:0:1:eline" x1="288" x2="282" y1="67" y2="67" >
+            </line>
+         </g>
+         <g id="interface_implementation:0:2" >
+            <path id="interface_implementation:0:2:upath" fill="none" d="M 288 67 h 36 m 183 0 h 48 M 324 67 q -12 0 -12 -12 v -23 q 0 -12 12 -12 h 183 q 12 0 12 12 v 23 q 0 12 -12 12 " >
+            </path>
+            <polygon id="interface_implementation:0:2:backarrow" fill="black" points="415.5,16 407.5,20 415.5,24 " >
+            </polygon>
+            <path id="interface_implementation:0:2:lpath" fill="none" d="M 288 67 q 12 0 12 12 v 7 q 0 12 12 12 h 207 q 12 0 12 -12 v -7 q 0 -12 12 -12 " >
+            </path>
+            <g id="interface_implementation:0:2:0" >
+               <g id="interface_implementation:0:2:0:0" >
+                  <line id="interface_implementation:0:2:0:0:bline" x1="324" x2="330" y1="67" y2="67" >
+                  </line>
+                  <rect id="interface_implementation:0:2:0:0:box" x="330" y="52" width="20" height="30" fill="#fa4" rx="8" ry="8" >
+                  </rect>
+                  <text id="interface_implementation:0:2:0:0:text" x="338" y="72.6" stroke="none" >
+                     ,
+                  </text>
+                  <line id="interface_implementation:0:2:0:0:eline" x1="356" x2="350" y1="67" y2="67" >
+                  </line>
+               </g>
+               <g id="interface_implementation:0:2:0:1" >
+                  <text id="interface_implementation:0:2:0:1:name" x="368" y="45.6" fill="#666" font-size="10.5pt" stroke="none" >
+                     interface
+                  </text>
+                  <line id="interface_implementation:0:2:0:1:bline" x1="356" x2="362" y1="67" y2="67" >
+                  </line>
+                  <rect id="interface_implementation:0:2:0:1:box" x="362" y="52" width="139" height="30" fill="#fd8" >
+                  </rect>
+                  <text id="interface_implementation:0:2:0:1:text" x="370" y="72.3" stroke="none" >
+                     type_reference
+                  </text>
+                  <line id="interface_implementation:0:2:0:1:eline" x1="507" x2="501" y1="67" y2="67" >
+                  </line>
+               </g>
+            </g>
+         </g>
+      </g>
+   </g>
+</svg>

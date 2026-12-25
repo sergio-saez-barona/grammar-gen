@@ -1,0 +1,56 @@
+
+<svg id="native_representation_flags" viewBox="0 0 248 140" width="248" height="140" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+   <g id="rule:native_representation_flags" style="font-family: FreeSans, Sans-serif;" font-size="14pt" stroke="black" stroke-width="1px" stroke-linecap="round" stroke-dasharray="none" >
+      <polygon id="native_representation_flags:barrow" fill="black" points="0,43 8,47 8,43 16,47 8,51 8,47 0,51 " >
+      </polygon>
+      <polygon id="native_representation_flags:earrow" fill="black" points="232,43 240,47 248,43 248,51 240,47 232,51 " >
+      </polygon>
+      <g id="native_representation_flags:0" >
+         <g id="native_representation_flags:0:0" >
+            <line id="native_representation_flags:0:0:bline" x1="16" x2="22" y1="47" y2="47" >
+            </line>
+            <rect id="native_representation_flags:0:0:box" x="22" y="32" width="28" height="30" fill="#fa4" rx="8" ry="8" >
+            </rect>
+            <text id="native_representation_flags:0:0:text" x="30" y="52.6" stroke="none" >
+               is
+            </text>
+            <line id="native_representation_flags:0:0:eline" x1="56" x2="50" y1="47" y2="47" >
+            </line>
+         </g>
+         <g id="native_representation_flags:0:1" >
+            <line id="native_representation_flags:0:1:bline" x1="56" x2="68" y1="47" y2="47" >
+            </line>
+            <g id="native_representation_flags:0:1:0" >
+               <path id="native_representation_flags:0:1:0:path0" fill="none" d="M 68 47 h 24 m 86 0 h 42 " >
+               </path>
+               <g id="native_representation_flags:0:1:0:0" >
+                  <line id="native_representation_flags:0:1:0:0:bline" x1="92" x2="98" y1="47" y2="47" >
+                  </line>
+                  <rect id="native_representation_flags:0:1:0:0:box" x="98" y="32" width="74" height="30" fill="#fa4" rx="8" ry="8" >
+                  </rect>
+                  <text id="native_representation_flags:0:1:0:0:text" x="106" y="52.6" stroke="none" >
+                     aliased
+                  </text>
+                  <line id="native_representation_flags:0:1:0:0:eline" x1="178" x2="172" y1="47" y2="47" >
+                  </line>
+               </g>
+               <path id="native_representation_flags:0:1:0:path1" fill="none" d="M 68 47 q 12 0 12 12 v 22 q 0 12 12 12 m 104 0 h 0 q 12 0 12 -12 v -22 q 0 -12 12 -12 " >
+               </path>
+               <g id="native_representation_flags:0:1:0:1" >
+                  <line id="native_representation_flags:0:1:0:1:bline" x1="92" x2="98" y1="93" y2="93" >
+                  </line>
+                  <rect id="native_representation_flags:0:1:0:1:box" x="98" y="78" width="92" height="30" fill="#fa4" rx="8" ry="8" >
+                  </rect>
+                  <text id="native_representation_flags:0:1:0:1:text" x="106" y="98.6" stroke="none" >
+                     reference
+                  </text>
+                  <line id="native_representation_flags:0:1:0:1:eline" x1="196" x2="190" y1="93" y2="93" >
+                  </line>
+               </g>
+            </g>
+            <line id="native_representation_flags:0:1:eline" x1="232" x2="220" y1="47" y2="47" >
+            </line>
+         </g>
+      </g>
+   </g>
+</svg>

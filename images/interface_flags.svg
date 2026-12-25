@@ -1,0 +1,36 @@
+
+<svg id="interface_flags" viewBox="0 0 172 78" width="172" height="78" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+   <g id="rule:interface_flags" style="font-family: FreeSans, Sans-serif;" font-size="14pt" stroke="black" stroke-width="1px" stroke-linecap="round" stroke-dasharray="none" >
+      <polygon id="interface_flags:barrow" fill="black" points="0,43 8,47 8,43 16,47 8,51 8,47 0,51 " >
+      </polygon>
+      <polygon id="interface_flags:earrow" fill="black" points="156,43 164,47 172,43 172,51 164,47 156,51 " >
+      </polygon>
+      <g id="interface_flags:0" >
+         <g id="interface_flags:0:0" >
+            <line id="interface_flags:0:0:bline" x1="16" x2="22" y1="47" y2="47" >
+            </line>
+            <rect id="interface_flags:0:0:box" x="22" y="32" width="28" height="30" fill="#fa4" rx="8" ry="8" >
+            </rect>
+            <text id="interface_flags:0:0:text" x="30" y="52.6" stroke="none" >
+               is
+            </text>
+            <line id="interface_flags:0:0:eline" x1="56" x2="50" y1="47" y2="47" >
+            </line>
+         </g>
+         <g id="interface_flags:0:1" >
+            <text id="interface_flags:0:1:name" x="68" y="25.6" fill="#666" font-size="10.5pt" stroke="none" >
+               virtual
+            </text>
+            <line id="interface_flags:0:1:bline" x1="56" x2="62" y1="47" y2="47" >
+            </line>
+            <rect id="interface_flags:0:1:box" x="62" y="32" width="88" height="30" fill="#fd8" >
+            </rect>
+            <text id="interface_flags:0:1:text" x="70" y="52.3" stroke="none" >
+               is_virtual
+            </text>
+            <line id="interface_flags:0:1:eline" x1="156" x2="150" y1="47" y2="47" >
+            </line>
+         </g>
+      </g>
+   </g>
+</svg>

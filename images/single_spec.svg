@@ -1,0 +1,27 @@
+
+<svg id="single_spec" viewBox="0 0 199 106" width="199" height="106" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+   <g id="rule:single_spec" style="font-family: FreeSans, Sans-serif;" font-size="14pt" stroke="black" stroke-width="1px" stroke-linecap="round" stroke-dasharray="none" >
+      <polygon id="single_spec:barrow" fill="black" points="0,43 8,47 8,43 16,47 8,51 8,47 0,51 " >
+      </polygon>
+      <polygon id="single_spec:earrow" fill="black" points="183,43 191,47 199,43 199,51 191,47 183,51 " >
+      </polygon>
+      <g id="single_spec:0" >
+         <path id="single_spec:0:path" fill="none" d="M 16 47 h 24 m 119 0 h 24 M 16 47 q 12 0 12 12 v 7 q 0 12 12 12 h 119 q 12 0 12 -12 v -7 q 0 -12 12 -12 " >
+         </path>
+         <g id="single_spec:0:0" >
+            <text id="single_spec:0:0:name" x="52" y="25.6" fill="#666" font-size="10.5pt" stroke="none" >
+               required
+            </text>
+            <line id="single_spec:0:0:bline" x1="40" x2="46" y1="47" y2="47" >
+            </line>
+            <rect id="single_spec:0:0:box" x="46" y="32" width="107" height="30" fill="#fd8" >
+            </rect>
+            <text id="single_spec:0:0:text" x="54" y="52.3" stroke="none" >
+               is_required
+            </text>
+            <line id="single_spec:0:0:eline" x1="159" x2="153" y1="47" y2="47" >
+            </line>
+         </g>
+      </g>
+   </g>
+</svg>

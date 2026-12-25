@@ -1,0 +1,72 @@
+
+<svg id="record_type_spec" viewBox="0 0 667 82" width="667" height="82" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+   <g id="rule:record_type_spec" style="font-family: FreeSans, Sans-serif;" font-size="14pt" stroke="black" stroke-width="1px" stroke-linecap="round" stroke-dasharray="none" >
+      <polygon id="record_type_spec:barrow" fill="black" points="0,47 8,51 8,47 16,51 8,55 8,51 0,55 " >
+      </polygon>
+      <polygon id="record_type_spec:earrow" fill="black" points="651,47 659,51 667,47 667,55 659,51 651,55 " >
+      </polygon>
+      <g id="record_type_spec:0" >
+         <g id="record_type_spec:0:0" >
+            <line id="record_type_spec:0:0:bline" x1="16" x2="22" y1="51" y2="51" >
+            </line>
+            <rect id="record_type_spec:0:0:box" x="22" y="36" width="149" height="30" fill="#fd8" >
+            </rect>
+            <text id="record_type_spec:0:0:text" x="30" y="56.3" stroke="none" >
+               record_type_def
+            </text>
+            <line id="record_type_spec:0:0:eline" x1="177" x2="171" y1="51" y2="51" >
+            </line>
+         </g>
+         <g id="record_type_spec:0:1" >
+            <line id="record_type_spec:0:1:bline" x1="177" x2="183" y1="51" y2="51" >
+            </line>
+            <rect id="record_type_spec:0:1:box" x="183" y="36" width="145" height="30" fill="#fd8" >
+            </rect>
+            <text id="record_type_spec:0:1:text" x="191" y="56.3" stroke="none" >
+               annotations_list
+            </text>
+            <line id="record_type_spec:0:1:eline" x1="334" x2="328" y1="51" y2="51" >
+            </line>
+         </g>
+         <g id="record_type_spec:0:2" >
+            <line id="record_type_spec:0:2:bline" x1="334" x2="340" y1="51" y2="51" >
+            </line>
+            <rect id="record_type_spec:0:2:box" x="340" y="36" width="22" height="30" fill="#fa4" rx="8" ry="8" >
+            </rect>
+            <text id="record_type_spec:0:2:text" x="348" y="56.6" stroke="none" >
+               {
+            </text>
+            <line id="record_type_spec:0:2:eline" x1="368" x2="362" y1="51" y2="51" >
+            </line>
+         </g>
+         <g id="record_type_spec:0:3" >
+            <path id="record_type_spec:0:3:upath" fill="none" d="M 368 51 h 24 m 201 0 h 24 M 392 51 q -12 0 -12 -12 v -7 q 0 -12 12 -12 h 201 q 12 0 12 12 v 7 q 0 12 -12 12 " >
+            </path>
+            <polygon id="record_type_spec:0:3:backarrow" fill="black" points="492.5,16 484.5,20 492.5,24 " >
+            </polygon>
+            <g id="record_type_spec:0:3:0" >
+               <line id="record_type_spec:0:3:0:bline" x1="392" x2="398" y1="51" y2="51" >
+               </line>
+               <rect id="record_type_spec:0:3:0:box" x="398" y="36" width="189" height="30" fill="#fd8" >
+               </rect>
+               <text id="record_type_spec:0:3:0:text" x="406" y="56.3" stroke="none" >
+                  record_type_element
+               </text>
+               <line id="record_type_spec:0:3:0:eline" x1="593" x2="587" y1="51" y2="51" >
+               </line>
+            </g>
+         </g>
+         <g id="record_type_spec:0:4" >
+            <line id="record_type_spec:0:4:bline" x1="617" x2="623" y1="51" y2="51" >
+            </line>
+            <rect id="record_type_spec:0:4:box" x="623" y="36" width="22" height="30" fill="#fa4" rx="8" ry="8" >
+            </rect>
+            <text id="record_type_spec:0:4:text" x="631" y="56.6" stroke="none" >
+               }
+            </text>
+            <line id="record_type_spec:0:4:eline" x1="651" x2="645" y1="51" y2="51" >
+            </line>
+         </g>
+      </g>
+   </g>
+</svg>

@@ -104,7 +104,7 @@ trait SyntaxItemOperations
         if (is_null($identifierType)) return;
 
         // Remove identifiers from the syntax item
-        $this->removeFromTypeItems($identifierType);
+        $this->deleteFromTypeItems($identifierType);
 
         foreach ($identifierType->getValueItems() as $identifierValue) {
             $identifier = $identifierValue->getValue();
@@ -302,5 +302,13 @@ trait SyntaxItemOperations
         }
     }
 
+    
+    public function hasIdentifiers(): bool
+    {
+        // // TODO
+        $_identifiers = null;
+
+        return $_identifiers;
+    }
 }
 

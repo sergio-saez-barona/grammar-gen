@@ -1,0 +1,33 @@
+
+<svg id="interface_operation_spec" viewBox="0 0 411 62" width="411" height="62" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+   <g id="rule:interface_operation_spec" style="font-family: FreeSans, Sans-serif;" font-size="14pt" stroke="black" stroke-width="1px" stroke-linecap="round" stroke-dasharray="none" >
+      <polygon id="interface_operation_spec:barrow" fill="black" points="0,27 8,31 8,27 16,31 8,35 8,31 0,35 " >
+      </polygon>
+      <polygon id="interface_operation_spec:earrow" fill="black" points="395,27 403,31 411,27 411,35 403,31 395,35 " >
+      </polygon>
+      <g id="interface_operation_spec:0" >
+         <g id="interface_operation_spec:0:0" >
+            <line id="interface_operation_spec:0:0:bline" x1="16" x2="22" y1="31" y2="31" >
+            </line>
+            <rect id="interface_operation_spec:0:0:box" x="22" y="16" width="210" height="30" fill="#fd8" >
+            </rect>
+            <text id="interface_operation_spec:0:0:text" x="30" y="36.3" stroke="none" >
+               interface_operation_def
+            </text>
+            <line id="interface_operation_spec:0:0:eline" x1="238" x2="232" y1="31" y2="31" >
+            </line>
+         </g>
+         <g id="interface_operation_spec:0:1" >
+            <line id="interface_operation_spec:0:1:bline" x1="238" x2="244" y1="31" y2="31" >
+            </line>
+            <rect id="interface_operation_spec:0:1:box" x="244" y="16" width="145" height="30" fill="#fd8" >
+            </rect>
+            <text id="interface_operation_spec:0:1:text" x="252" y="36.3" stroke="none" >
+               annotations_list
+            </text>
+            <line id="interface_operation_spec:0:1:eline" x1="395" x2="389" y1="31" y2="31" >
+            </line>
+         </g>
+      </g>
+   </g>
+</svg>

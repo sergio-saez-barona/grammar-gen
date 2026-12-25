@@ -41,4 +41,15 @@ class PhpClassCode
             $this->body->setSuperclass("\\Ssaezba\\ParserSupport\\{$this->name}Base");
         }
     }
+
+    /**
+     * Sorts the grammar elements by their location in the grammar file (line and column)
+     *
+     * @param \Ssaezba\ParserSupport\ParserNode[] $elements
+     */
+    protected static function sortByLocation(array &$elements): void
+    {
+        uasort($elements, fn($a, $b) => [$a->getTokenLine(), $a->getTokenColumn()]
+            <=> [$b->getTokenLine(), $b->getTokenColumn()]);
+    }
 }

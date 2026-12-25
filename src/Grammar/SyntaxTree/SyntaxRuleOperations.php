@@ -25,7 +25,7 @@ trait SyntaxRuleOperations
      */
     public function isPending(): bool
     {
-        return is_null($this->syntax_);
+        return is_null($this->getSyntax());
     }
 
     /* Operations */

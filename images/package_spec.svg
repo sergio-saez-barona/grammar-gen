@@ -1,0 +1,61 @@
+
+<svg id="package_spec" viewBox="0 0 456 82" width="456" height="82" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+   <g id="rule:package_spec" style="font-family: FreeSans, Sans-serif;" font-size="14pt" stroke="black" stroke-width="1px" stroke-linecap="round" stroke-dasharray="none" >
+      <polygon id="package_spec:barrow" fill="black" points="0,47 8,51 8,47 16,51 8,55 8,51 0,55 " >
+      </polygon>
+      <polygon id="package_spec:earrow" fill="black" points="440,47 448,51 456,47 456,55 448,51 440,55 " >
+      </polygon>
+      <g id="package_spec:0" >
+         <g id="package_spec:0:0" >
+            <line id="package_spec:0:0:bline" x1="16" x2="22" y1="51" y2="51" >
+            </line>
+            <rect id="package_spec:0:0:box" x="22" y="36" width="122" height="30" fill="#fd8" >
+            </rect>
+            <text id="package_spec:0:0:text" x="30" y="56.3" stroke="none" >
+               package_def
+            </text>
+            <line id="package_spec:0:0:eline" x1="150" x2="144" y1="51" y2="51" >
+            </line>
+         </g>
+         <g id="package_spec:0:1" >
+            <line id="package_spec:0:1:bline" x1="150" x2="156" y1="51" y2="51" >
+            </line>
+            <rect id="package_spec:0:1:box" x="156" y="36" width="22" height="30" fill="#fa4" rx="8" ry="8" >
+            </rect>
+            <text id="package_spec:0:1:text" x="164" y="56.6" stroke="none" >
+               {
+            </text>
+            <line id="package_spec:0:1:eline" x1="184" x2="178" y1="51" y2="51" >
+            </line>
+         </g>
+         <g id="package_spec:0:2" >
+            <path id="package_spec:0:2:upath" fill="none" d="M 184 51 h 24 m 174 0 h 24 M 208 51 q -12 0 -12 -12 v -7 q 0 -12 12 -12 h 174 q 12 0 12 12 v 7 q 0 12 -12 12 " >
+            </path>
+            <polygon id="package_spec:0:2:backarrow" fill="black" points="295,16 287,20 295,24 " >
+            </polygon>
+            <g id="package_spec:0:2:0" >
+               <line id="package_spec:0:2:0:bline" x1="208" x2="214" y1="51" y2="51" >
+               </line>
+               <rect id="package_spec:0:2:0:box" x="214" y="36" width="162" height="30" fill="#fd8" >
+               </rect>
+               <text id="package_spec:0:2:0:text" x="222" y="56.3" stroke="none" >
+                  package_element
+               </text>
+               <line id="package_spec:0:2:0:eline" x1="382" x2="376" y1="51" y2="51" >
+               </line>
+            </g>
+         </g>
+         <g id="package_spec:0:3" >
+            <line id="package_spec:0:3:bline" x1="406" x2="412" y1="51" y2="51" >
+            </line>
+            <rect id="package_spec:0:3:box" x="412" y="36" width="22" height="30" fill="#fa4" rx="8" ry="8" >
+            </rect>
+            <text id="package_spec:0:3:text" x="420" y="56.6" stroke="none" >
+               }
+            </text>
+            <line id="package_spec:0:3:eline" x1="440" x2="434" y1="51" y2="51" >
+            </line>
+         </g>
+      </g>
+   </g>
+</svg>

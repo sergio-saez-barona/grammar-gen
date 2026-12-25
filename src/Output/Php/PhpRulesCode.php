@@ -23,7 +23,8 @@ class PhpRulesCode extends PhpClassCode
     public function addRules(): void
     {
         $rules_l = $this->grammar->getRules();
-        asort($rules_l);
+        // Sorted by location (asort compared the objects; ECore objects start with a random eId)
+        self::sortByLocation($rules_l);
 
         $code = $this->body->at("constants");
 

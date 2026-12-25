@@ -1,0 +1,151 @@
+
+<svg id="annotation_spec" viewBox="0 0 675 220" width="675" height="220" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+   <g id="rule:annotation_spec" style="font-family: FreeSans, Sans-serif;" font-size="14pt" stroke="black" stroke-width="1px" stroke-linecap="round" stroke-dasharray="none" >
+      <polygon id="annotation_spec:barrow" fill="black" points="0,79 8,83 8,79 16,83 8,87 8,83 0,87 " >
+      </polygon>
+      <polygon id="annotation_spec:earrow" fill="black" points="659,79 667,83 675,79 675,87 667,83 659,87 " >
+      </polygon>
+      <g id="annotation_spec:0" >
+         <g id="annotation_spec:0:0" >
+            <line id="annotation_spec:0:0:bline" x1="16" x2="22" y1="83" y2="83" >
+            </line>
+            <rect id="annotation_spec:0:0:box" x="22" y="68" width="48" height="30" fill="#fa4" rx="8" ry="8" >
+            </rect>
+            <text id="annotation_spec:0:0:text" x="30" y="88.6" stroke="none" >
+               with
+            </text>
+            <line id="annotation_spec:0:0:eline" x1="76" x2="70" y1="83" y2="83" >
+            </line>
+         </g>
+         <g id="annotation_spec:0:1" >
+            <line id="annotation_spec:0:1:bline" x1="76" x2="88" y1="83" y2="83" >
+            </line>
+            <g id="annotation_spec:0:1:0" >
+               <path id="annotation_spec:0:1:0:path0" fill="none" d="M 88 83 h 24 m 511 0 h 24 " >
+               </path>
+               <g id="annotation_spec:0:1:0:0" >
+                  <g id="annotation_spec:0:1:0:0:0" >
+                     <text id="annotation_spec:0:1:0:0:0:name" x="124" y="61.6" fill="#666" font-size="10.5pt" stroke="none" >
+                        name
+                     </text>
+                     <line id="annotation_spec:0:1:0:0:0:bline" x1="112" x2="118" y1="83" y2="83" >
+                     </line>
+                     <polygon id="annotation_spec:0:1:0:0:0:shape" fill="#fd8" points="118,83 122,68 184,68 188,83 184,98 122,98 " >
+                     </polygon>
+                     <text id="annotation_spec:0:1:0:0:0:text" x="126" y="89" stroke="none" >
+                        IDENT
+                     </text>
+                     <line id="annotation_spec:0:1:0:0:0:eline" x1="194" x2="188" y1="83" y2="83" >
+                     </line>
+                  </g>
+                  <g id="annotation_spec:0:1:0:0:1" >
+                     <line id="annotation_spec:0:1:0:0:1:bline" x1="194" x2="200" y1="83" y2="83" >
+                     </line>
+                     <rect id="annotation_spec:0:1:0:0:1:box" x="200" y="68" width="69" height="30" fill="#fa4" rx="8" ry="8" >
+                     </rect>
+                     <text id="annotation_spec:0:1:0:0:1:text" x="208" y="88.6" stroke="none" >
+                        details
+                     </text>
+                     <line id="annotation_spec:0:1:0:0:1:eline" x1="275" x2="269" y1="83" y2="83" >
+                     </line>
+                  </g>
+                  <g id="annotation_spec:0:1:0:0:2" >
+                     <text id="annotation_spec:0:1:0:0:2:name" x="287" y="61.6" fill="#666" font-size="10.5pt" stroke="none" >
+                        detail
+                     </text>
+                     <line id="annotation_spec:0:1:0:0:2:bline" x1="275" x2="281" y1="83" y2="83" >
+                     </line>
+                     <rect id="annotation_spec:0:1:0:0:2:box" x="281" y="68" width="110" height="30" fill="#fd8" >
+                     </rect>
+                     <text id="annotation_spec:0:1:0:0:2:text" x="289" y="88.3" stroke="none" >
+                        detail_spec
+                     </text>
+                     <line id="annotation_spec:0:1:0:0:2:eline" x1="397" x2="391" y1="83" y2="83" >
+                     </line>
+                  </g>
+                  <g id="annotation_spec:0:1:0:0:3" >
+                     <path id="annotation_spec:0:1:0:0:3:upath" fill="none" d="M 397 83 h 36 m 154 0 h 48 M 433 83 q -12 0 -12 -12 v -23 q 0 -12 12 -12 h 154 q 12 0 12 12 v 23 q 0 12 -12 12 " >
+                     </path>
+                     <polygon id="annotation_spec:0:1:0:0:3:backarrow" fill="black" points="510,32 502,36 510,40 " >
+                     </polygon>
+                     <path id="annotation_spec:0:1:0:0:3:lpath" fill="none" d="M 397 83 q 12 0 12 12 v 7 q 0 12 12 12 h 178 q 12 0 12 -12 v -7 q 0 -12 12 -12 " >
+                     </path>
+                     <g id="annotation_spec:0:1:0:0:3:0" >
+                        <g id="annotation_spec:0:1:0:0:3:0:0" >
+                           <line id="annotation_spec:0:1:0:0:3:0:0:bline" x1="433" x2="439" y1="83" y2="83" >
+                           </line>
+                           <rect id="annotation_spec:0:1:0:0:3:0:0:box" x="439" y="68" width="20" height="30" fill="#fa4" rx="8" ry="8" >
+                           </rect>
+                           <text id="annotation_spec:0:1:0:0:3:0:0:text" x="447" y="88.6" stroke="none" >
+                              ,
+                           </text>
+                           <line id="annotation_spec:0:1:0:0:3:0:0:eline" x1="465" x2="459" y1="83" y2="83" >
+                           </line>
+                        </g>
+                        <g id="annotation_spec:0:1:0:0:3:0:1" >
+                           <text id="annotation_spec:0:1:0:0:3:0:1:name" x="477" y="61.6" fill="#666" font-size="10.5pt" stroke="none" >
+                              detail
+                           </text>
+                           <line id="annotation_spec:0:1:0:0:3:0:1:bline" x1="465" x2="471" y1="83" y2="83" >
+                           </line>
+                           <rect id="annotation_spec:0:1:0:0:3:0:1:box" x="471" y="68" width="110" height="30" fill="#fd8" >
+                           </rect>
+                           <text id="annotation_spec:0:1:0:0:3:0:1:text" x="479" y="88.3" stroke="none" >
+                              detail_spec
+                           </text>
+                           <line id="annotation_spec:0:1:0:0:3:0:1:eline" x1="587" x2="581" y1="83" y2="83" >
+                           </line>
+                        </g>
+                     </g>
+                  </g>
+               </g>
+               <path id="annotation_spec:0:1:0:path1" fill="none" d="M 88 83 q 12 0 12 12 v 66 q 0 12 12 12 m 241 0 h 270 q 12 0 12 -12 v -66 q 0 -12 12 -12 " >
+               </path>
+               <g id="annotation_spec:0:1:0:1" >
+                  <g id="annotation_spec:0:1:0:1:0" >
+                     <text id="annotation_spec:0:1:0:1:0:name" x="124" y="151.6" fill="#666" font-size="10.5pt" stroke="none" >
+                        name
+                     </text>
+                     <line id="annotation_spec:0:1:0:1:0:bline" x1="112" x2="118" y1="173" y2="173" >
+                     </line>
+                     <polygon id="annotation_spec:0:1:0:1:0:shape" fill="#fd8" points="118,173 122,158 184,158 188,173 184,188 122,188 " >
+                     </polygon>
+                     <text id="annotation_spec:0:1:0:1:0:text" x="126" y="179" stroke="none" >
+                        IDENT
+                     </text>
+                     <line id="annotation_spec:0:1:0:1:0:eline" x1="194" x2="188" y1="173" y2="173" >
+                     </line>
+                  </g>
+                  <g id="annotation_spec:0:1:0:1:1" >
+                     <line id="annotation_spec:0:1:0:1:1:bline" x1="194" x2="200" y1="173" y2="173" >
+                     </line>
+                     <rect id="annotation_spec:0:1:0:1:1:box" x="200" y="158" width="25" height="30" fill="#fa4" rx="8" ry="8" >
+                     </rect>
+                     <text id="annotation_spec:0:1:0:1:1:text" x="208" y="178.6" stroke="none" >
+                        ::
+                     </text>
+                     <line id="annotation_spec:0:1:0:1:1:eline" x1="231" x2="225" y1="173" y2="173" >
+                     </line>
+                  </g>
+                  <g id="annotation_spec:0:1:0:1:2" >
+                     <text id="annotation_spec:0:1:0:1:2:name" x="243" y="151.6" fill="#666" font-size="10.5pt" stroke="none" >
+                        detail
+                     </text>
+                     <line id="annotation_spec:0:1:0:1:2:bline" x1="231" x2="237" y1="173" y2="173" >
+                     </line>
+                     <rect id="annotation_spec:0:1:0:1:2:box" x="237" y="158" width="110" height="30" fill="#fd8" >
+                     </rect>
+                     <text id="annotation_spec:0:1:0:1:2:text" x="245" y="178.3" stroke="none" >
+                        detail_spec
+                     </text>
+                     <line id="annotation_spec:0:1:0:1:2:eline" x1="353" x2="347" y1="173" y2="173" >
+                     </line>
+                  </g>
+               </g>
+            </g>
+            <line id="annotation_spec:0:1:eline" x1="659" x2="647" y1="83" y2="83" >
+            </line>
+         </g>
+      </g>
+   </g>
+</svg>

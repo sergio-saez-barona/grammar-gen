@@ -1,0 +1,67 @@
+
+<svg id="cdml_spec" viewBox="0 0 455 188" width="455" height="188" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+   <g id="rule:cdml_spec" style="font-family: FreeSans, Sans-serif;" font-size="14pt" stroke="black" stroke-width="1px" stroke-linecap="round" stroke-dasharray="none" >
+      <polygon id="cdml_spec:barrow" fill="black" points="0,63 8,67 8,63 16,67 8,71 8,67 0,71 " >
+      </polygon>
+      <polygon id="cdml_spec:earrow" fill="black" points="439,63 447,67 455,63 455,71 447,67 439,71 " >
+      </polygon>
+      <g id="cdml_spec:0" >
+         <g id="cdml_spec:0:0" >
+            <path id="cdml_spec:0:0:upath" fill="none" d="M 16 67 h 36 m 204 0 h 48 M 52 67 q -12 0 -12 -12 v -23 q 0 -12 12 -12 h 204 q 12 0 12 12 v 23 q 0 12 -12 12 " >
+            </path>
+            <polygon id="cdml_spec:0:0:backarrow" fill="black" points="154,16 146,20 154,24 " >
+            </polygon>
+            <path id="cdml_spec:0:0:lpath" fill="none" d="M 16 67 q 12 0 12 12 v 69 q 0 12 12 12 h 228 q 12 0 12 -12 v -69 q 0 -12 12 -12 " >
+            </path>
+            <g id="cdml_spec:0:0:0" >
+               <path id="cdml_spec:0:0:0:path0" fill="none" d="M 52 67 h 24 m 128 0 h 52 " >
+               </path>
+               <g id="cdml_spec:0:0:0:0" >
+                  <text id="cdml_spec:0:0:0:0:name" x="88" y="45.6" fill="#666" font-size="10.5pt" stroke="none" >
+                     import
+                  </text>
+                  <line id="cdml_spec:0:0:0:0:bline" x1="76" x2="82" y1="67" y2="67" >
+                  </line>
+                  <rect id="cdml_spec:0:0:0:0:box" x="82" y="52" width="116" height="30" fill="#fd8" >
+                  </rect>
+                  <text id="cdml_spec:0:0:0:0:text" x="90" y="72.3" stroke="none" >
+                     import_spec
+                  </text>
+                  <line id="cdml_spec:0:0:0:0:eline" x1="204" x2="198" y1="67" y2="67" >
+                  </line>
+               </g>
+               <path id="cdml_spec:0:0:0:path1" fill="none" d="M 52 67 q 12 0 12 12 v 38 q 0 12 12 12 m 156 0 h 0 q 12 0 12 -12 v -38 q 0 -12 12 -12 " >
+               </path>
+               <g id="cdml_spec:0:0:0:1" >
+                  <text id="cdml_spec:0:0:0:1:name" x="88" y="107.6" fill="#666" font-size="10.5pt" stroke="none" >
+                     extension
+                  </text>
+                  <line id="cdml_spec:0:0:0:1:bline" x1="76" x2="82" y1="129" y2="129" >
+                  </line>
+                  <rect id="cdml_spec:0:0:0:1:box" x="82" y="114" width="144" height="30" fill="#fd8" >
+                  </rect>
+                  <text id="cdml_spec:0:0:0:1:text" x="90" y="134.3" stroke="none" >
+                     extension_spec
+                  </text>
+                  <line id="cdml_spec:0:0:0:1:eline" x1="232" x2="226" y1="129" y2="129" >
+                  </line>
+               </g>
+            </g>
+         </g>
+         <g id="cdml_spec:0:1" >
+            <text id="cdml_spec:0:1:name" x="304" y="45.6" fill="#666" font-size="10.5pt" stroke="none" >
+               package
+            </text>
+            <line id="cdml_spec:0:1:bline" x1="292" x2="298" y1="67" y2="67" >
+            </line>
+            <rect id="cdml_spec:0:1:box" x="298" y="52" width="135" height="30" fill="#fd8" >
+            </rect>
+            <text id="cdml_spec:0:1:text" x="306" y="72.3" stroke="none" >
+               package_spec
+            </text>
+            <line id="cdml_spec:0:1:eline" x1="439" x2="433" y1="67" y2="67" >
+            </line>
+         </g>
+      </g>
+   </g>
+</svg>

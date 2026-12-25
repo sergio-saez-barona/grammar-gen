@@ -1,0 +1,63 @@
+
+<svg id="visibility_kind" viewBox="0 0 185 200" width="185" height="200" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+   <g id="rule:visibility_kind" style="font-family: FreeSans, Sans-serif;" font-size="14pt" stroke="black" stroke-width="1px" stroke-linecap="round" stroke-dasharray="none" >
+      <polygon id="visibility_kind:barrow" fill="black" points="0,27 8,31 8,27 16,31 8,35 8,31 0,35 " >
+      </polygon>
+      <polygon id="visibility_kind:earrow" fill="black" points="169,27 177,31 185,27 185,35 177,31 169,35 " >
+      </polygon>
+      <g id="visibility_kind:0" >
+         <path id="visibility_kind:0:path0" fill="none" d="M 16 31 h 24 m 87 0 h 42 " >
+         </path>
+         <g id="visibility_kind:0:0" >
+            <line id="visibility_kind:0:0:bline" x1="40" x2="46" y1="31" y2="31" >
+            </line>
+            <rect id="visibility_kind:0:0:box" x="46" y="16" width="75" height="30" fill="#fa4" rx="8" ry="8" >
+            </rect>
+            <text id="visibility_kind:0:0:text" x="54" y="36.6" stroke="none" >
+               internal
+            </text>
+            <line id="visibility_kind:0:0:eline" x1="127" x2="121" y1="31" y2="31" >
+            </line>
+         </g>
+         <path id="visibility_kind:0:path1" fill="none" d="M 16 31 q 12 0 12 12 v 22 q 0 12 12 12 m 76 0 h 29 q 12 0 12 -12 v -22 q 0 -12 12 -12 " >
+         </path>
+         <g id="visibility_kind:0:1" >
+            <line id="visibility_kind:0:1:bline" x1="40" x2="46" y1="77" y2="77" >
+            </line>
+            <rect id="visibility_kind:0:1:box" x="46" y="62" width="64" height="30" fill="#fa4" rx="8" ry="8" >
+            </rect>
+            <text id="visibility_kind:0:1:text" x="54" y="82.6" stroke="none" >
+               public
+            </text>
+            <line id="visibility_kind:0:1:eline" x1="116" x2="110" y1="77" y2="77" >
+            </line>
+         </g>
+         <path id="visibility_kind:0:path2" fill="none" d="M 28 65 v 46 q 0 12 12 12 m 105 0 h 0 q 12 0 12 -12 v -46 " >
+         </path>
+         <g id="visibility_kind:0:2" >
+            <line id="visibility_kind:0:2:bline" x1="40" x2="46" y1="123" y2="123" >
+            </line>
+            <rect id="visibility_kind:0:2:box" x="46" y="108" width="93" height="30" fill="#fa4" rx="8" ry="8" >
+            </rect>
+            <text id="visibility_kind:0:2:text" x="54" y="128.6" stroke="none" >
+               protected
+            </text>
+            <line id="visibility_kind:0:2:eline" x1="145" x2="139" y1="123" y2="123" >
+            </line>
+         </g>
+         <path id="visibility_kind:0:path3" fill="none" d="M 28 111 v 46 q 0 12 12 12 m 83 0 h 22 q 12 0 12 -12 v -46 " >
+         </path>
+         <g id="visibility_kind:0:3" >
+            <line id="visibility_kind:0:3:bline" x1="40" x2="46" y1="169" y2="169" >
+            </line>
+            <rect id="visibility_kind:0:3:box" x="46" y="154" width="71" height="30" fill="#fa4" rx="8" ry="8" >
+            </rect>
+            <text id="visibility_kind:0:3:text" x="54" y="174.6" stroke="none" >
+               private
+            </text>
+            <line id="visibility_kind:0:3:eline" x1="123" x2="117" y1="169" y2="169" >
+            </line>
+         </g>
+      </g>
+   </g>
+</svg>

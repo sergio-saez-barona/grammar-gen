@@ -1,0 +1,76 @@
+
+<svg id="attribute_flags" viewBox="0 0 578 184" width="578" height="184" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+   <g id="rule:attribute_flags" style="font-family: FreeSans, Sans-serif;" font-size="14pt" stroke="black" stroke-width="1px" stroke-linecap="round" stroke-dasharray="none" >
+      <polygon id="attribute_flags:barrow" fill="black" points="0,59 8,63 8,59 16,63 8,67 8,63 0,67 " >
+      </polygon>
+      <polygon id="attribute_flags:earrow" fill="black" points="562,59 570,63 578,59 578,67 570,63 562,67 " >
+      </polygon>
+      <g id="attribute_flags:0" >
+         <g id="attribute_flags:0:0" >
+            <line id="attribute_flags:0:0:bline" x1="16" x2="22" y1="63" y2="63" >
+            </line>
+            <rect id="attribute_flags:0:0:box" x="22" y="48" width="28" height="30" fill="#fa4" rx="8" ry="8" >
+            </rect>
+            <text id="attribute_flags:0:0:text" x="30" y="68.6" stroke="none" >
+               is
+            </text>
+            <line id="attribute_flags:0:0:eline" x1="56" x2="50" y1="63" y2="63" >
+            </line>
+         </g>
+         <g id="attribute_flags:0:1" >
+            <line id="attribute_flags:0:1:bline" x1="56" x2="68" y1="63" y2="63" >
+            </line>
+            <g id="attribute_flags:0:1:0" >
+               <path id="attribute_flags:0:1:0:path0" fill="none" d="M 68 63 h 24 m 434 0 h 24 " >
+               </path>
+               <g id="attribute_flags:0:1:0:0" >
+                  <g id="attribute_flags:0:1:0:0:0" >
+                     <text id="attribute_flags:0:1:0:0:0:name" x="104" y="41.6" fill="#666" font-size="10.5pt" stroke="none" >
+                        visibility
+                     </text>
+                     <line id="attribute_flags:0:1:0:0:0:bline" x1="92" x2="98" y1="63" y2="63" >
+                     </line>
+                     <rect id="attribute_flags:0:1:0:0:0:box" x="98" y="48" width="124" height="30" fill="#fd8" >
+                     </rect>
+                     <text id="attribute_flags:0:1:0:0:0:text" x="106" y="68.3" stroke="none" >
+                        visibility_kind
+                     </text>
+                     <line id="attribute_flags:0:1:0:0:0:eline" x1="228" x2="222" y1="63" y2="63" >
+                     </line>
+                  </g>
+                  <g id="attribute_flags:0:1:0:0:1" >
+                     <path id="attribute_flags:0:1:0:0:1:path" fill="none" d="M 228 63 h 24 m 250 0 h 24 M 228 63 q 12 0 12 12 v 7 q 0 12 12 12 h 250 q 12 0 12 -12 v -7 q 0 -12 12 -12 " >
+                     </path>
+                     <g id="attribute_flags:0:1:0:0:1:0" >
+                        <line id="attribute_flags:0:1:0:0:1:0:bline" x1="252" x2="258" y1="63" y2="63" >
+                        </line>
+                        <rect id="attribute_flags:0:1:0:0:1:0:box" x="258" y="48" width="238" height="30" fill="#fd8" >
+                        </rect>
+                        <text id="attribute_flags:0:1:0:0:1:0:text" x="266" y="68.3" stroke="none" >
+                           structural_element_options
+                        </text>
+                        <line id="attribute_flags:0:1:0:0:1:0:eline" x1="502" x2="496" y1="63" y2="63" >
+                        </line>
+                     </g>
+                  </g>
+               </g>
+               <path id="attribute_flags:0:1:0:path1" fill="none" d="M 68 63 q 12 0 12 12 v 50 q 0 12 12 12 m 250 0 h 184 q 12 0 12 -12 v -50 q 0 -12 12 -12 " >
+               </path>
+               <g id="attribute_flags:0:1:0:1" >
+                  <line id="attribute_flags:0:1:0:1:bline" x1="92" x2="98" y1="137" y2="137" >
+                  </line>
+                  <rect id="attribute_flags:0:1:0:1:box" x="98" y="122" width="238" height="30" fill="#fd8" >
+                  </rect>
+                  <text id="attribute_flags:0:1:0:1:text" x="106" y="142.3" stroke="none" >
+                     structural_element_options
+                  </text>
+                  <line id="attribute_flags:0:1:0:1:eline" x1="342" x2="336" y1="137" y2="137" >
+                  </line>
+               </g>
+            </g>
+            <line id="attribute_flags:0:1:eline" x1="562" x2="550" y1="63" y2="63" >
+            </line>
+         </g>
+      </g>
+   </g>
+</svg>

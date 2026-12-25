@@ -1,0 +1,71 @@
+
+<svg id="native_representation_dependencies" viewBox="0 0 425 126" width="425" height="126" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+   <g id="rule:native_representation_dependencies" style="font-family: FreeSans, Sans-serif;" font-size="14pt" stroke="black" stroke-width="1px" stroke-linecap="round" stroke-dasharray="none" >
+      <polygon id="native_representation_dependencies:barrow" fill="black" points="0,63 8,67 8,63 16,67 8,71 8,67 0,71 " >
+      </polygon>
+      <polygon id="native_representation_dependencies:earrow" fill="black" points="409,63 417,67 425,63 425,71 417,67 409,71 " >
+      </polygon>
+      <g id="native_representation_dependencies:0" >
+         <g id="native_representation_dependencies:0:0" >
+            <line id="native_representation_dependencies:0:0:bline" x1="16" x2="22" y1="67" y2="67" >
+            </line>
+            <rect id="native_representation_dependencies:0:0:box" x="22" y="52" width="81" height="30" fill="#fa4" rx="8" ry="8" >
+            </rect>
+            <text id="native_representation_dependencies:0:0:text" x="30" y="72.6" stroke="none" >
+               requires
+            </text>
+            <line id="native_representation_dependencies:0:0:eline" x1="109" x2="103" y1="67" y2="67" >
+            </line>
+         </g>
+         <g id="native_representation_dependencies:0:1" >
+            <text id="native_representation_dependencies:0:1:name" x="121" y="45.6" fill="#666" font-size="10.5pt" stroke="none" >
+               required_url
+            </text>
+            <line id="native_representation_dependencies:0:1:bline" x1="109" x2="115" y1="67" y2="67" >
+            </line>
+            <polygon id="native_representation_dependencies:0:1:shape" fill="#fd8" points="115,67 119,52 197,52 201,67 197,82 119,82 " >
+            </polygon>
+            <text id="native_representation_dependencies:0:1:text" x="123" y="73" stroke="none" >
+               STRING
+            </text>
+            <line id="native_representation_dependencies:0:1:eline" x1="207" x2="201" y1="67" y2="67" >
+            </line>
+         </g>
+         <g id="native_representation_dependencies:0:2" >
+            <path id="native_representation_dependencies:0:2:upath" fill="none" d="M 207 67 h 36 m 130 0 h 48 M 243 67 q -12 0 -12 -12 v -23 q 0 -12 12 -12 h 130 q 12 0 12 12 v 23 q 0 12 -12 12 " >
+            </path>
+            <polygon id="native_representation_dependencies:0:2:backarrow" fill="black" points="308,16 300,20 308,24 " >
+            </polygon>
+            <path id="native_representation_dependencies:0:2:lpath" fill="none" d="M 207 67 q 12 0 12 12 v 7 q 0 12 12 12 h 154 q 12 0 12 -12 v -7 q 0 -12 12 -12 " >
+            </path>
+            <g id="native_representation_dependencies:0:2:0" >
+               <g id="native_representation_dependencies:0:2:0:0" >
+                  <line id="native_representation_dependencies:0:2:0:0:bline" x1="243" x2="249" y1="67" y2="67" >
+                  </line>
+                  <rect id="native_representation_dependencies:0:2:0:0:box" x="249" y="52" width="20" height="30" fill="#fa4" rx="8" ry="8" >
+                  </rect>
+                  <text id="native_representation_dependencies:0:2:0:0:text" x="257" y="72.6" stroke="none" >
+                     ,
+                  </text>
+                  <line id="native_representation_dependencies:0:2:0:0:eline" x1="275" x2="269" y1="67" y2="67" >
+                  </line>
+               </g>
+               <g id="native_representation_dependencies:0:2:0:1" >
+                  <text id="native_representation_dependencies:0:2:0:1:name" x="287" y="45.6" fill="#666" font-size="10.5pt" stroke="none" >
+                     required_url
+                  </text>
+                  <line id="native_representation_dependencies:0:2:0:1:bline" x1="275" x2="281" y1="67" y2="67" >
+                  </line>
+                  <polygon id="native_representation_dependencies:0:2:0:1:shape" fill="#fd8" points="281,67 285,52 363,52 367,67 363,82 285,82 " >
+                  </polygon>
+                  <text id="native_representation_dependencies:0:2:0:1:text" x="289" y="73" stroke="none" >
+                     STRING
+                  </text>
+                  <line id="native_representation_dependencies:0:2:0:1:eline" x1="373" x2="367" y1="67" y2="67" >
+                  </line>
+               </g>
+            </g>
+         </g>
+      </g>
+   </g>
+</svg>

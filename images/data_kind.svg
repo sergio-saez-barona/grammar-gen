@@ -1,0 +1,37 @@
+
+<svg id="data_kind" viewBox="0 0 125 108" width="125" height="108" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+   <g id="rule:data_kind" style="font-family: FreeSans, Sans-serif;" font-size="14pt" stroke="black" stroke-width="1px" stroke-linecap="round" stroke-dasharray="none" >
+      <polygon id="data_kind:barrow" fill="black" points="0,27 8,31 8,27 16,31 8,35 8,31 0,35 " >
+      </polygon>
+      <polygon id="data_kind:earrow" fill="black" points="109,27 117,31 125,27 125,35 117,31 109,35 " >
+      </polygon>
+      <g id="data_kind:0" >
+         <path id="data_kind:0:path0" fill="none" d="M 16 31 h 24 m 32 0 h 37 " >
+         </path>
+         <g id="data_kind:0:0" >
+            <line id="data_kind:0:0:bline" x1="40" x2="46" y1="31" y2="31" >
+            </line>
+            <rect id="data_kind:0:0:box" x="46" y="16" width="20" height="30" fill="#fa4" rx="8" ry="8" >
+            </rect>
+            <text id="data_kind:0:0:text" x="54" y="36.6" stroke="none" >
+               :
+            </text>
+            <line id="data_kind:0:0:eline" x1="72" x2="66" y1="31" y2="31" >
+            </line>
+         </g>
+         <path id="data_kind:0:path1" fill="none" d="M 16 31 q 12 0 12 12 v 22 q 0 12 12 12 m 45 0 h 0 q 12 0 12 -12 v -22 q 0 -12 12 -12 " >
+         </path>
+         <g id="data_kind:0:1" >
+            <line id="data_kind:0:1:bline" x1="40" x2="46" y1="77" y2="77" >
+            </line>
+            <rect id="data_kind:0:1:box" x="46" y="62" width="33" height="30" fill="#fa4" rx="8" ry="8" >
+            </rect>
+            <text id="data_kind:0:1:text" x="54" y="82.6" stroke="none" >
+               -&gt;
+            </text>
+            <line id="data_kind:0:1:eline" x1="85" x2="79" y1="77" y2="77" >
+            </line>
+         </g>
+      </g>
+   </g>
+</svg>

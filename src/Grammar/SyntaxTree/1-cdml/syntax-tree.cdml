@@ -1,0 +1,109 @@
+package Ssaezba.Grammar.Grammar.SyntaxTree is transient {
+    class SyntaxTree {
+        rules => SyntaxRule { name };
+        nodes => SyntaxTreeNode { nodeId };
+        nextItems => NextItem { nodeId };
+        getItemSyntax (in nodeId : EString) -> SyntaxItem ?;
+        getNextSyntax (in nodeId : EString) -> SyntaxItem ?;
+    }
+    class SyntaxRule {
+        name : EString;
+        nodeId : EString;
+        syntax => SyntaxItem ?;
+        pending : EBoolean is derived readonly
+            with eData::get = "is";
+        createRule (in name : EString, in nodeId : EString, in syntax -> SyntaxItem ?) -> SyntaxRule is static;
+    }
+    class SyntaxTreeNode {
+        nodeId : EString;
+        syntax => SyntaxItem ?;
+        createNode (in nodeId : EString, in syntax -> SyntaxItem) -> SyntaxTreeNode is static;
+    }
+    class NextItem {
+        nodeId : EString;
+        references => NodeReference { nodeId };
+        aliases => NodeReference { nodeId };
+        createNext (in nodeId : EString) -> NextItem is static;
+        mergeNextItem (in parentItem -> NextItem);
+        addReference (in nodeId : EString);
+        addAlias (in nodeId : EString);
+    }
+    class NodeReference {
+        nodeId : EString;
+    }
+
+    ////////////////////////////////////////////
+    // Syntax Item
+    ////////////////////////////////////////////
+    class SyntaxItem {
+        typeItems => TypeItem { typeKey };
+        firstType -> TypeItem is derived readonly;
+        multipleTypes : EBoolean is derived readonly
+            with eData::get = "has";
+        empty : EBoolean
+            with eData::get = "has";
+        identifiers : EBoolean is derived readonly
+            with eData::get = "has";
+        addToken (in type : TokenType, in value : EString, in nodeId : EString);
+        mergeSyntaxItem (in item -> SyntaxItem, in ownerId : EString);
+        resolveIdentifiers ();
+        getConflictingNodes (in type : TokenType, in value : EString, in nodeId : EString) -> NodeItem [];
+    }
+    enum TokenType {
+        Identifier as "identifier",
+        Keyword as "keyword",
+        Symbol as "symbol",
+        Token as "token",
+        EOF as "EOF"
+    }
+    class TypeItem {
+        type : TokenType;
+        // Key of the type in the maps (the value of the TokenType literal as a string)
+        typeKey : EString is derived readonly;
+        valueItems => ValueItem { value };
+        firstValue -> ValueItem is derived readonly;
+        multipleValues : EBoolean is derived readonly
+            with eData::get = "has";
+        createType (in type : TokenType) -> TypeItem is static;
+        addValue (in value : EString, in nodeId : EString, in ownerId : EString);
+        mergeTypeItem (in typeItem -> TypeItem, in ownerId : EString);
+    }
+    class ValueItem {
+        value : EString;
+        nodeItems => NodeItem { nodeId };
+        // Nodes of the next elements that conflict with this one
+        conflictingNodes => NodeItem { nodeId };
+        // Node owners mainly used for choices
+        nodeOwners => NodeOwner { ownerId };
+        firstNode -> NodeItem is derived readonly;
+        multipleNodes : EBoolean is derived readonly
+            with eData::get = "has";
+        firstOwner -> NodeOwner is derived readonly;
+        multipleOwners : EBoolean is derived readonly
+            with eData::get = "has";
+        conflict : EBoolean is derived readonly
+            with eData::get = "has";
+        createValue (in value : EString) -> ValueItem is static;
+        addNode (in nodeId : EString);
+        mergeValueItem (in valueItem -> ValueItem, in ownerId : EString);
+        resolveConflictingNodes (in depth : EInt);
+    }
+    class NodeOwner {
+        ownerId : EString;
+        nodes -> NodeItem [];
+        createOwner (in ownerId : EString) -> NodeOwner is static;
+    }
+    class NodeItem {
+        nodeId : EString;
+        // Syntax is only used in the conflicting nodes
+        syntax => SyntaxItem ?;
+        createNode (in nodeId : EString) -> NodeItem is static;
+    }
+    // DEPRECATED
+    class SyntaxToken {
+        type : TokenType;
+        value : EString ?;
+        nodeId : EString ?;
+        createToken (in type : TokenType, in value : EString, in nodeId : EString) -> SyntaxToken is static;
+    }
+}

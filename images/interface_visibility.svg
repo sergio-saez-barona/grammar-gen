@@ -1,0 +1,41 @@
+
+<svg id="interface_visibility" viewBox="0 0 233 136" width="233" height="136" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+   <g id="rule:interface_visibility" style="font-family: FreeSans, Sans-serif;" font-size="14pt" stroke="black" stroke-width="1px" stroke-linecap="round" stroke-dasharray="none" >
+      <polygon id="interface_visibility:barrow" fill="black" points="0,27 8,31 8,27 16,31 8,35 8,31 0,35 " >
+      </polygon>
+      <polygon id="interface_visibility:earrow" fill="black" points="217,27 225,31 233,27 233,35 225,31 217,35 " >
+      </polygon>
+      <g id="interface_visibility:0" >
+         <path id="interface_visibility:0:path" fill="none" d="M 16 31 h 24 m 153 0 h 24 M 16 31 q 12 0 12 12 v 53 q 0 12 12 12 h 153 q 12 0 12 -12 v -53 q 0 -12 12 -12 " >
+         </path>
+         <g id="interface_visibility:0:0" >
+            <path id="interface_visibility:0:0:path0" fill="none" d="M 40 31 h 24 m 76 0 h 53 " >
+            </path>
+            <g id="interface_visibility:0:0:0" >
+               <line id="interface_visibility:0:0:0:bline" x1="64" x2="70" y1="31" y2="31" >
+               </line>
+               <rect id="interface_visibility:0:0:0:box" x="70" y="16" width="64" height="30" fill="#fa4" rx="8" ry="8" >
+               </rect>
+               <text id="interface_visibility:0:0:0:text" x="78" y="36.6" stroke="none" >
+                  public
+               </text>
+               <line id="interface_visibility:0:0:0:eline" x1="140" x2="134" y1="31" y2="31" >
+               </line>
+            </g>
+            <path id="interface_visibility:0:0:path1" fill="none" d="M 40 31 q 12 0 12 12 v 22 q 0 12 12 12 m 105 0 h 0 q 12 0 12 -12 v -22 q 0 -12 12 -12 " >
+            </path>
+            <g id="interface_visibility:0:0:1" >
+               <line id="interface_visibility:0:0:1:bline" x1="64" x2="70" y1="77" y2="77" >
+               </line>
+               <rect id="interface_visibility:0:0:1:box" x="70" y="62" width="93" height="30" fill="#fa4" rx="8" ry="8" >
+               </rect>
+               <text id="interface_visibility:0:0:1:text" x="78" y="82.6" stroke="none" >
+                  protected
+               </text>
+               <line id="interface_visibility:0:0:1:eline" x1="169" x2="163" y1="77" y2="77" >
+               </line>
+            </g>
+         </g>
+      </g>
+   </g>
+</svg>

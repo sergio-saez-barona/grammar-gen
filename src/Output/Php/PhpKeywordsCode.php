@@ -38,7 +38,8 @@ class PhpKeywordsCode extends PhpClassCode
     private function addKeywords(): void
     {
         $keywords_l = $this->grammar->getKeywords();
-        asort($keywords_l);
+        // Sorted by location (asort compared the objects; ECore objects start with a random eId)
+        self::sortByLocation($keywords_l);
 
         $code = $this->body->at("constants");
 

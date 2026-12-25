@@ -1,0 +1,70 @@
+import "parser-support.cdml" as Input;
+
+package Ssaezba.Grammar.Model {
+    // Root node
+    class Grammar {
+        rules => Rule { name };
+        tokenDefinitions => TokenDefinition { name };
+        symbols => Symbol { value };
+        keywords => Keyword { value };
+        nodes -> SyntaxNode { nodeId };
+    }
+
+    // Intermediate nodes
+    class Rule extends SyntaxElement {
+        varname : EString ?;
+        type : EString ?;
+        reference : EBoolean = false
+            with eData::get = "is";
+        implicit : EBoolean = false
+            with eData::get = "is";
+        volatile : EBoolean = false
+            with eData::get = "is";
+        alias : EString;
+        default : EString;
+        child => SyntaxNode ?;
+    }
+    class Sequence extends MultipleBlock;
+    class Choice extends MultipleBlock;
+    class Group extends SingleBlock;
+    class Repeat extends SingleBlock {
+        min : EInt = 0;
+    }
+    class Option extends SingleBlock;
+
+    // Final nodes
+    class Keyword extends Terminal;
+    class Symbol extends Terminal;
+    class Terminal extends SyntaxItem;
+    class Token extends SyntaxItem;
+    class Identifier extends SyntaxItem;
+
+    // Token definitions
+    class TokenDefinition extends SyntaxElement {
+        value : EString;
+        modifier : EString;
+    }
+
+    // Common types
+    class MultipleBlock extends SyntaxNode is abstract {
+        children => parent : SyntaxNode [];
+    }
+    class SingleBlock extends SyntaxNode is abstract {
+        child => parent : SyntaxNode ?;
+    }
+    class SyntaxItem extends SyntaxNode is abstract {
+        value : EString;
+    }
+
+    // Base node
+    class SyntaxNode extends SyntaxElement is abstract {
+        multiple : EBoolean = false
+            with eData::get = "is";
+        check : EString ?;
+        parent -> SyntaxNode ?;
+    }
+    class SyntaxElement extends Input::ParserNode is abstract {
+        nodeId : EString;
+        name : EString ?;
+    }
+}

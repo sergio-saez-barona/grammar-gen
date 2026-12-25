@@ -21,6 +21,10 @@
     {
       "type": "vcs",
       "url": "git@github.com:sergio-saez-barona/php-fast-code.git"
+    },
+    {
+      "type": "vcs",
+      "url": "git@github.com:sergio-saez-barona/datamodel-core.git"
     }
   ],
   "autoload": {

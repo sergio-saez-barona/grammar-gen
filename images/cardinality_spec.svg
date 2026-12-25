@@ -1,0 +1,43 @@
+
+<svg id="cardinality_spec" viewBox="0 0 220 140" width="220" height="140" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+   <g id="rule:cardinality_spec" style="font-family: FreeSans, Sans-serif;" font-size="14pt" stroke="black" stroke-width="1px" stroke-linecap="round" stroke-dasharray="none" >
+      <polygon id="cardinality_spec:barrow" fill="black" points="0,43 8,47 8,43 16,47 8,51 8,47 0,51 " >
+      </polygon>
+      <polygon id="cardinality_spec:earrow" fill="black" points="204,43 212,47 220,43 220,51 212,47 204,51 " >
+      </polygon>
+      <g id="cardinality_spec:0" >
+         <path id="cardinality_spec:0:path0" fill="none" d="M 16 47 h 24 m 126 0 h 38 " >
+         </path>
+         <g id="cardinality_spec:0:0" >
+            <text id="cardinality_spec:0:0:name" x="52" y="25.6" fill="#666" font-size="10.5pt" stroke="none" >
+               element_cardinality
+            </text>
+            <line id="cardinality_spec:0:0:bline" x1="40" x2="46" y1="47" y2="47" >
+            </line>
+            <rect id="cardinality_spec:0:0:box" x="46" y="32" width="114" height="30" fill="#fd8" >
+            </rect>
+            <text id="cardinality_spec:0:0:text" x="54" y="52.3" stroke="none" >
+               single_spec
+            </text>
+            <line id="cardinality_spec:0:0:eline" x1="166" x2="160" y1="47" y2="47" >
+            </line>
+         </g>
+         <path id="cardinality_spec:0:path1" fill="none" d="M 16 47 q 12 0 12 12 v 38 q 0 12 12 12 m 140 0 h 0 q 12 0 12 -12 v -38 q 0 -12 12 -12 " >
+         </path>
+         <g id="cardinality_spec:0:1" >
+            <text id="cardinality_spec:0:1:name" x="52" y="87.6" fill="#666" font-size="10.5pt" stroke="none" >
+               element_cardinality
+            </text>
+            <line id="cardinality_spec:0:1:bline" x1="40" x2="46" y1="109" y2="109" >
+            </line>
+            <rect id="cardinality_spec:0:1:box" x="46" y="94" width="128" height="30" fill="#fd8" >
+            </rect>
+            <text id="cardinality_spec:0:1:text" x="54" y="114.3" stroke="none" >
+               multiple_spec
+            </text>
+            <line id="cardinality_spec:0:1:eline" x1="180" x2="174" y1="109" y2="109" >
+            </line>
+         </g>
+      </g>
+   </g>
+</svg>

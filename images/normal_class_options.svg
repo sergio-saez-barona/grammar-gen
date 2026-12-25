@@ -1,0 +1,85 @@
+
+<svg id="normal_class_options" viewBox="0 0 361 262" width="361" height="262" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+   <g id="rule:normal_class_options" style="font-family: FreeSans, Sans-serif;" font-size="14pt" stroke="black" stroke-width="1px" stroke-linecap="round" stroke-dasharray="none" >
+      <polygon id="normal_class_options:barrow" fill="black" points="0,59 8,63 8,59 16,63 8,67 8,63 0,67 " >
+      </polygon>
+      <polygon id="normal_class_options:earrow" fill="black" points="345,59 353,63 361,59 361,67 353,63 345,67 " >
+      </polygon>
+      <g id="normal_class_options:0" >
+         <line id="normal_class_options:0:bline" x1="16" x2="28" y1="63" y2="63" >
+         </line>
+         <g id="normal_class_options:0:0" >
+            <path id="normal_class_options:0:0:path0" fill="none" d="M 28 63 h 24 m 257 0 h 24 " >
+            </path>
+            <g id="normal_class_options:0:0:0" >
+               <g id="normal_class_options:0:0:0:0" >
+                  <text id="normal_class_options:0:0:0:0:name" x="64" y="41.6" fill="#666" font-size="10.5pt" stroke="none" >
+                     final
+                  </text>
+                  <line id="normal_class_options:0:0:0:0:bline" x1="52" x2="58" y1="63" y2="63" >
+                  </line>
+                  <rect id="normal_class_options:0:0:0:0:box" x="58" y="48" width="72" height="30" fill="#fd8" >
+                  </rect>
+                  <text id="normal_class_options:0:0:0:0:text" x="66" y="68.3" stroke="none" >
+                     is_final
+                  </text>
+                  <line id="normal_class_options:0:0:0:0:eline" x1="136" x2="130" y1="63" y2="63" >
+                  </line>
+               </g>
+               <g id="normal_class_options:0:0:0:1" >
+                  <path id="normal_class_options:0:0:0:1:path" fill="none" d="M 136 63 h 24 m 125 0 h 24 M 136 63 q 12 0 12 12 v 7 q 0 12 12 12 h 125 q 12 0 12 -12 v -7 q 0 -12 12 -12 " >
+                  </path>
+                  <g id="normal_class_options:0:0:0:1:0" >
+                     <text id="normal_class_options:0:0:0:1:0:name" x="172" y="41.6" fill="#666" font-size="10.5pt" stroke="none" >
+                        singleton
+                     </text>
+                     <line id="normal_class_options:0:0:0:1:0:bline" x1="160" x2="166" y1="63" y2="63" >
+                     </line>
+                     <rect id="normal_class_options:0:0:0:1:0:box" x="166" y="48" width="113" height="30" fill="#fd8" >
+                     </rect>
+                     <text id="normal_class_options:0:0:0:1:0:text" x="174" y="68.3" stroke="none" >
+                        is_singleton
+                     </text>
+                     <line id="normal_class_options:0:0:0:1:0:eline" x1="285" x2="279" y1="63" y2="63" >
+                     </line>
+                  </g>
+               </g>
+            </g>
+            <path id="normal_class_options:0:0:path1" fill="none" d="M 28 63 q 12 0 12 12 v 66 q 0 12 12 12 m 116 0 h 141 q 12 0 12 -12 v -66 q 0 -12 12 -12 " >
+            </path>
+            <g id="normal_class_options:0:0:1" >
+               <text id="normal_class_options:0:0:1:name" x="64" y="131.6" fill="#666" font-size="10.5pt" stroke="none" >
+                  abstract
+               </text>
+               <line id="normal_class_options:0:0:1:bline" x1="52" x2="58" y1="153" y2="153" >
+               </line>
+               <rect id="normal_class_options:0:0:1:box" x="58" y="138" width="104" height="30" fill="#fd8" >
+               </rect>
+               <text id="normal_class_options:0:0:1:text" x="66" y="158.3" stroke="none" >
+                  is_abstract
+               </text>
+               <line id="normal_class_options:0:0:1:eline" x1="168" x2="162" y1="153" y2="153" >
+               </line>
+            </g>
+            <path id="normal_class_options:0:0:path2" fill="none" d="M 40 141 v 62 q 0 12 12 12 m 125 0 h 132 q 12 0 12 -12 v -62 " >
+            </path>
+            <g id="normal_class_options:0:0:2" >
+               <text id="normal_class_options:0:0:2:name" x="64" y="193.6" fill="#666" font-size="10.5pt" stroke="none" >
+                  singleton
+               </text>
+               <line id="normal_class_options:0:0:2:bline" x1="52" x2="58" y1="215" y2="215" >
+               </line>
+               <rect id="normal_class_options:0:0:2:box" x="58" y="200" width="113" height="30" fill="#fd8" >
+               </rect>
+               <text id="normal_class_options:0:0:2:text" x="66" y="220.3" stroke="none" >
+                  is_singleton
+               </text>
+               <line id="normal_class_options:0:0:2:eline" x1="177" x2="171" y1="215" y2="215" >
+               </line>
+            </g>
+         </g>
+         <line id="normal_class_options:0:eline" x1="345" x2="333" y1="63" y2="63" >
+         </line>
+      </g>
+   </g>
+</svg>

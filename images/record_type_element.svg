@@ -1,0 +1,43 @@
+
+<svg id="record_type_element" viewBox="0 0 352 140" width="352" height="140" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+   <g id="rule:record_type_element" style="font-family: FreeSans, Sans-serif;" font-size="14pt" stroke="black" stroke-width="1px" stroke-linecap="round" stroke-dasharray="none" >
+      <polygon id="record_type_element:barrow" fill="black" points="0,43 8,47 8,43 16,47 8,51 8,47 0,51 " >
+      </polygon>
+      <polygon id="record_type_element:earrow" fill="black" points="336,43 344,47 352,43 352,51 344,47 336,51 " >
+      </polygon>
+      <g id="record_type_element:0" >
+         <line id="record_type_element:0:bline" x1="16" x2="28" y1="47" y2="47" >
+         </line>
+         <g id="record_type_element:0:0" >
+            <path id="record_type_element:0:0:path0" fill="none" d="M 28 47 h 24 m 248 0 h 24 " >
+            </path>
+            <g id="record_type_element:0:0:0" >
+               <line id="record_type_element:0:0:0:bline" x1="52" x2="58" y1="47" y2="47" >
+               </line>
+               <rect id="record_type_element:0:0:0:box" x="58" y="32" width="236" height="30" fill="#fd8" >
+               </rect>
+               <text id="record_type_element:0:0:0:text" x="66" y="52.3" stroke="none" >
+                  record_type_member_decl
+               </text>
+               <line id="record_type_element:0:0:0:eline" x1="300" x2="294" y1="47" y2="47" >
+               </line>
+            </g>
+            <path id="record_type_element:0:0:path1" fill="none" d="M 28 47 q 12 0 12 12 v 22 q 0 12 12 12 m 237 0 h 11 q 12 0 12 -12 v -22 q 0 -12 12 -12 " >
+            </path>
+            <g id="record_type_element:0:0:1" >
+               <line id="record_type_element:0:0:1:bline" x1="52" x2="58" y1="93" y2="93" >
+               </line>
+               <rect id="record_type_element:0:0:1:box" x="58" y="78" width="225" height="30" fill="#fd8" >
+               </rect>
+               <text id="record_type_element:0:0:1:text" x="66" y="98.3" stroke="none" >
+                  record_type_member_init
+               </text>
+               <line id="record_type_element:0:0:1:eline" x1="289" x2="283" y1="93" y2="93" >
+               </line>
+            </g>
+         </g>
+         <line id="record_type_element:0:eline" x1="336" x2="324" y1="47" y2="47" >
+         </line>
+      </g>
+   </g>
+</svg>

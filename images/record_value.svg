@@ -1,0 +1,82 @@
+
+<svg id="record_value" viewBox="0 0 460 126" width="460" height="126" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+   <g id="rule:record_value" style="font-family: FreeSans, Sans-serif;" font-size="14pt" stroke="black" stroke-width="1px" stroke-linecap="round" stroke-dasharray="none" >
+      <polygon id="record_value:barrow" fill="black" points="0,63 8,67 8,63 16,67 8,71 8,67 0,71 " >
+      </polygon>
+      <polygon id="record_value:earrow" fill="black" points="444,63 452,67 460,63 460,71 452,67 444,71 " >
+      </polygon>
+      <g id="record_value:0" >
+         <g id="record_value:0:0" >
+            <line id="record_value:0:0:bline" x1="16" x2="22" y1="67" y2="67" >
+            </line>
+            <rect id="record_value:0:0:box" x="22" y="52" width="22" height="30" fill="#fa4" rx="8" ry="8" >
+            </rect>
+            <text id="record_value:0:0:text" x="30" y="72.6" stroke="none" >
+               {
+            </text>
+            <line id="record_value:0:0:eline" x1="50" x2="44" y1="67" y2="67" >
+            </line>
+         </g>
+         <g id="record_value:0:1" >
+            <text id="record_value:0:1:name" x="62" y="45.6" fill="#666" font-size="10.5pt" stroke="none" >
+               attribute_init
+            </text>
+            <line id="record_value:0:1:bline" x1="50" x2="56" y1="67" y2="67" >
+            </line>
+            <rect id="record_value:0:1:box" x="56" y="52" width="116" height="30" fill="#fd8" >
+            </rect>
+            <text id="record_value:0:1:text" x="64" y="72.3" stroke="none" >
+               attribute_init
+            </text>
+            <line id="record_value:0:1:eline" x1="178" x2="172" y1="67" y2="67" >
+            </line>
+         </g>
+         <g id="record_value:0:2" >
+            <path id="record_value:0:2:upath" fill="none" d="M 178 67 h 36 m 160 0 h 48 M 214 67 q -12 0 -12 -12 v -23 q 0 -12 12 -12 h 160 q 12 0 12 12 v 23 q 0 12 -12 12 " >
+            </path>
+            <polygon id="record_value:0:2:backarrow" fill="black" points="294,16 286,20 294,24 " >
+            </polygon>
+            <path id="record_value:0:2:lpath" fill="none" d="M 178 67 q 12 0 12 12 v 7 q 0 12 12 12 h 184 q 12 0 12 -12 v -7 q 0 -12 12 -12 " >
+            </path>
+            <g id="record_value:0:2:0" >
+               <g id="record_value:0:2:0:0" >
+                  <line id="record_value:0:2:0:0:bline" x1="214" x2="220" y1="67" y2="67" >
+                  </line>
+                  <rect id="record_value:0:2:0:0:box" x="220" y="52" width="20" height="30" fill="#fa4" rx="8" ry="8" >
+                  </rect>
+                  <text id="record_value:0:2:0:0:text" x="228" y="72.6" stroke="none" >
+                     ,
+                  </text>
+                  <line id="record_value:0:2:0:0:eline" x1="246" x2="240" y1="67" y2="67" >
+                  </line>
+               </g>
+               <g id="record_value:0:2:0:1" >
+                  <text id="record_value:0:2:0:1:name" x="258" y="45.6" fill="#666" font-size="10.5pt" stroke="none" >
+                     attribute_init
+                  </text>
+                  <line id="record_value:0:2:0:1:bline" x1="246" x2="252" y1="67" y2="67" >
+                  </line>
+                  <rect id="record_value:0:2:0:1:box" x="252" y="52" width="116" height="30" fill="#fd8" >
+                  </rect>
+                  <text id="record_value:0:2:0:1:text" x="260" y="72.3" stroke="none" >
+                     attribute_init
+                  </text>
+                  <line id="record_value:0:2:0:1:eline" x1="374" x2="368" y1="67" y2="67" >
+                  </line>
+               </g>
+            </g>
+         </g>
+         <g id="record_value:0:3" >
+            <line id="record_value:0:3:bline" x1="410" x2="416" y1="67" y2="67" >
+            </line>
+            <rect id="record_value:0:3:box" x="416" y="52" width="22" height="30" fill="#fa4" rx="8" ry="8" >
+            </rect>
+            <text id="record_value:0:3:text" x="424" y="72.6" stroke="none" >
+               }
+            </text>
+            <line id="record_value:0:3:eline" x1="444" x2="438" y1="67" y2="67" >
+            </line>
+         </g>
+      </g>
+   </g>
+</svg>

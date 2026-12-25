@@ -1,0 +1,56 @@
+
+<svg id="any_class_flags" viewBox="0 0 366 140" width="366" height="140" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+   <g id="rule:any_class_flags" style="font-family: FreeSans, Sans-serif;" font-size="14pt" stroke="black" stroke-width="1px" stroke-linecap="round" stroke-dasharray="none" >
+      <polygon id="any_class_flags:barrow" fill="black" points="0,43 8,47 8,43 16,47 8,51 8,47 0,51 " >
+      </polygon>
+      <polygon id="any_class_flags:earrow" fill="black" points="350,43 358,47 366,43 366,51 358,47 350,51 " >
+      </polygon>
+      <g id="any_class_flags:0" >
+         <g id="any_class_flags:0:0" >
+            <line id="any_class_flags:0:0:bline" x1="16" x2="22" y1="47" y2="47" >
+            </line>
+            <rect id="any_class_flags:0:0:box" x="22" y="32" width="28" height="30" fill="#fa4" rx="8" ry="8" >
+            </rect>
+            <text id="any_class_flags:0:0:text" x="30" y="52.6" stroke="none" >
+               is
+            </text>
+            <line id="any_class_flags:0:0:eline" x1="56" x2="50" y1="47" y2="47" >
+            </line>
+         </g>
+         <g id="any_class_flags:0:1" >
+            <line id="any_class_flags:0:1:bline" x1="56" x2="68" y1="47" y2="47" >
+            </line>
+            <g id="any_class_flags:0:1:0" >
+               <path id="any_class_flags:0:1:0:path0" fill="none" d="M 68 47 h 24 m 207 0 h 39 " >
+               </path>
+               <g id="any_class_flags:0:1:0:0" >
+                  <line id="any_class_flags:0:1:0:0:bline" x1="92" x2="98" y1="47" y2="47" >
+                  </line>
+                  <rect id="any_class_flags:0:1:0:0:box" x="98" y="32" width="195" height="30" fill="#fd8" >
+                  </rect>
+                  <text id="any_class_flags:0:1:0:0:text" x="106" y="52.3" stroke="none" >
+                     normal_class_options
+                  </text>
+                  <line id="any_class_flags:0:1:0:0:eline" x1="299" x2="293" y1="47" y2="47" >
+                  </line>
+               </g>
+               <path id="any_class_flags:0:1:0:path1" fill="none" d="M 68 47 q 12 0 12 12 v 22 q 0 12 12 12 m 222 0 h 0 q 12 0 12 -12 v -22 q 0 -12 12 -12 " >
+               </path>
+               <g id="any_class_flags:0:1:0:1" >
+                  <line id="any_class_flags:0:1:0:1:bline" x1="92" x2="98" y1="93" y2="93" >
+                  </line>
+                  <rect id="any_class_flags:0:1:0:1:box" x="98" y="78" width="210" height="30" fill="#fd8" >
+                  </rect>
+                  <text id="any_class_flags:0:1:0:1:text" x="106" y="98.3" stroke="none" >
+                     transient_class_options
+                  </text>
+                  <line id="any_class_flags:0:1:0:1:eline" x1="314" x2="308" y1="93" y2="93" >
+                  </line>
+               </g>
+            </g>
+            <line id="any_class_flags:0:1:eline" x1="350" x2="338" y1="47" y2="47" >
+            </line>
+         </g>
+      </g>
+   </g>
+</svg>

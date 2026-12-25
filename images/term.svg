@@ -1,0 +1,26 @@
+
+<svg id="term" viewBox="0 0 154 82" width="154" height="82" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+   <g id="rule:term" style="font-family: FreeSans, Sans-serif;" font-size="14pt" stroke="black" stroke-width="1px" stroke-linecap="round" stroke-dasharray="none" >
+      <polygon id="term:barrow" fill="black" points="0,47 8,51 8,47 16,51 8,55 8,51 0,55 " >
+      </polygon>
+      <polygon id="term:earrow" fill="black" points="138,47 146,51 154,47 154,55 146,51 138,55 " >
+      </polygon>
+      <g id="term:0" >
+         <path id="term:0:upath" fill="none" d="M 16 51 h 24 m 74 0 h 24 M 40 51 q -12 0 -12 -12 v -7 q 0 -12 12 -12 h 74 q 12 0 12 12 v 7 q 0 12 -12 12 " >
+         </path>
+         <polygon id="term:0:backarrow" fill="black" points="77,16 69,20 77,24 " >
+         </polygon>
+         <g id="term:0:0" >
+            <line id="term:0:0:bline" x1="40" x2="46" y1="51" y2="51" >
+            </line>
+            <rect id="term:0:0:box" x="46" y="36" width="62" height="30" fill="#fd8" >
+            </rect>
+            <text id="term:0:0:text" x="54" y="56.3" stroke="none" >
+               factor
+            </text>
+            <line id="term:0:0:eline" x1="114" x2="108" y1="51" y2="51" >
+            </line>
+         </g>
+      </g>
+   </g>
+</svg>

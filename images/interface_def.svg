@@ -1,0 +1,66 @@
+
+<svg id="interface_def" viewBox="0 0 641 106" width="641" height="106" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+   <g id="rule:interface_def" style="font-family: FreeSans, Sans-serif;" font-size="14pt" stroke="black" stroke-width="1px" stroke-linecap="round" stroke-dasharray="none" >
+      <polygon id="interface_def:barrow" fill="black" points="0,43 8,47 8,43 16,47 8,51 8,47 0,51 " >
+      </polygon>
+      <polygon id="interface_def:earrow" fill="black" points="625,43 633,47 641,43 641,51 633,47 625,51 " >
+      </polygon>
+      <g id="interface_def:0" >
+         <g id="interface_def:0:0" >
+            <line id="interface_def:0:0:bline" x1="16" x2="22" y1="47" y2="47" >
+            </line>
+            <rect id="interface_def:0:0:box" x="22" y="32" width="85" height="30" fill="#fa4" rx="8" ry="8" >
+            </rect>
+            <text id="interface_def:0:0:text" x="30" y="52.6" stroke="none" >
+               interface
+            </text>
+            <line id="interface_def:0:0:eline" x1="113" x2="107" y1="47" y2="47" >
+            </line>
+         </g>
+         <g id="interface_def:0:1" >
+            <text id="interface_def:0:1:name" x="125" y="25.6" fill="#666" font-size="10.5pt" stroke="none" >
+               name
+            </text>
+            <line id="interface_def:0:1:bline" x1="113" x2="119" y1="47" y2="47" >
+            </line>
+            <polygon id="interface_def:0:1:shape" fill="#fd8" points="119,47 123,32 185,32 189,47 185,62 123,62 " >
+            </polygon>
+            <text id="interface_def:0:1:text" x="127" y="53" stroke="none" >
+               IDENT
+            </text>
+            <line id="interface_def:0:1:eline" x1="195" x2="189" y1="47" y2="47" >
+            </line>
+         </g>
+         <g id="interface_def:0:2" >
+            <path id="interface_def:0:2:path" fill="none" d="M 195 47 h 24 m 187 0 h 24 M 195 47 q 12 0 12 12 v 7 q 0 12 12 12 h 187 q 12 0 12 -12 v -7 q 0 -12 12 -12 " >
+            </path>
+            <g id="interface_def:0:2:0" >
+               <line id="interface_def:0:2:0:bline" x1="219" x2="225" y1="47" y2="47" >
+               </line>
+               <rect id="interface_def:0:2:0:box" x="225" y="32" width="175" height="30" fill="#fd8" >
+               </rect>
+               <text id="interface_def:0:2:0:text" x="233" y="52.3" stroke="none" >
+                  interface_extension
+               </text>
+               <line id="interface_def:0:2:0:eline" x1="406" x2="400" y1="47" y2="47" >
+               </line>
+            </g>
+         </g>
+         <g id="interface_def:0:3" >
+            <path id="interface_def:0:3:path" fill="none" d="M 430 47 h 24 m 147 0 h 24 M 430 47 q 12 0 12 12 v 7 q 0 12 12 12 h 147 q 12 0 12 -12 v -7 q 0 -12 12 -12 " >
+            </path>
+            <g id="interface_def:0:3:0" >
+               <line id="interface_def:0:3:0:bline" x1="454" x2="460" y1="47" y2="47" >
+               </line>
+               <rect id="interface_def:0:3:0:box" x="460" y="32" width="135" height="30" fill="#fd8" >
+               </rect>
+               <text id="interface_def:0:3:0:text" x="468" y="52.3" stroke="none" >
+                  interface_flags
+               </text>
+               <line id="interface_def:0:3:0:eline" x1="601" x2="595" y1="47" y2="47" >
+               </line>
+            </g>
+         </g>
+      </g>
+   </g>
+</svg>

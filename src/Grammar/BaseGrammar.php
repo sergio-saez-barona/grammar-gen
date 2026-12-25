@@ -118,7 +118,7 @@ class BaseGrammar extends Grammar
                 foreach ($ruleNextItem->getReferences() as $reference) {
                     $nextItem->addReference($reference->getNodeId());
                 }
-                $nextItem->removeFromAliases($alias);
+                $nextItem->deleteFromAliases($alias);
             }
         }
 

@@ -1,0 +1,62 @@
+
+<svg id="package_def" viewBox="0 0 536 106" width="536" height="106" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+   <g id="rule:package_def" style="font-family: FreeSans, Sans-serif;" font-size="14pt" stroke="black" stroke-width="1px" stroke-linecap="round" stroke-dasharray="none" >
+      <polygon id="package_def:barrow" fill="black" points="0,43 8,47 8,43 16,47 8,51 8,47 0,51 " >
+      </polygon>
+      <polygon id="package_def:earrow" fill="black" points="520,43 528,47 536,43 536,51 528,47 520,51 " >
+      </polygon>
+      <g id="package_def:0" >
+         <g id="package_def:0:0" >
+            <line id="package_def:0:0:bline" x1="16" x2="22" y1="47" y2="47" >
+            </line>
+            <rect id="package_def:0:0:box" x="22" y="32" width="86" height="30" fill="#fa4" rx="8" ry="8" >
+            </rect>
+            <text id="package_def:0:0:text" x="30" y="52.6" stroke="none" >
+               package
+            </text>
+            <line id="package_def:0:0:eline" x1="114" x2="108" y1="47" y2="47" >
+            </line>
+         </g>
+         <g id="package_def:0:1" >
+            <line id="package_def:0:1:bline" x1="114" x2="120" y1="47" y2="47" >
+            </line>
+            <rect id="package_def:0:1:box" x="120" y="32" width="116" height="30" fill="#fd8" >
+            </rect>
+            <text id="package_def:0:1:text" x="128" y="52.3" stroke="none" >
+               package_ns
+            </text>
+            <line id="package_def:0:1:eline" x1="242" x2="236" y1="47" y2="47" >
+            </line>
+         </g>
+         <g id="package_def:0:2" >
+            <text id="package_def:0:2:name" x="254" y="25.6" fill="#666" font-size="10.5pt" stroke="none" >
+               name
+            </text>
+            <line id="package_def:0:2:bline" x1="242" x2="248" y1="47" y2="47" >
+            </line>
+            <polygon id="package_def:0:2:shape" fill="#fd8" points="248,47 252,32 314,32 318,47 314,62 252,62 " >
+            </polygon>
+            <text id="package_def:0:2:text" x="256" y="53" stroke="none" >
+               IDENT
+            </text>
+            <line id="package_def:0:2:eline" x1="324" x2="318" y1="47" y2="47" >
+            </line>
+         </g>
+         <g id="package_def:0:3" >
+            <path id="package_def:0:3:path" fill="none" d="M 324 47 h 24 m 148 0 h 24 M 324 47 q 12 0 12 12 v 7 q 0 12 12 12 h 148 q 12 0 12 -12 v -7 q 0 -12 12 -12 " >
+            </path>
+            <g id="package_def:0:3:0" >
+               <line id="package_def:0:3:0:bline" x1="348" x2="354" y1="47" y2="47" >
+               </line>
+               <rect id="package_def:0:3:0:box" x="354" y="32" width="136" height="30" fill="#fd8" >
+               </rect>
+               <text id="package_def:0:3:0:text" x="362" y="52.3" stroke="none" >
+                  package_flags
+               </text>
+               <line id="package_def:0:3:0:eline" x1="496" x2="490" y1="47" y2="47" >
+               </line>
+            </g>
+         </g>
+      </g>
+   </g>
+</svg>

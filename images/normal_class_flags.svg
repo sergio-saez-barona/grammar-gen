@@ -1,0 +1,33 @@
+
+<svg id="normal_class_flags" viewBox="0 0 279 62" width="279" height="62" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+   <g id="rule:normal_class_flags" style="font-family: FreeSans, Sans-serif;" font-size="14pt" stroke="black" stroke-width="1px" stroke-linecap="round" stroke-dasharray="none" >
+      <polygon id="normal_class_flags:barrow" fill="black" points="0,27 8,31 8,27 16,31 8,35 8,31 0,35 " >
+      </polygon>
+      <polygon id="normal_class_flags:earrow" fill="black" points="263,27 271,31 279,27 279,35 271,31 263,35 " >
+      </polygon>
+      <g id="normal_class_flags:0" >
+         <g id="normal_class_flags:0:0" >
+            <line id="normal_class_flags:0:0:bline" x1="16" x2="22" y1="31" y2="31" >
+            </line>
+            <rect id="normal_class_flags:0:0:box" x="22" y="16" width="28" height="30" fill="#fa4" rx="8" ry="8" >
+            </rect>
+            <text id="normal_class_flags:0:0:text" x="30" y="36.6" stroke="none" >
+               is
+            </text>
+            <line id="normal_class_flags:0:0:eline" x1="56" x2="50" y1="31" y2="31" >
+            </line>
+         </g>
+         <g id="normal_class_flags:0:1" >
+            <line id="normal_class_flags:0:1:bline" x1="56" x2="62" y1="31" y2="31" >
+            </line>
+            <rect id="normal_class_flags:0:1:box" x="62" y="16" width="195" height="30" fill="#fd8" >
+            </rect>
+            <text id="normal_class_flags:0:1:text" x="70" y="36.3" stroke="none" >
+               normal_class_options
+            </text>
+            <line id="normal_class_flags:0:1:eline" x1="263" x2="257" y1="31" y2="31" >
+            </line>
+         </g>
+      </g>
+   </g>
+</svg>

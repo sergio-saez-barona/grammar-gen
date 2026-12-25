@@ -1,0 +1,43 @@
+
+<svg id="extension_options" viewBox="0 0 196 140" width="196" height="140" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+   <g id="rule:extension_options" style="font-family: FreeSans, Sans-serif;" font-size="14pt" stroke="black" stroke-width="1px" stroke-linecap="round" stroke-dasharray="none" >
+      <polygon id="extension_options:barrow" fill="black" points="0,43 8,47 8,43 16,47 8,51 8,47 0,51 " >
+      </polygon>
+      <polygon id="extension_options:earrow" fill="black" points="180,43 188,47 196,43 196,51 188,47 180,51 " >
+      </polygon>
+      <g id="extension_options:0" >
+         <path id="extension_options:0:path0" fill="none" d="M 16 47 h 24 m 84 0 h 56 " >
+         </path>
+         <g id="extension_options:0:0" >
+            <text id="extension_options:0:0:name" x="52" y="25.6" fill="#666" font-size="10.5pt" stroke="none" >
+               final
+            </text>
+            <line id="extension_options:0:0:bline" x1="40" x2="46" y1="47" y2="47" >
+            </line>
+            <rect id="extension_options:0:0:box" x="46" y="32" width="72" height="30" fill="#fd8" >
+            </rect>
+            <text id="extension_options:0:0:text" x="54" y="52.3" stroke="none" >
+               is_final
+            </text>
+            <line id="extension_options:0:0:eline" x1="124" x2="118" y1="47" y2="47" >
+            </line>
+         </g>
+         <path id="extension_options:0:path1" fill="none" d="M 16 47 q 12 0 12 12 v 38 q 0 12 12 12 m 116 0 h 0 q 12 0 12 -12 v -38 q 0 -12 12 -12 " >
+         </path>
+         <g id="extension_options:0:1" >
+            <text id="extension_options:0:1:name" x="52" y="87.6" fill="#666" font-size="10.5pt" stroke="none" >
+               abstract
+            </text>
+            <line id="extension_options:0:1:bline" x1="40" x2="46" y1="109" y2="109" >
+            </line>
+            <rect id="extension_options:0:1:box" x="46" y="94" width="104" height="30" fill="#fd8" >
+            </rect>
+            <text id="extension_options:0:1:text" x="54" y="114.3" stroke="none" >
+               is_abstract
+            </text>
+            <line id="extension_options:0:1:eline" x1="156" x2="150" y1="109" y2="109" >
+            </line>
+         </g>
+      </g>
+   </g>
+</svg>

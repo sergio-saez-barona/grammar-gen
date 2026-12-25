@@ -93,7 +93,7 @@ trait ValueItemOperations
             $nodeItem = NodeItem::createNode($nodeId);
             $this->addToNodeItems($nodeItem);
         } else {
-            Log::critical("$nodeId already exist in ValueItem($this->value_)");
+            Log::critical("$nodeId already exist in ValueItem({$this->getValue()})");
         }
     }
 

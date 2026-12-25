@@ -1,0 +1,37 @@
+
+<svg id="permission_spec" viewBox="0 0 181 108" width="181" height="108" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+   <g id="rule:permission_spec" style="font-family: FreeSans, Sans-serif;" font-size="14pt" stroke="black" stroke-width="1px" stroke-linecap="round" stroke-dasharray="none" >
+      <polygon id="permission_spec:barrow" fill="black" points="0,27 8,31 8,27 16,31 8,35 8,31 0,35 " >
+      </polygon>
+      <polygon id="permission_spec:earrow" fill="black" points="165,27 173,31 181,27 181,35 173,31 165,35 " >
+      </polygon>
+      <g id="permission_spec:0" >
+         <path id="permission_spec:0:path0" fill="none" d="M 16 31 h 24 m 98 0 h 27 " >
+         </path>
+         <g id="permission_spec:0:0" >
+            <line id="permission_spec:0:0:bline" x1="40" x2="46" y1="31" y2="31" >
+            </line>
+            <rect id="permission_spec:0:0:box" x="46" y="16" width="86" height="30" fill="#fa4" rx="8" ry="8" >
+            </rect>
+            <text id="permission_spec:0:0:text" x="54" y="36.6" stroke="none" >
+               readonly
+            </text>
+            <line id="permission_spec:0:0:eline" x1="138" x2="132" y1="31" y2="31" >
+            </line>
+         </g>
+         <path id="permission_spec:0:path1" fill="none" d="M 16 31 q 12 0 12 12 v 22 q 0 12 12 12 m 101 0 h 0 q 12 0 12 -12 v -22 q 0 -12 12 -12 " >
+         </path>
+         <g id="permission_spec:0:1" >
+            <line id="permission_spec:0:1:bline" x1="40" x2="46" y1="77" y2="77" >
+            </line>
+            <rect id="permission_spec:0:1:box" x="46" y="62" width="89" height="30" fill="#fa4" rx="8" ry="8" >
+            </rect>
+            <text id="permission_spec:0:1:text" x="54" y="82.6" stroke="none" >
+               writeonly
+            </text>
+            <line id="permission_spec:0:1:eline" x1="141" x2="135" y1="77" y2="77" >
+            </line>
+         </g>
+      </g>
+   </g>
+</svg>

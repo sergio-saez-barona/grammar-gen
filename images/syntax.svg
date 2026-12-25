@@ -1,0 +1,43 @@
+
+<svg id="syntax" viewBox="0 0 237 128" width="237" height="128" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+   <g id="rule:syntax" style="font-family: FreeSans, Sans-serif;" font-size="14pt" stroke="black" stroke-width="1px" stroke-linecap="round" stroke-dasharray="none" >
+      <polygon id="syntax:barrow" fill="black" points="0,47 8,51 8,47 16,51 8,55 8,51 0,55 " >
+      </polygon>
+      <polygon id="syntax:earrow" fill="black" points="221,47 229,51 237,47 237,55 229,51 221,55 " >
+      </polygon>
+      <g id="syntax:0" >
+         <path id="syntax:0:upath" fill="none" d="M 16 51 h 24 m 157 0 h 24 M 40 51 q -12 0 -12 -12 v -7 q 0 -12 12 -12 h 157 q 12 0 12 12 v 7 q 0 12 -12 12 " >
+         </path>
+         <polygon id="syntax:0:backarrow" fill="black" points="118.5,16 110.5,20 118.5,24 " >
+         </polygon>
+         <g id="syntax:0:0" >
+            <path id="syntax:0:0:path0" fill="none" d="M 40 51 h 24 m 57 0 h 76 " >
+            </path>
+            <g id="syntax:0:0:0" >
+               <line id="syntax:0:0:0:bline" x1="64" x2="70" y1="51" y2="51" >
+               </line>
+               <rect id="syntax:0:0:0:box" x="70" y="36" width="45" height="30" fill="#fd8" >
+               </rect>
+               <text id="syntax:0:0:0:text" x="78" y="56.3" stroke="none" >
+                  rule
+               </text>
+               <line id="syntax:0:0:0:eline" x1="121" x2="115" y1="51" y2="51" >
+               </line>
+            </g>
+            <path id="syntax:0:0:path1" fill="none" d="M 40 51 q 12 0 12 12 v 22 q 0 12 12 12 m 109 0 h 0 q 12 0 12 -12 v -22 q 0 -12 12 -12 " >
+            </path>
+            <g id="syntax:0:0:1" >
+               <line id="syntax:0:0:1:bline" x1="64" x2="70" y1="97" y2="97" >
+               </line>
+               <rect id="syntax:0:0:1:box" x="70" y="82" width="97" height="30" fill="#fd8" >
+               </rect>
+               <text id="syntax:0:0:1:text" x="78" y="102.3" stroke="none" >
+                  token_def
+               </text>
+               <line id="syntax:0:0:1:eline" x1="173" x2="167" y1="97" y2="97" >
+               </line>
+            </g>
+         </g>
+      </g>
+   </g>
+</svg>

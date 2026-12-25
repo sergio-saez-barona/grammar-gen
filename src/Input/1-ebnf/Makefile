@@ -8,7 +8,7 @@ PARSER_NS = 'Ssaezba\Grammar\Input'
 MODEL_NS = 'Ssaezba\Grammar\Input'
 
 default:
-	${GRAMMAR_GEN} code --lang php --ns ${PARSER_NS} --model ${MODEL_NS} ${GRAMMAR_GEN_OPTS} -o code ${GRAMMAR_FILE}
+	${GRAMMAR_GEN} generate --lang php --ns ${PARSER_NS} --model ${MODEL_NS} ${GRAMMAR_GEN_OPTS} -o code ${GRAMMAR_FILE}
 
 check:
 	${GRAMMAR_GEN} check ${GRAMMAR_FILE}

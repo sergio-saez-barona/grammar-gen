@@ -1,0 +1,23 @@
+
+<svg id="package_options" viewBox="0 0 153 78" width="153" height="78" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+   <g id="rule:package_options" style="font-family: FreeSans, Sans-serif;" font-size="14pt" stroke="black" stroke-width="1px" stroke-linecap="round" stroke-dasharray="none" >
+      <polygon id="package_options:barrow" fill="black" points="0,43 8,47 8,43 16,47 8,51 8,47 0,51 " >
+      </polygon>
+      <polygon id="package_options:earrow" fill="black" points="137,43 145,47 153,43 153,51 145,47 137,51 " >
+      </polygon>
+      <g id="package_options:0" >
+         <text id="package_options:0:name" x="28" y="25.6" fill="#666" font-size="10.5pt" stroke="none" >
+            transient
+         </text>
+         <line id="package_options:0:bline" x1="16" x2="22" y1="47" y2="47" >
+         </line>
+         <rect id="package_options:0:box" x="22" y="32" width="109" height="30" fill="#fd8" >
+         </rect>
+         <text id="package_options:0:text" x="30" y="52.3" stroke="none" >
+            is_transient
+         </text>
+         <line id="package_options:0:eline" x1="137" x2="131" y1="47" y2="47" >
+         </line>
+      </g>
+   </g>
+</svg>

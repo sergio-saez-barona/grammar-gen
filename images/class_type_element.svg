@@ -1,0 +1,56 @@
+
+<svg id="class_type_element" viewBox="0 0 374 140" width="374" height="140" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+   <g id="rule:class_type_element" style="font-family: FreeSans, Sans-serif;" font-size="14pt" stroke="black" stroke-width="1px" stroke-linecap="round" stroke-dasharray="none" >
+      <polygon id="class_type_element:barrow" fill="black" points="0,43 8,47 8,43 16,47 8,51 8,47 0,51 " >
+      </polygon>
+      <polygon id="class_type_element:earrow" fill="black" points="358,43 366,47 374,43 374,51 366,47 358,51 " >
+      </polygon>
+      <g id="class_type_element:0" >
+         <g id="class_type_element:0:0" >
+            <line id="class_type_element:0:0:bline" x1="16" x2="28" y1="47" y2="47" >
+            </line>
+            <g id="class_type_element:0:0:0" >
+               <path id="class_type_element:0:0:0:path0" fill="none" d="M 28 47 h 24 m 238 0 h 24 " >
+               </path>
+               <g id="class_type_element:0:0:0:0" >
+                  <line id="class_type_element:0:0:0:0:bline" x1="52" x2="58" y1="47" y2="47" >
+                  </line>
+                  <rect id="class_type_element:0:0:0:0:box" x="58" y="32" width="226" height="30" fill="#fd8" >
+                  </rect>
+                  <text id="class_type_element:0:0:0:0:text" x="66" y="52.3" stroke="none" >
+                     class_type_member_decl
+                  </text>
+                  <line id="class_type_element:0:0:0:0:eline" x1="290" x2="284" y1="47" y2="47" >
+                  </line>
+               </g>
+               <path id="class_type_element:0:0:0:path1" fill="none" d="M 28 47 q 12 0 12 12 v 22 q 0 12 12 12 m 228 0 h 10 q 12 0 12 -12 v -22 q 0 -12 12 -12 " >
+               </path>
+               <g id="class_type_element:0:0:0:1" >
+                  <line id="class_type_element:0:0:0:1:bline" x1="52" x2="58" y1="93" y2="93" >
+                  </line>
+                  <rect id="class_type_element:0:0:0:1:box" x="58" y="78" width="216" height="30" fill="#fd8" >
+                  </rect>
+                  <text id="class_type_element:0:0:0:1:text" x="66" y="98.3" stroke="none" >
+                     class_type_member_init
+                  </text>
+                  <line id="class_type_element:0:0:0:1:eline" x1="280" x2="274" y1="93" y2="93" >
+                  </line>
+               </g>
+            </g>
+            <line id="class_type_element:0:0:eline" x1="326" x2="314" y1="47" y2="47" >
+            </line>
+         </g>
+         <g id="class_type_element:0:1" >
+            <line id="class_type_element:0:1:bline" x1="326" x2="332" y1="47" y2="47" >
+            </line>
+            <rect id="class_type_element:0:1:box" x="332" y="32" width="20" height="30" fill="#fa4" rx="8" ry="8" >
+            </rect>
+            <text id="class_type_element:0:1:text" x="340" y="52.6" stroke="none" >
+               ;
+            </text>
+            <line id="class_type_element:0:1:eline" x1="358" x2="352" y1="47" y2="47" >
+            </line>
+         </g>
+      </g>
+   </g>
+</svg>

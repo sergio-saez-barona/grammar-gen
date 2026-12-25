@@ -35,7 +35,8 @@ class PhpTokenCode extends PhpClassCode
     public function addTokens(): void
     {
         $tokens = $this->grammar->getTokenDefinitions();
-        asort($tokens);
+        // Sorted by location (asort compared the objects; ECore objects start with a random eId)
+        self::sortByLocation($tokens);
 
         $i_token = 0;
         $code = $this->body->at("constants");

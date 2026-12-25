@@ -1,0 +1,51 @@
+
+<svg id="operation_element" viewBox="0 0 448 106" width="448" height="106" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+   <g id="rule:operation_element" style="font-family: FreeSans, Sans-serif;" font-size="14pt" stroke="black" stroke-width="1px" stroke-linecap="round" stroke-dasharray="none" >
+      <polygon id="operation_element:barrow" fill="black" points="0,43 8,47 8,43 16,47 8,51 8,47 0,51 " >
+      </polygon>
+      <polygon id="operation_element:earrow" fill="black" points="432,43 440,47 448,43 448,51 440,47 432,51 " >
+      </polygon>
+      <g id="operation_element:0" >
+         <g id="operation_element:0:0" >
+            <text id="operation_element:0:0:name" x="28" y="25.6" fill="#666" font-size="10.5pt" stroke="none" >
+               name
+            </text>
+            <line id="operation_element:0:0:bline" x1="16" x2="22" y1="47" y2="47" >
+            </line>
+            <polygon id="operation_element:0:0:shape" fill="#fd8" points="22,47 26,32 88,32 92,47 88,62 26,62 " >
+            </polygon>
+            <text id="operation_element:0:0:text" x="30" y="53" stroke="none" >
+               IDENT
+            </text>
+            <line id="operation_element:0:0:eline" x1="98" x2="92" y1="47" y2="47" >
+            </line>
+         </g>
+         <g id="operation_element:0:1" >
+            <line id="operation_element:0:1:bline" x1="98" x2="104" y1="47" y2="47" >
+            </line>
+            <rect id="operation_element:0:1:box" x="104" y="32" width="133" height="30" fill="#fd8" >
+            </rect>
+            <text id="operation_element:0:1:text" x="112" y="52.3" stroke="none" >
+               parameter_list
+            </text>
+            <line id="operation_element:0:1:eline" x1="243" x2="237" y1="47" y2="47" >
+            </line>
+         </g>
+         <g id="operation_element:0:2" >
+            <path id="operation_element:0:2:path" fill="none" d="M 243 47 h 24 m 141 0 h 24 M 243 47 q 12 0 12 12 v 7 q 0 12 12 12 h 141 q 12 0 12 -12 v -7 q 0 -12 12 -12 " >
+            </path>
+            <g id="operation_element:0:2:0" >
+               <line id="operation_element:0:2:0:bline" x1="267" x2="273" y1="47" y2="47" >
+               </line>
+               <rect id="operation_element:0:2:0:box" x="273" y="32" width="129" height="30" fill="#fd8" >
+               </rect>
+               <text id="operation_element:0:2:0:text" x="281" y="52.3" stroke="none" >
+                  returned_type
+               </text>
+               <line id="operation_element:0:2:0:eline" x1="408" x2="402" y1="47" y2="47" >
+               </line>
+            </g>
+         </g>
+      </g>
+   </g>
+</svg>

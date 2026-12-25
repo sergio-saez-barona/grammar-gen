@@ -1,0 +1,106 @@
+
+<svg id="native_representation_def" viewBox="0 0 1370 106" width="1370" height="106" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+   <g id="rule:native_representation_def" style="font-family: FreeSans, Sans-serif;" font-size="14pt" stroke="black" stroke-width="1px" stroke-linecap="round" stroke-dasharray="none" >
+      <polygon id="native_representation_def:barrow" fill="black" points="0,43 8,47 8,43 16,47 8,51 8,47 0,51 " >
+      </polygon>
+      <polygon id="native_representation_def:earrow" fill="black" points="1354,43 1362,47 1370,43 1370,51 1362,47 1354,51 " >
+      </polygon>
+      <g id="native_representation_def:0" >
+         <g id="native_representation_def:0:0" >
+            <line id="native_representation_def:0:0:bline" x1="16" x2="22" y1="47" y2="47" >
+            </line>
+            <rect id="native_representation_def:0:0:box" x="22" y="32" width="29" height="30" fill="#fa4" rx="8" ry="8" >
+            </rect>
+            <text id="native_representation_def:0:0:text" x="30" y="52.6" stroke="none" >
+               in
+            </text>
+            <line id="native_representation_def:0:0:eline" x1="57" x2="51" y1="47" y2="47" >
+            </line>
+         </g>
+         <g id="native_representation_def:0:1" >
+            <text id="native_representation_def:0:1:name" x="69" y="25.6" fill="#666" font-size="10.5pt" stroke="none" >
+               name
+            </text>
+            <line id="native_representation_def:0:1:bline" x1="57" x2="63" y1="47" y2="47" >
+            </line>
+            <polygon id="native_representation_def:0:1:shape" fill="#fd8" points="63,47 67,32 145,32 149,47 145,62 67,62 " >
+            </polygon>
+            <text id="native_representation_def:0:1:text" x="71" y="53" stroke="none" >
+               STRING
+            </text>
+            <line id="native_representation_def:0:1:eline" x1="155" x2="149" y1="47" y2="47" >
+            </line>
+         </g>
+         <g id="native_representation_def:0:2" >
+            <line id="native_representation_def:0:2:bline" x1="155" x2="161" y1="47" y2="47" >
+            </line>
+            <rect id="native_representation_def:0:2:box" x="161" y="32" width="35" height="30" fill="#fa4" rx="8" ry="8" >
+            </rect>
+            <text id="native_representation_def:0:2:text" x="169" y="52.6" stroke="none" >
+               as
+            </text>
+            <line id="native_representation_def:0:2:eline" x1="202" x2="196" y1="47" y2="47" >
+            </line>
+         </g>
+         <g id="native_representation_def:0:3" >
+            <text id="native_representation_def:0:3:name" x="214" y="25.6" fill="#666" font-size="10.5pt" stroke="none" >
+               native_type
+            </text>
+            <line id="native_representation_def:0:3:bline" x1="202" x2="208" y1="47" y2="47" >
+            </line>
+            <polygon id="native_representation_def:0:3:shape" fill="#fd8" points="208,47 212,32 290,32 294,47 290,62 212,62 " >
+            </polygon>
+            <text id="native_representation_def:0:3:text" x="216" y="53" stroke="none" >
+               STRING
+            </text>
+            <line id="native_representation_def:0:3:eline" x1="300" x2="294" y1="47" y2="47" >
+            </line>
+         </g>
+         <g id="native_representation_def:0:4" >
+            <path id="native_representation_def:0:4:path" fill="none" d="M 300 47 h 24 m 325 0 h 24 M 300 47 q 12 0 12 12 v 7 q 0 12 12 12 h 325 q 12 0 12 -12 v -7 q 0 -12 12 -12 " >
+            </path>
+            <g id="native_representation_def:0:4:0" >
+               <line id="native_representation_def:0:4:0:bline" x1="324" x2="330" y1="47" y2="47" >
+               </line>
+               <rect id="native_representation_def:0:4:0:box" x="330" y="32" width="313" height="30" fill="#fd8" >
+               </rect>
+               <text id="native_representation_def:0:4:0:text" x="338" y="52.3" stroke="none" >
+                  native_representation_default_value
+               </text>
+               <line id="native_representation_def:0:4:0:eline" x1="649" x2="643" y1="47" y2="47" >
+               </line>
+            </g>
+         </g>
+         <g id="native_representation_def:0:5" >
+            <path id="native_representation_def:0:5:path" fill="none" d="M 673 47 h 24 m 254 0 h 24 M 673 47 q 12 0 12 12 v 7 q 0 12 12 12 h 254 q 12 0 12 -12 v -7 q 0 -12 12 -12 " >
+            </path>
+            <g id="native_representation_def:0:5:0" >
+               <line id="native_representation_def:0:5:0:bline" x1="697" x2="703" y1="47" y2="47" >
+               </line>
+               <rect id="native_representation_def:0:5:0:box" x="703" y="32" width="242" height="30" fill="#fd8" >
+               </rect>
+               <text id="native_representation_def:0:5:0:text" x="711" y="52.3" stroke="none" >
+                  native_representation_flags
+               </text>
+               <line id="native_representation_def:0:5:0:eline" x1="951" x2="945" y1="47" y2="47" >
+               </line>
+            </g>
+         </g>
+         <g id="native_representation_def:0:6" >
+            <path id="native_representation_def:0:6:path" fill="none" d="M 975 47 h 24 m 331 0 h 24 M 975 47 q 12 0 12 12 v 7 q 0 12 12 12 h 331 q 12 0 12 -12 v -7 q 0 -12 12 -12 " >
+            </path>
+            <g id="native_representation_def:0:6:0" >
+               <line id="native_representation_def:0:6:0:bline" x1="999" x2="1005" y1="47" y2="47" >
+               </line>
+               <rect id="native_representation_def:0:6:0:box" x="1005" y="32" width="319" height="30" fill="#fd8" >
+               </rect>
+               <text id="native_representation_def:0:6:0:text" x="1013" y="52.3" stroke="none" >
+                  native_representation_dependencies
+               </text>
+               <line id="native_representation_def:0:6:0:eline" x1="1330" x2="1324" y1="47" y2="47" >
+               </line>
+            </g>
+         </g>
+      </g>
+   </g>
+</svg>
