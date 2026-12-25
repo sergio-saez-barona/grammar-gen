@@ -30,7 +30,6 @@ class ModelJSONReader extends JSONReader
         $processedKeys = [];
         $obj = ECoreJSONReader::createEObject($data, $processedKeys);
         match ($obj->getEType()) {
-            Grammar::eType => self::extractGrammarFields($obj, $data, $deserializer, $processedKeys, $strict),
             Rule::eType => self::extractRuleFields($obj, $data, $deserializer, $processedKeys, $strict),
             Sequence::eType => self::extractSequenceFields($obj, $data, $deserializer, $processedKeys, $strict),
             Choice::eType => self::extractChoiceFields($obj, $data, $deserializer, $processedKeys, $strict),
@@ -62,7 +61,6 @@ class ModelJSONReader extends JSONReader
     public function resolveReferences(EClass $obj, EResource $eResource, JSONDeserializer $deserializer): void
     {
         match ($obj->getEType()) {
-            Grammar::eType => self::resolveGrammarReferences($obj, $eResource, $deserializer),
             Rule::eType => self::resolveRuleReferences($obj, $eResource, $deserializer),
             Sequence::eType => self::resolveSequenceReferences($obj, $eResource, $deserializer),
             Choice::eType => self::resolveChoiceReferences($obj, $eResource, $deserializer),
@@ -82,49 +80,6 @@ class ModelJSONReader extends JSONReader
             SyntaxElement::eType => self::resolveSyntaxElementReferences($obj, $eResource, $deserializer),
             default => throw new \RuntimeException("Unknown eType: " . $obj->getEType()),
         };
-    }
-
-
-    /**
-     * Extracts ONLY the fields declared in Grammar (not inherited).
-     */
-    public static function extractGrammarFields(Grammar $obj, array $data, JSONDeserializer $deserializer, array& $processedKeys, bool $strict): void
-    {
-        // Fields of Grammar
-        if (array_key_exists('rules', $data)) {
-            foreach ($data['rules'] as $_key => $_val) {
-                $_child = $deserializer->readObject($_val, $strict);
-                $obj->addToRules($_child, $_key);
-            }
-        }
-        $processedKeys[] = 'rules';
-        if (array_key_exists('tokenDefinitions', $data)) {
-            foreach ($data['tokenDefinitions'] as $_key => $_val) {
-                $_child = $deserializer->readObject($_val, $strict);
-                $obj->addToTokenDefinitions($_child, $_key);
-            }
-        }
-        $processedKeys[] = 'tokenDefinitions';
-        if (array_key_exists('symbols', $data)) {
-            foreach ($data['symbols'] as $_key => $_val) {
-                $_child = $deserializer->readObject($_val, $strict);
-                $obj->addToSymbols($_child, $_key);
-            }
-        }
-        $processedKeys[] = 'symbols';
-        if (array_key_exists('keywords', $data)) {
-            foreach ($data['keywords'] as $_key => $_val) {
-                $_child = $deserializer->readObject($_val, $strict);
-                $obj->addToKeywords($_child, $_key);
-            }
-        }
-        $processedKeys[] = 'keywords';
-        if (array_key_exists('nodes', $data)) {
-            foreach ($data['nodes'] as $_key => $_val) {
-                $deserializer->addMapPendingReference($obj->getEId() . '#nodes', $_key, $_val);
-            }
-        }
-        $processedKeys[] = 'nodes';
     }
 
 
@@ -363,21 +318,6 @@ class ModelJSONReader extends JSONReader
         $processedKeys[] = 'nodeId';
         $obj->setName(ECoreJSONReader::getEString($data, 'name', $strict));
         $processedKeys[] = 'name';
-    }
-
-
-    /**
-     * Resolves ONLY the non-containment references declared in Grammar.
-     */
-    public static function resolveGrammarReferences(Grammar $obj, EResource $eResource, JSONDeserializer $deserializer): void
-    {
-        // References of Grammar
-        // Resolve map references for nodes
-        $_references = $deserializer->getMapReferences($obj->getEId() . '#nodes', true);
-        foreach ($_references->getMapReferenceValues() as $_mapKey => $_targetEId) {
-            $_target = $deserializer->resolveReference($_targetEId, true);
-            $obj->addToNodes($_target, $_mapKey);
-        }
     }
 
 

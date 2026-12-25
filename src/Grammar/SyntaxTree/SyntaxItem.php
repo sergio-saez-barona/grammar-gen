@@ -19,7 +19,7 @@ class SyntaxItem
 
     // empty : EBoolean is transient
     private bool $_empty = false;
-    // typeItems => TypeItem { typeKey } is transient
+    // typeItems => TypeItem { type } is transient
     private array $_typeItems = [];
 
     protected function __construct()
@@ -37,7 +37,7 @@ class SyntaxItem
      */
     public function cleanup(): void
     {
-        // Cleanup typeItems => TypeItem { typeKey } is transient
+        // Cleanup typeItems => TypeItem { type } is transient
         foreach ($this->_typeItems as $element) {
             $element->cleanup();
         }
@@ -95,7 +95,7 @@ class SyntaxItem
      */
     public function addToTypeItems(TypeItem $typeItem, string $_key = ''): void
     {
-        $_key = ($_key === '') ? $typeItem->getTypeKey() : $_key;
+        $_key = ($_key === '') ? \Ssaezba\GrammarGen\Grammar\SyntaxTree\TokenType::toIdent($typeItem->getType()) : $_key;
         $this->_typeItems[$_key] = $typeItem;
     }
 
@@ -114,7 +114,7 @@ class SyntaxItem
      */
     public function deleteFromTypeItems(TypeItem $typeItem): void
     {
-        $this->removeFromTypeItems($typeItem->getTypeKey());
+        $this->removeFromTypeItems(\Ssaezba\GrammarGen\Grammar\SyntaxTree\TokenType::toIdent($typeItem->getType()));
     }
 
     /**

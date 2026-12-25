@@ -83,14 +83,5 @@ trait TypeItemOperations
         }
     }
 
-
-    /**
-     * Key of the type in the maps: the value of the TokenType literal (as in the previous
-     * model, where the maps of type items were indexed by type)
-     */
-    public function getTypeKey(): string
-    {
-        return (string)$this->getType();
-    }
 }
 

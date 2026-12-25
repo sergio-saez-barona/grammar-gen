@@ -22,7 +22,6 @@ class ModelFactory extends \Ssaezba\DataModelCore\EPackageFactory
     public function create(string $typeName, string $eId): \Ssaezba\DataModelCore\EClass
     {
         $obj = match ($typeName) {
-            'Grammar' => Grammar::create(),
             'Rule' => Rule::create(),
             'Sequence' => Sequence::create(),
             'Choice' => Choice::create(),

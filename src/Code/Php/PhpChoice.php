@@ -103,7 +103,7 @@ class PhpChoice extends BaseChoice implements PhpCodeInterface
             // Solve first the IDENTs to be sure that they are not confused with KEYWORDs
             // since both use similar code to be parsed
             $identSyntax = SyntaxItem::create();
-            $identType = $childrenSyntax->findInTypeItems(TokenType::Token);
+            $identType = $childrenSyntax->findInTypeItems(TokenType::toIdent(TokenType::Token));
             $identValue = $identType->findInValueItems(Token::getName(Token::IDENT));
 
             // Move Token::IDENT from childrenSyntax to identSyntax

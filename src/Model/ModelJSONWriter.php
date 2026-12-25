@@ -29,7 +29,6 @@ class ModelJSONWriter extends JSONWriter
         $json = [];
         ECoreJSONWriter::insertEClassFields($obj, $json, $serializer);
         match ($obj->getEType()) {
-            Grammar::eType => self::insertGrammarFields($obj, $json, $serializer),
             Rule::eType => self::insertRuleFields($obj, $json, $serializer),
             Sequence::eType => self::insertSequenceFields($obj, $json, $serializer),
             Choice::eType => self::insertChoiceFields($obj, $json, $serializer),
@@ -50,40 +49,6 @@ class ModelJSONWriter extends JSONWriter
             default => throw new \RuntimeException("Unknown eType: " . $obj->getEType()),
         };
         return $json;
-    }
-
-
-    /**
-     * Inserts ONLY the fields declared in Grammar (not inherited).
-     */
-    public static function insertGrammarFields(Grammar $obj, array& $json, JSONSerializer $serializer): void
-    {
-        // Fields of Grammar
-        $_map = [];
-        foreach ($obj->getRules() as $_key => $_ref) {
-            ECoreJSONWriter::putEObject($_map, $_key, $_ref, $serializer);
-        }
-        ECoreJSONWriter::putJSONObject($json, 'rules', $_map);
-        $_map = [];
-        foreach ($obj->getTokenDefinitions() as $_key => $_ref) {
-            ECoreJSONWriter::putEObject($_map, $_key, $_ref, $serializer);
-        }
-        ECoreJSONWriter::putJSONObject($json, 'tokenDefinitions', $_map);
-        $_map = [];
-        foreach ($obj->getSymbols() as $_key => $_ref) {
-            ECoreJSONWriter::putEObject($_map, $_key, $_ref, $serializer);
-        }
-        ECoreJSONWriter::putJSONObject($json, 'symbols', $_map);
-        $_map = [];
-        foreach ($obj->getKeywords() as $_key => $_ref) {
-            ECoreJSONWriter::putEObject($_map, $_key, $_ref, $serializer);
-        }
-        ECoreJSONWriter::putJSONObject($json, 'keywords', $_map);
-        $_map = [];
-        foreach ($obj->getNodes() as $_key => $_ref) {
-            ECoreJSONWriter::putEReference($_map, $_key, $_ref);
-        }
-        ECoreJSONWriter::putJSONObject($json, 'nodes', $_map);
     }
 
 

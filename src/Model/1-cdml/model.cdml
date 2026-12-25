@@ -2,7 +2,7 @@ import "parser-support.cdml" as Input;
 
 package Ssaezba.GrammarGen.Model {
     // Root node
-    class Grammar {
+    class Grammar is transient {
         rules => Rule { name };
         tokenDefinitions => TokenDefinition { name };
         symbols => Symbol { value };

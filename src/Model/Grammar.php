@@ -11,12 +11,10 @@
 namespace Ssaezba\GrammarGen\Model;
 
 /**
- * class Grammar
+ * class Grammar is transient
  */
-class Grammar extends \Ssaezba\DataModelCore\EClass
+class Grammar
 {
-    const eType = 'Ssaezba.GrammarGen.Model/Grammar';
-
     // rules => Rule { name }
     private array $_rules = [];
     // tokenDefinitions => TokenDefinition { name }
@@ -28,14 +26,13 @@ class Grammar extends \Ssaezba\DataModelCore\EClass
     // nodes -> SyntaxNode { nodeId }
     private array $_nodes = [];
 
-    protected function __construct(string $eType = self::eType)
+    protected function __construct()
     {
-        parent::__construct($eType);
     }
 
     public static function create(): Grammar
     {
-        return new Grammar(self::eType);
+        return new Grammar();
     }
 
     /**
@@ -44,8 +41,6 @@ class Grammar extends \Ssaezba\DataModelCore\EClass
      */
     public function cleanup(): void
     {
-        parent::cleanup();
-
         // Cleanup rules => Rule { name }
         foreach ($this->_rules as $element) {
             $element->cleanup();
@@ -102,7 +97,6 @@ class Grammar extends \Ssaezba\DataModelCore\EClass
     {
         $_key = ($_key === '') ? $rule->getName() : $_key;
         $this->_rules[$_key] = $rule;
-        $rule->setEContainer($this);
     }
 
     /**
@@ -111,7 +105,6 @@ class Grammar extends \Ssaezba\DataModelCore\EClass
     public function removeFromRules(string $_key): void
     {
         if (array_key_exists($_key, $this->_rules)) {
-            $this->_rules[$_key]->unsetEContainer();
             unset($this->_rules[$_key]);
         }
     }
@@ -129,9 +122,6 @@ class Grammar extends \Ssaezba\DataModelCore\EClass
      */
     public function unsetRules(): void
     {
-        foreach ($this->_rules as $_element) {
-            $_element->unsetEContainer();
-        }
         $this->_rules = [];
     }
 
@@ -163,7 +153,6 @@ class Grammar extends \Ssaezba\DataModelCore\EClass
     {
         $_key = ($_key === '') ? $tokenDefinition->getName() : $_key;
         $this->_tokenDefinitions[$_key] = $tokenDefinition;
-        $tokenDefinition->setEContainer($this);
     }
 
     /**
@@ -172,7 +161,6 @@ class Grammar extends \Ssaezba\DataModelCore\EClass
     public function removeFromTokenDefinitions(string $_key): void
     {
         if (array_key_exists($_key, $this->_tokenDefinitions)) {
-            $this->_tokenDefinitions[$_key]->unsetEContainer();
             unset($this->_tokenDefinitions[$_key]);
         }
     }
@@ -190,9 +178,6 @@ class Grammar extends \Ssaezba\DataModelCore\EClass
      */
     public function unsetTokenDefinitions(): void
     {
-        foreach ($this->_tokenDefinitions as $_element) {
-            $_element->unsetEContainer();
-        }
         $this->_tokenDefinitions = [];
     }
 
@@ -224,7 +209,6 @@ class Grammar extends \Ssaezba\DataModelCore\EClass
     {
         $_key = ($_key === '') ? $symbol->getValue() : $_key;
         $this->_symbols[$_key] = $symbol;
-        $symbol->setEContainer($this);
     }
 
     /**
@@ -233,7 +217,6 @@ class Grammar extends \Ssaezba\DataModelCore\EClass
     public function removeFromSymbols(string $_key): void
     {
         if (array_key_exists($_key, $this->_symbols)) {
-            $this->_symbols[$_key]->unsetEContainer();
             unset($this->_symbols[$_key]);
         }
     }
@@ -251,9 +234,6 @@ class Grammar extends \Ssaezba\DataModelCore\EClass
      */
     public function unsetSymbols(): void
     {
-        foreach ($this->_symbols as $_element) {
-            $_element->unsetEContainer();
-        }
         $this->_symbols = [];
     }
 
@@ -285,7 +265,6 @@ class Grammar extends \Ssaezba\DataModelCore\EClass
     {
         $_key = ($_key === '') ? $keyword->getValue() : $_key;
         $this->_keywords[$_key] = $keyword;
-        $keyword->setEContainer($this);
     }
 
     /**
@@ -294,7 +273,6 @@ class Grammar extends \Ssaezba\DataModelCore\EClass
     public function removeFromKeywords(string $_key): void
     {
         if (array_key_exists($_key, $this->_keywords)) {
-            $this->_keywords[$_key]->unsetEContainer();
             unset($this->_keywords[$_key]);
         }
     }
@@ -312,9 +290,6 @@ class Grammar extends \Ssaezba\DataModelCore\EClass
      */
     public function unsetKeywords(): void
     {
-        foreach ($this->_keywords as $_element) {
-            $_element->unsetEContainer();
-        }
         $this->_keywords = [];
     }
 

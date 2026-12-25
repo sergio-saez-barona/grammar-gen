@@ -45,14 +45,14 @@ trait SyntaxItemOperations
 
     public function hasTypeItem(int $type): bool
     {
-        $typeItem = $this->findInTypeItems($type);
+        $typeItem = $this->findInTypeItems(TokenType::toIdent($type));
 
         return !is_null($typeItem);
     }
 
     public function hasValueItem(int $type, string $value): bool
     {
-        $valueItem = $this->findInTypeItems($type)?->findInValueItems($value);
+        $valueItem = $this->findInTypeItems(TokenType::toIdent($type))?->findInValueItems($value);
 
         return !is_null($valueItem);
     }
@@ -67,7 +67,7 @@ trait SyntaxItemOperations
      */
     function addToken(int $type, string $value, string $nodeId): void
     {
-        $typeItem = $this->findInTypeItems($type);
+        $typeItem = $this->findInTypeItems(TokenType::toIdent($type));
         if (is_null($typeItem)) {
             $typeItem = TypeItem::createType($type);
             $this->addToTypeItems($typeItem);
@@ -81,7 +81,7 @@ trait SyntaxItemOperations
     public function mergeSyntaxItem(SyntaxItem $item, string $ownerId): void
     {
         foreach ($item->getTypeItems() as $newTypeItem) {
-            $typeItem = $this->findInTypeItems($newTypeItem->getType());
+            $typeItem = $this->findInTypeItems(TokenType::toIdent($newTypeItem->getType()));
             if (is_null($typeItem)) {
                 $typeItem = TypeItem::createType($newTypeItem->getType());
                 $this->addToTypeItems($typeItem);
@@ -100,7 +100,7 @@ trait SyntaxItemOperations
     public function resolveIdentifiers(SyntaxTree $syntax, string $ownerId): void
     {
         // Obtain list of identifiers
-        $identifierType = $this->findInTypeItems(TokenType::Identifier);
+        $identifierType = $this->findInTypeItems(TokenType::toIdent(TokenType::Identifier));
         if (is_null($identifierType)) return;
 
         // Remove identifiers from the syntax item
@@ -178,17 +178,17 @@ trait SyntaxItemOperations
         switch ($type) {
             case TokenType::Keyword:
                 // Identifier tokens can be confused with keywords!
-                $nodeItems = (array)$this->findInTypeItems(TokenType::Token)
+                $nodeItems = (array)$this->findInTypeItems(TokenType::toIdent(TokenType::Token))
                     ?->findInValueItems(Token::getName(Token::IDENT))?->getNodeItems();
             // Check also if the keyword also has conflicts
             case TokenType::Symbol:
             case TokenType::Token:
-                $conflictingNodes = (array)$this->findInTypeItems($type)
+                $conflictingNodes = (array)$this->findInTypeItems(TokenType::toIdent($type))
                     ?->findInValueItems($value)?->getNodeItems();
                 $nodeItems = array_merge($nodeItems, $conflictingNodes);
 
                 if ($type == TokenType::Token && $value == Token::getName(Token::IDENT)) {
-                    $typeItem = $this->findInTypeItems(TokenType::Keyword);
+                    $typeItem = $this->findInTypeItems(TokenType::toIdent(TokenType::Keyword));
                     if (!is_null($typeItem)) {
                         // All nodes can conflict
                         foreach ($typeItem->getValueItems() as $valueItem) {

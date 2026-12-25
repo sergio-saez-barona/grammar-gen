@@ -36,7 +36,7 @@ package Ssaezba.GrammarGen.Grammar.SyntaxTree is transient {
     // Syntax Item
     ////////////////////////////////////////////
     class SyntaxItem {
-        typeItems => TypeItem { typeKey };
+        typeItems => TypeItem { type };
         firstType -> TypeItem is derived readonly;
         multipleTypes : EBoolean is derived readonly
             with eData::get = "has";
@@ -58,8 +58,6 @@ package Ssaezba.GrammarGen.Grammar.SyntaxTree is transient {
     }
     class TypeItem {
         type : TokenType;
-        // Key of the type in the maps (the value of the TokenType literal as a string)
-        typeKey : EString is derived readonly;
         valueItems => ValueItem { value };
         firstValue -> ValueItem is derived readonly;
         multipleValues : EBoolean is derived readonly
