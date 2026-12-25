@@ -15,7 +15,7 @@ FILES = model.cdml
 .PHONY : default php php-json install-php clean-php all-php
 default: php
 PHP-DIR = auto/php
-PHP-OUT = ${PHP-DIR}/Ssaezba/Grammar/Model
+PHP-OUT = ${PHP-DIR}/Ssaezba/GrammarGen/Model
 PHP-TARGET = ..
 php: clean-php
 	@echo "\n### Generating PHP code ...\n"

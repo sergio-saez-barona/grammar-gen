@@ -7,7 +7,7 @@
  * @author Universitat Politècnica de València
  */
 
-namespace Ssaezba\Grammar\Input;
+namespace Ssaezba\GrammarGen\Input;
 
 class Scanner extends BaseScanner
 {

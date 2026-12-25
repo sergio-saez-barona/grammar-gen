@@ -22,11 +22,11 @@
  *
  */
 
-namespace Ssaezba\Grammar\DOM;
+namespace Ssaezba\GrammarGen\DOM;
 
 use \DOMDocument;
 use \DOMElement;
-use Ssaezba\Grammar\Input\Type;
+use Ssaezba\GrammarGen\Input\Type;
 
 function linecmp($a, $b)
 {

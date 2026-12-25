@@ -1,8 +1,8 @@
 <?php
 
-namespace Ssaezba\Grammar\Output;
+namespace Ssaezba\GrammarGen\Output;
 
-use Ssaezba\Grammar\Syntax\SyntaxTable;
+use Ssaezba\GrammarGen\Syntax\SyntaxTable;
 use Ssaezba\AppSupport\Contracts\Config;
 
 abstract class CodeBuilder

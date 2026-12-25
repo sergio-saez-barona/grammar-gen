@@ -1,10 +1,10 @@
 <?php
 
-namespace Ssaezba\Grammar\Code\Php;
+namespace Ssaezba\GrammarGen\Code\Php;
 
-use Ssaezba\Grammar\Grammar\SyntaxTree\SyntaxItem;
-use Ssaezba\Grammar\Grammar\SyntaxTree\TypeItem;
-use Ssaezba\Grammar\Grammar\SyntaxTree\ValueItem;
+use Ssaezba\GrammarGen\Grammar\SyntaxTree\SyntaxItem;
+use Ssaezba\GrammarGen\Grammar\SyntaxTree\TypeItem;
+use Ssaezba\GrammarGen\Grammar\SyntaxTree\ValueItem;
 
 class PhpCondition
 {

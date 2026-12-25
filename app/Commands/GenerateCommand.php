@@ -7,11 +7,11 @@ use Ssaezba\AppSupport\Console\Flag;
 use Ssaezba\AppSupport\Console\OutputDirectory;
 use Ssaezba\AppSupport\Console\Terminal;
 use Ssaezba\AppSupport\Console\Value;
-use Ssaezba\Grammar\Contracts\GrammarInterface;
-use Ssaezba\Grammar\DOM\CheckGrammar;
-use Ssaezba\Grammar\DOM\SyntaxGrammar;
-use Ssaezba\Grammar\Grammar\BaseGrammar;
-use Ssaezba\Grammar\Output\Php\PhpBuilderCode;
+use Ssaezba\GrammarGen\Contracts\GrammarInterface;
+use Ssaezba\GrammarGen\DOM\CheckGrammar;
+use Ssaezba\GrammarGen\DOM\SyntaxGrammar;
+use Ssaezba\GrammarGen\Grammar\BaseGrammar;
+use Ssaezba\GrammarGen\Output\Php\PhpBuilderCode;
 use Ssaezba\AppSupport\Support\Facades\Config;
 
 class GenerateCommand extends GrammarCommand

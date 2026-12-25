@@ -1,8 +1,8 @@
 <?php
 
-namespace Ssaezba\Grammar\Facades;
+namespace Ssaezba\GrammarGen\Facades;
 
-use Ssaezba\Grammar\Contracts\GrammarInterface;
+use Ssaezba\GrammarGen\Contracts\GrammarInterface;
 use Ssaezba\AppSupport\Support\Facades\Facade;
 
 /**

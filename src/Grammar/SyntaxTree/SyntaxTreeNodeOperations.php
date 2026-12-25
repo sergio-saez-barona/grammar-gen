@@ -13,7 +13,7 @@
  *     SyntaxNode EClass user operations implementation
  */
 
-namespace Ssaezba\Grammar\Grammar\SyntaxTree;
+namespace Ssaezba\GrammarGen\Grammar\SyntaxTree;
 
 use Ssaezba\AppSupport\Support\Facades\Log;
 

@@ -8,9 +8,9 @@ use Ssaezba\AppSupport\Console\InputFile;
 use Ssaezba\AppSupport\Console\OptionList;
 use Ssaezba\AppSupport\Console\Terminal;
 use Ssaezba\AppSupport\Console\Value;
-use Ssaezba\Grammar\Contracts\ParserInterface;
-use Ssaezba\Grammar\DOM\ExpandGrammar;
-use Ssaezba\Grammar\DOM\SimplifyGrammar;
+use Ssaezba\GrammarGen\Contracts\ParserInterface;
+use Ssaezba\GrammarGen\DOM\ExpandGrammar;
+use Ssaezba\GrammarGen\DOM\SimplifyGrammar;
 use Ssaezba\AppSupport\Support\Facades\Log;
 
 abstract class GrammarCommand extends Command

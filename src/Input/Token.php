@@ -1,6 +1,6 @@
 <?php
 
-namespace Ssaezba\Grammar\Input;
+namespace Ssaezba\GrammarGen\Input;
 
 class Token
 {

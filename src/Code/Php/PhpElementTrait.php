@@ -1,6 +1,6 @@
 <?php
 
-namespace Ssaezba\Grammar\Code\Php;
+namespace Ssaezba\GrammarGen\Code\Php;
 
 trait PhpElementTrait
 {

@@ -1,17 +1,17 @@
 <?php
 
-namespace Ssaezba\Grammar\Output\Php;
+namespace Ssaezba\GrammarGen\Output\Php;
 
 use Ssaezba\PhpFastCode\Core\Directory;
 use Ssaezba\PhpFastCode\Core\TextBlock;
 use Ssaezba\PhpFastCode\Php\PhpClass;
 use Ssaezba\PhpFastCode\Php\PhpMember;
-use Ssaezba\Grammar\Code\Php\PhpToken;
-use Ssaezba\Grammar\Code\Php\PhpTokenDefinition;
-use Ssaezba\Grammar\DOM\CheckGrammar;
-use Ssaezba\Grammar\Code\Php\PhpGrammar;
-use Ssaezba\Grammar\Grammar\BaseGrammar;
-use Ssaezba\Grammar\Model\TokenDefinition;
+use Ssaezba\GrammarGen\Code\Php\PhpToken;
+use Ssaezba\GrammarGen\Code\Php\PhpTokenDefinition;
+use Ssaezba\GrammarGen\DOM\CheckGrammar;
+use Ssaezba\GrammarGen\Code\Php\PhpGrammar;
+use Ssaezba\GrammarGen\Grammar\BaseGrammar;
+use Ssaezba\GrammarGen\Model\TokenDefinition;
 use Ssaezba\AppSupport\Support\Facades\Log;
 
 /**

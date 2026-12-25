@@ -13,9 +13,9 @@
  *     SyntaxItem EClass user operations implementation
  */
 
-namespace Ssaezba\Grammar\Grammar\SyntaxTree;
+namespace Ssaezba\GrammarGen\Grammar\SyntaxTree;
 
-use Ssaezba\Grammar\Input\Token;
+use Ssaezba\GrammarGen\Input\Token;
 use Ssaezba\AppSupport\Support\Facades\Config;
 use Ssaezba\AppSupport\Support\Facades\Log;
 

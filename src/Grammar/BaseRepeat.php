@@ -1,12 +1,12 @@
 <?php
 
-namespace Ssaezba\Grammar\Grammar;
+namespace Ssaezba\GrammarGen\Grammar;
 
-use Ssaezba\Grammar\Code\Php\PhpCondition;
-use Ssaezba\Grammar\Grammar\SyntaxTree\NextItem;
-use Ssaezba\Grammar\Grammar\SyntaxTree\SyntaxItem;
-use Ssaezba\Grammar\Model\Repeat;
-use Ssaezba\Grammar\Contracts\GrammarElementInterface;
+use Ssaezba\GrammarGen\Code\Php\PhpCondition;
+use Ssaezba\GrammarGen\Grammar\SyntaxTree\NextItem;
+use Ssaezba\GrammarGen\Grammar\SyntaxTree\SyntaxItem;
+use Ssaezba\GrammarGen\Model\Repeat;
+use Ssaezba\GrammarGen\Contracts\GrammarElementInterface;
 use Ssaezba\AppSupport\Support\Facades\Log;
 
 class BaseRepeat extends Repeat implements GrammarElementInterface

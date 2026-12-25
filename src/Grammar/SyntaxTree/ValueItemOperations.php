@@ -13,9 +13,9 @@
  *     ValueItem EClass user operations implementation
  */
 
-namespace Ssaezba\Grammar\Grammar\SyntaxTree;
+namespace Ssaezba\GrammarGen\Grammar\SyntaxTree;
 
-use Ssaezba\Grammar\Facades\Grammar;
+use Ssaezba\GrammarGen\Facades\Grammar;
 use Ssaezba\AppSupport\Support\Facades\Log;
 
 trait ValueItemOperations

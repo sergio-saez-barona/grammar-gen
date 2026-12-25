@@ -22,11 +22,11 @@
  *
  */
 
-namespace Ssaezba\Grammar\DOM;
+namespace Ssaezba\GrammarGen\DOM;
 
 use \DOMDocument;
 use \DOMElement;
-use Ssaezba\Grammar\Input\Type;
+use Ssaezba\GrammarGen\Input\Type;
 
 /**
  * Converts a DOM EBNF grammar in a single rule grammar with all the non-terminals inlined

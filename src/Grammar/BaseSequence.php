@@ -1,11 +1,11 @@
 <?php
 
-namespace Ssaezba\Grammar\Grammar;
+namespace Ssaezba\GrammarGen\Grammar;
 
-use Ssaezba\Grammar\Grammar\SyntaxTree\NextItem;
-use Ssaezba\Grammar\Grammar\SyntaxTree\SyntaxItem;
-use Ssaezba\Grammar\Model\Sequence;
-use Ssaezba\Grammar\Contracts\GrammarElementInterface;
+use Ssaezba\GrammarGen\Grammar\SyntaxTree\NextItem;
+use Ssaezba\GrammarGen\Grammar\SyntaxTree\SyntaxItem;
+use Ssaezba\GrammarGen\Model\Sequence;
+use Ssaezba\GrammarGen\Contracts\GrammarElementInterface;
 
 class BaseSequence extends Sequence implements GrammarElementInterface
 {

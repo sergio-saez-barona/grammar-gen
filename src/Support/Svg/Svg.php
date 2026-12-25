@@ -1,6 +1,6 @@
 <?php
 
-namespace Ssaezba\Grammar\Support\Svg;
+namespace Ssaezba\GrammarGen\Support\Svg;
 
 class Svg
 {

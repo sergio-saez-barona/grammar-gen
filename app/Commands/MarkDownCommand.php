@@ -5,8 +5,8 @@ namespace App\Commands;
 
 
 use App\Console;
-use Ssaezba\Grammar\DOM\FilterGrammar;
-use Ssaezba\Grammar\DOM\HtmlGrammar;
+use Ssaezba\GrammarGen\DOM\FilterGrammar;
+use Ssaezba\GrammarGen\DOM\HtmlGrammar;
 use Ssaezba\AppSupport\Console\OptionList;
 use Ssaezba\AppSupport\Console\Terminal;
 use Ssaezba\AppSupport\Console\Value;

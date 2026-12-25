@@ -1,6 +1,6 @@
 <?php
 
-namespace Ssaezba\Grammar\Output\Php;
+namespace Ssaezba\GrammarGen\Output\Php;
 
 // require_once "code-helpers.php";
 
@@ -10,10 +10,10 @@ use Ssaezba\PhpFastCode\Facades\Code;
 use Ssaezba\PhpFastCode\Facades\CodeFactory;
 use Ssaezba\PhpFastCode\Php\PhpClass;
 use Ssaezba\PhpFastCode\Php\PhpMethod;
-use Ssaezba\Grammar\Grammar\BaseGrammar;
+use Ssaezba\GrammarGen\Grammar\BaseGrammar;
 use Ssaezba\AppSupport\Support\Facades\Config;
 use Ssaezba\AppSupport\Support\Facades\Log;
-use Ssaezba\Grammar\DOM\EBNFGrammar;
+use Ssaezba\GrammarGen\DOM\EBNFGrammar;
 
 class PhpBuilderCode
 {

@@ -1,12 +1,12 @@
 <?php
 
-namespace Ssaezba\Grammar\Code\Php;
+namespace Ssaezba\GrammarGen\Code\Php;
 
 use Ssaezba\PhpFastCode\Core\TextBlock;
-use Ssaezba\Grammar\Grammar\SyntaxTree\TokenType;
-use Ssaezba\Grammar\Grammar\SyntaxTree\TypeItem;
-use Ssaezba\Grammar\Grammar\SyntaxTree\ValueItem;
-use Ssaezba\Grammar\Model\SyntaxItem;
+use Ssaezba\GrammarGen\Grammar\SyntaxTree\TokenType;
+use Ssaezba\GrammarGen\Grammar\SyntaxTree\TypeItem;
+use Ssaezba\GrammarGen\Grammar\SyntaxTree\ValueItem;
+use Ssaezba\GrammarGen\Model\SyntaxItem;
 use Ssaezba\AppSupport\Support\Facades\Log;
 use Ssaezba\AppSupport\Utilities\Str;
 

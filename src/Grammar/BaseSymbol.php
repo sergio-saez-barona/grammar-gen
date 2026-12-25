@@ -1,12 +1,12 @@
 <?php
 
-namespace Ssaezba\Grammar\Grammar;
+namespace Ssaezba\GrammarGen\Grammar;
 
-use Ssaezba\Grammar\Grammar\SyntaxTree\NextItem;
-use Ssaezba\Grammar\Grammar\SyntaxTree\SyntaxItem;
-use Ssaezba\Grammar\Grammar\SyntaxTree\TokenType;
-use Ssaezba\Grammar\Model\Symbol;
-use Ssaezba\Grammar\Contracts\GrammarElementInterface;
+use Ssaezba\GrammarGen\Grammar\SyntaxTree\NextItem;
+use Ssaezba\GrammarGen\Grammar\SyntaxTree\SyntaxItem;
+use Ssaezba\GrammarGen\Grammar\SyntaxTree\TokenType;
+use Ssaezba\GrammarGen\Model\Symbol;
+use Ssaezba\GrammarGen\Contracts\GrammarElementInterface;
 
 class BaseSymbol extends Symbol implements GrammarElementInterface
 {

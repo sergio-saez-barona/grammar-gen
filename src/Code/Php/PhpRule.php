@@ -1,11 +1,11 @@
 <?php
 
-namespace Ssaezba\Grammar\Code\Php;
+namespace Ssaezba\GrammarGen\Code\Php;
 
 use Ssaezba\PhpFastCode\Core\TextBlock;
 use Ssaezba\PhpFastCode\Facades\CodeFactory;
 use Ssaezba\PhpFastCode\Php\PhpMethod;
-use Ssaezba\Grammar\Grammar\BaseRule;
+use Ssaezba\GrammarGen\Grammar\BaseRule;
 use Ssaezba\AppSupport\Support\Facades\Config;
 use Ssaezba\AppSupport\Support\Facades\Log;
 use Ssaezba\AppSupport\Utilities\Str;

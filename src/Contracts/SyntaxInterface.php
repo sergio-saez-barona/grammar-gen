@@ -1,8 +1,8 @@
 <?php
 
-namespace Ssaezba\Grammar\Contracts;
+namespace Ssaezba\GrammarGen\Contracts;
 
-use Ssaezba\Grammar\Model\Grammar;
+use Ssaezba\GrammarGen\Model\Grammar;
 
 interface SyntaxInterface
 {

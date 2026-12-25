@@ -1,6 +1,6 @@
 <?php
 
-namespace Ssaezba\Grammar\Input;
+namespace Ssaezba\GrammarGen\Input;
 
 use Ssaezba\AppSupport\Support\Facades\Log;
 
@@ -51,7 +51,7 @@ class Stream
         if (!$this->test($type, $value)) {
             $valueStr = "(" . (is_array($value) ? implode(" | ", $value) : (!is_null($value) ? $value : "")) . ")";
             if (is_array($type)) {
-                $expected = implode(" | ", array_map("\Ssaezba\Grammar\Input\Token::getName", $type)) . " is expected.";
+                $expected = implode(" | ", array_map("\Ssaezba\GrammarGen\Input\Token::getName", $type)) . " is expected.";
             } else {
                 $expected = "";
                 if ($type != Token::EOF) {

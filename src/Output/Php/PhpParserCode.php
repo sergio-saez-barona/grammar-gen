@@ -1,12 +1,12 @@
 <?php
 
-namespace Ssaezba\Grammar\Output\php;
+namespace Ssaezba\GrammarGen\Output\php;
 
 // require_once "code-helpers.php";
 
 use Ssaezba\PhpFastCode\Core\Directory;
-use Ssaezba\Grammar\Grammar\BaseGrammar;
-use Ssaezba\Grammar\DOM\EBNFGrammar;
+use Ssaezba\GrammarGen\Grammar\BaseGrammar;
+use Ssaezba\GrammarGen\DOM\EBNFGrammar;
 use Ssaezba\AppSupport\Support\Facades\Config;
 
 /**

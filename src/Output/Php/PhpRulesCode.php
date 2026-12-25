@@ -1,10 +1,10 @@
 <?php
 
-namespace Ssaezba\Grammar\Output\Php;
+namespace Ssaezba\GrammarGen\Output\Php;
 
 use Ssaezba\PhpFastCode\Core\Directory;
-use Ssaezba\Grammar\Code\Php\PhpRule;
-use Ssaezba\Grammar\Grammar\BaseGrammar;
+use Ssaezba\GrammarGen\Code\Php\PhpRule;
+use Ssaezba\GrammarGen\Grammar\BaseGrammar;
 
 class PhpRulesCode extends PhpClassCode
 {

@@ -22,7 +22,7 @@
  *
  */
 
-namespace Ssaezba\Grammar\DOM;
+namespace Ssaezba\GrammarGen\DOM;
 
 use \DOMElement;
 

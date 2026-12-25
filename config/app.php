@@ -58,7 +58,7 @@ return [
      */
 
     'singletons' => [
-        \Ssaezba\Grammar\Contracts\ParserInterface::class => \Ssaezba\Grammar\Input\Parser::class,
+        \Ssaezba\GrammarGen\Contracts\ParserInterface::class => \Ssaezba\GrammarGen\Input\Parser::class,
     ],
 
     /**
@@ -75,7 +75,7 @@ return [
      */
 
     'classes' => [
-        \Ssaezba\Grammar\Contracts\SyntaxInterface::class => \Ssaezba\Grammar\Support\SyntaxFactory::class,
+        \Ssaezba\GrammarGen\Contracts\SyntaxInterface::class => \Ssaezba\GrammarGen\Support\SyntaxFactory::class,
     ],
 
     /**
@@ -92,7 +92,7 @@ return [
      */
 
     'aliases' => [
-        "parser" => \Ssaezba\Grammar\Contracts\ParserInterface::class,
+        "parser" => \Ssaezba\GrammarGen\Contracts\ParserInterface::class,
     ],
 
     /**

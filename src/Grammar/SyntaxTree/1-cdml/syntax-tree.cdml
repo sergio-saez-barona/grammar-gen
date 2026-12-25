@@ -1,4 +1,4 @@
-package Ssaezba.Grammar.Grammar.SyntaxTree is transient {
+package Ssaezba.GrammarGen.Grammar.SyntaxTree is transient {
     class SyntaxTree {
         rules => SyntaxRule { name };
         nodes => SyntaxTreeNode { nodeId };

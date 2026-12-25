@@ -1,12 +1,12 @@
 <?php
 
-namespace Ssaezba\Grammar\Grammar;
+namespace Ssaezba\GrammarGen\Grammar;
 
-use Ssaezba\Grammar\Code\Php\PhpCondition;
-use Ssaezba\Grammar\Contracts\GrammarElementInterface;
-use Ssaezba\Grammar\Grammar\SyntaxTree\NextItem;
-use Ssaezba\Grammar\Grammar\SyntaxTree\SyntaxItem;
-use Ssaezba\Grammar\Model\Option;
+use Ssaezba\GrammarGen\Code\Php\PhpCondition;
+use Ssaezba\GrammarGen\Contracts\GrammarElementInterface;
+use Ssaezba\GrammarGen\Grammar\SyntaxTree\NextItem;
+use Ssaezba\GrammarGen\Grammar\SyntaxTree\SyntaxItem;
+use Ssaezba\GrammarGen\Model\Option;
 use Ssaezba\AppSupport\Support\Facades\Log;
 
 class BaseOption extends Option implements GrammarElementInterface

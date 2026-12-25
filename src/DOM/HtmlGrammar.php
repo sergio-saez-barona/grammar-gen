@@ -1,14 +1,14 @@
 <?php
 
-namespace Ssaezba\Grammar\DOM;
+namespace Ssaezba\GrammarGen\DOM;
 
 use \DOMDocument;
 use \DOMElement;
 use \DOMXPath;
 
-use Ssaezba\Grammar\Input\Type;
-use Ssaezba\Grammar\Support\HtmlHelper;
-use Ssaezba\Grammar\Support\Tags;
+use Ssaezba\GrammarGen\Input\Type;
+use Ssaezba\GrammarGen\Support\HtmlHelper;
+use Ssaezba\GrammarGen\Support\Tags;
 use Ssaezba\AppSupport\Support\Facades\Log;
 
 

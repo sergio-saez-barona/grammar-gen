@@ -22,12 +22,12 @@
  *
  */
 
-namespace Ssaezba\Grammar\DOM;
+namespace Ssaezba\GrammarGen\DOM;
 
 
 use \DOMDocument;
 use \DOMElement;
-use Ssaezba\Grammar\Input\Type;
+use Ssaezba\GrammarGen\Input\Type;
 
 /**
  * Converts a DOM EBNF grammar in a simpler DOM grammar (similar to BNF)

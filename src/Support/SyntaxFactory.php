@@ -1,10 +1,10 @@
 <?php
 
-namespace Ssaezba\Grammar\Support;
+namespace Ssaezba\GrammarGen\Support;
 
-use Ssaezba\Grammar\Contracts\SyntaxInterface;
-use Ssaezba\Grammar\Model\Grammar;
-use Ssaezba\Grammar\Model\SyntaxNode;
+use Ssaezba\GrammarGen\Contracts\SyntaxInterface;
+use Ssaezba\GrammarGen\Model\Grammar;
+use Ssaezba\GrammarGen\Model\SyntaxNode;
 use Ssaezba\AppSupport\Support\Facades\Log;
 
 class SyntaxFactory implements SyntaxInterface

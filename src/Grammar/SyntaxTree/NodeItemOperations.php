@@ -13,7 +13,7 @@
  *     NodeItem EClass user operations implementation
  */
 
-namespace Ssaezba\Grammar\Grammar\SyntaxTree;
+namespace Ssaezba\GrammarGen\Grammar\SyntaxTree;
 
 trait NodeItemOperations
 {

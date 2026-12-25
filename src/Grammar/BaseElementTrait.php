@@ -1,11 +1,11 @@
 <?php
 
-namespace Ssaezba\Grammar\Grammar;
+namespace Ssaezba\GrammarGen\Grammar;
 
-use Ssaezba\Grammar\Contracts\GrammarElementInterface;
-use Ssaezba\Grammar\Grammar\SyntaxTree\NextItem;
-use Ssaezba\Grammar\Grammar\SyntaxTree\SyntaxItem;
-use Ssaezba\Grammar\Grammar\SyntaxTree\SyntaxTreeNode;
+use Ssaezba\GrammarGen\Contracts\GrammarElementInterface;
+use Ssaezba\GrammarGen\Grammar\SyntaxTree\NextItem;
+use Ssaezba\GrammarGen\Grammar\SyntaxTree\SyntaxItem;
+use Ssaezba\GrammarGen\Grammar\SyntaxTree\SyntaxTreeNode;
 
 trait BaseElementTrait
 {

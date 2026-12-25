@@ -1,9 +1,9 @@
 <?php
 
-namespace Ssaezba\Grammar\Grammar;
+namespace Ssaezba\GrammarGen\Grammar;
 
-use Ssaezba\Grammar\Model\TokenDefinition;
-use Ssaezba\Grammar\Contracts\GrammarElementInterface;
+use Ssaezba\GrammarGen\Model\TokenDefinition;
+use Ssaezba\GrammarGen\Contracts\GrammarElementInterface;
 
 class BaseTokenDefinition extends TokenDefinition
 {

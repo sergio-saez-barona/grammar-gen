@@ -1,17 +1,17 @@
 <?php
 
-namespace Ssaezba\Grammar\Code\Php;
+namespace Ssaezba\GrammarGen\Code\Php;
 
 use Ssaezba\PhpFastCode\C\CSwitch;
 use Ssaezba\PhpFastCode\Core\TextBlock;
 use Ssaezba\PhpFastCode\Facades\CodeFactory;
-use Ssaezba\Grammar\Contracts\PhpCodeInterface;
-use Ssaezba\Grammar\Grammar\BaseChoice;
-use Ssaezba\Grammar\Grammar\SyntaxTree\SyntaxItem;
-use Ssaezba\Grammar\Grammar\SyntaxTree\TokenType;
-use Ssaezba\Grammar\Grammar\SyntaxTree\TypeItem;
-use Ssaezba\Grammar\Grammar\SyntaxTree\ValueItem;
-use Ssaezba\Grammar\Input\Token;
+use Ssaezba\GrammarGen\Contracts\PhpCodeInterface;
+use Ssaezba\GrammarGen\Grammar\BaseChoice;
+use Ssaezba\GrammarGen\Grammar\SyntaxTree\SyntaxItem;
+use Ssaezba\GrammarGen\Grammar\SyntaxTree\TokenType;
+use Ssaezba\GrammarGen\Grammar\SyntaxTree\TypeItem;
+use Ssaezba\GrammarGen\Grammar\SyntaxTree\ValueItem;
+use Ssaezba\GrammarGen\Input\Token;
 use Ssaezba\AppSupport\Support\Facades\Config;
 use Ssaezba\AppSupport\Support\Facades\Log;
 use Psr\Log\LogLevel;

@@ -20,7 +20,7 @@
  * @author Universitat Politècnica de València
  */
 
-namespace Ssaezba\Grammar\Input;
+namespace Ssaezba\GrammarGen\Input;
 
 /**
  * Represents the type of an EBNF node type.

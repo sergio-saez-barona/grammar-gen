@@ -15,7 +15,7 @@ FILES = syntax-tree.cdml
 .PHONY : default php install-php clean-php all-php
 default: php
 PHP-DIR = auto/php
-PHP-OUT = ${PHP-DIR}/Ssaezba/Grammar/Grammar/SyntaxTree
+PHP-OUT = ${PHP-DIR}/Ssaezba/GrammarGen/Grammar/SyntaxTree
 PHP-TARGET = ..
 php: clean-php
 	@echo "\n### Generating PHP code ...\n"

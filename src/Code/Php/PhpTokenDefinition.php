@@ -1,10 +1,10 @@
 <?php
 
-namespace Ssaezba\Grammar\Code\Php;
+namespace Ssaezba\GrammarGen\Code\Php;
 
 use Ssaezba\PhpFastCode\Core\TextBlock;
-use Ssaezba\Grammar\DOM\CheckGrammar;
-use Ssaezba\Grammar\Grammar\BaseTokenDefinition;
+use Ssaezba\GrammarGen\DOM\CheckGrammar;
+use Ssaezba\GrammarGen\Grammar\BaseTokenDefinition;
 
 class PhpTokenDefinition extends BaseTokenDefinition
 {

@@ -1,14 +1,14 @@
 <?php
 
-namespace Ssaezba\Grammar\Grammar;
+namespace Ssaezba\GrammarGen\Grammar;
 
-use Ssaezba\Grammar\Grammar\SyntaxTree\NextItem;
-use Ssaezba\Grammar\Grammar\SyntaxTree\SyntaxItem;
-use Ssaezba\Grammar\Grammar\SyntaxTree\SyntaxTreeNode;
-use Ssaezba\Grammar\Grammar\SyntaxTree\SyntaxTree;
-use Ssaezba\Grammar\Grammar\SyntaxTree\TokenType;
-use Ssaezba\Grammar\Model\Grammar;
-use Ssaezba\Grammar\DOM\EBNFGrammar;
+use Ssaezba\GrammarGen\Grammar\SyntaxTree\NextItem;
+use Ssaezba\GrammarGen\Grammar\SyntaxTree\SyntaxItem;
+use Ssaezba\GrammarGen\Grammar\SyntaxTree\SyntaxTreeNode;
+use Ssaezba\GrammarGen\Grammar\SyntaxTree\SyntaxTree;
+use Ssaezba\GrammarGen\Grammar\SyntaxTree\TokenType;
+use Ssaezba\GrammarGen\Model\Grammar;
+use Ssaezba\GrammarGen\DOM\EBNFGrammar;
 use Ssaezba\AppSupport\Support\Facades\Config;
 use Ssaezba\AppSupport\Support\Facades\Log;
 

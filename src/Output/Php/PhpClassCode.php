@@ -1,12 +1,12 @@
 <?php
 
-namespace Ssaezba\Grammar\Output\Php;
+namespace Ssaezba\GrammarGen\Output\Php;
 
 use Ssaezba\PhpFastCode\Core\Directory;
 use Ssaezba\PhpFastCode\Php\PhpClass;
 use Ssaezba\PhpFastCode\Php\PhpFile;
-use Ssaezba\Grammar\Code\Php\PhpGrammar;
-use Ssaezba\Grammar\Grammar\BaseGrammar;
+use Ssaezba\GrammarGen\Code\Php\PhpGrammar;
+use Ssaezba\GrammarGen\Grammar\BaseGrammar;
 use Ssaezba\AppSupport\Support\Facades\Log;
 
 class PhpClassCode

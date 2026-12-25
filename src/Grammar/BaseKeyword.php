@@ -1,12 +1,12 @@
 <?php
 
-namespace Ssaezba\Grammar\Grammar;
+namespace Ssaezba\GrammarGen\Grammar;
 
-use Ssaezba\Grammar\Grammar\SyntaxTree\NextItem;
-use Ssaezba\Grammar\Grammar\SyntaxTree\SyntaxItem;
-use Ssaezba\Grammar\Grammar\SyntaxTree\TokenType;
-use Ssaezba\Grammar\Model\Keyword;
-use Ssaezba\Grammar\Contracts\GrammarElementInterface;
+use Ssaezba\GrammarGen\Grammar\SyntaxTree\NextItem;
+use Ssaezba\GrammarGen\Grammar\SyntaxTree\SyntaxItem;
+use Ssaezba\GrammarGen\Grammar\SyntaxTree\TokenType;
+use Ssaezba\GrammarGen\Model\Keyword;
+use Ssaezba\GrammarGen\Contracts\GrammarElementInterface;
 
 class BaseKeyword extends Keyword implements GrammarElementInterface
 {

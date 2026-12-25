@@ -1,11 +1,11 @@
 <?php
 
-namespace Ssaezba\Grammar\DOM;
+namespace Ssaezba\GrammarGen\DOM;
 
 use DOMDocument;
 use DOMElement;
 use Ssaezba\AppSupport\Console\Terminal;
-use Ssaezba\Grammar\Input\Type;
+use Ssaezba\GrammarGen\Input\Type;
 use Ssaezba\AppSupport\Support\Facades\Log;
 
 /**

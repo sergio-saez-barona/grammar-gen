@@ -1,22 +1,22 @@
 <?php
 
-namespace Ssaezba\Grammar\DOM;
+namespace Ssaezba\GrammarGen\DOM;
 
-use Ssaezba\Grammar\Facades\Syntax;
-use Ssaezba\Grammar\Input\Type;
-use Ssaezba\Grammar\Model\Choice;
-use Ssaezba\Grammar\Model\Grammar;
-use Ssaezba\Grammar\Model\Group;
-use Ssaezba\Grammar\Model\Identifier;
-use Ssaezba\Grammar\Model\Option;
-use Ssaezba\Grammar\Model\Repeat;
-use Ssaezba\Grammar\Model\Rule;
-use Ssaezba\Grammar\Model\Sequence;
-use Ssaezba\Grammar\Model\SyntaxItem;
-use Ssaezba\Grammar\Model\SyntaxNode;
-use Ssaezba\Grammar\Model\Terminal;
-use Ssaezba\Grammar\Model\Token;
-use Ssaezba\Grammar\Model\TokenDefinition;
+use Ssaezba\GrammarGen\Facades\Syntax;
+use Ssaezba\GrammarGen\Input\Type;
+use Ssaezba\GrammarGen\Model\Choice;
+use Ssaezba\GrammarGen\Model\Grammar;
+use Ssaezba\GrammarGen\Model\Group;
+use Ssaezba\GrammarGen\Model\Identifier;
+use Ssaezba\GrammarGen\Model\Option;
+use Ssaezba\GrammarGen\Model\Repeat;
+use Ssaezba\GrammarGen\Model\Rule;
+use Ssaezba\GrammarGen\Model\Sequence;
+use Ssaezba\GrammarGen\Model\SyntaxItem;
+use Ssaezba\GrammarGen\Model\SyntaxNode;
+use Ssaezba\GrammarGen\Model\Terminal;
+use Ssaezba\GrammarGen\Model\Token;
+use Ssaezba\GrammarGen\Model\TokenDefinition;
 use Ssaezba\ParserSupport\ParserNode;
 
 class SyntaxGrammar

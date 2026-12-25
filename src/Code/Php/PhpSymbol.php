@@ -1,11 +1,11 @@
 <?php
 
-namespace Ssaezba\Grammar\Code\Php;
+namespace Ssaezba\GrammarGen\Code\Php;
 
 use Ssaezba\PhpFastCode\Core\TextBlock;
-use Ssaezba\Grammar\Grammar\BaseSymbol;
-use Ssaezba\Grammar\Contracts\PhpCodeInterface;
-use Ssaezba\Grammar\Input\Token;
+use Ssaezba\GrammarGen\Grammar\BaseSymbol;
+use Ssaezba\GrammarGen\Contracts\PhpCodeInterface;
+use Ssaezba\GrammarGen\Input\Token;
 use Ssaezba\AppSupport\Support\Facades\Log;
 
 class PhpSymbol extends BaseSymbol implements PhpCodeInterface

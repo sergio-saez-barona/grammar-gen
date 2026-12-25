@@ -1,10 +1,10 @@
 <?php
 
-namespace Ssaezba\Grammar\Code\Php;
+namespace Ssaezba\GrammarGen\Code\Php;
 
 use Ssaezba\PhpFastCode\Core\TextBlock;
-use Ssaezba\Grammar\Grammar\BaseKeyword;
-use Ssaezba\Grammar\Contracts\PhpCodeInterface;
+use Ssaezba\GrammarGen\Grammar\BaseKeyword;
+use Ssaezba\GrammarGen\Contracts\PhpCodeInterface;
 use Ssaezba\AppSupport\Support\Facades\Log;
 
 class PhpKeyword extends BaseKeyword implements PhpCodeInterface

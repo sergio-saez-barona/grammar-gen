@@ -1,7 +1,7 @@
 <?php
 
 
-namespace Ssaezba\Grammar\Input;
+namespace Ssaezba\GrammarGen\Input;
 
 
 use Ssaezba\AppSupport\Support\Facades\Log;

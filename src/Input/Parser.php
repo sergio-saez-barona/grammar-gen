@@ -7,11 +7,11 @@
  * @author Universitat Politècnica de València
  */
 
-namespace Ssaezba\Grammar\Input;
+namespace Ssaezba\GrammarGen\Input;
 
 use DOMElement;
 use DOMNode;
-use Ssaezba\Grammar\DOM\CheckGrammar;
+use Ssaezba\GrammarGen\DOM\CheckGrammar;
 use Ssaezba\AppSupport\Support\Facades\Log;
 use Psr\Log\LogLevel;
 

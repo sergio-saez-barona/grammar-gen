@@ -5,9 +5,9 @@ namespace App\Commands;
 
 
 use App\Console;
-use Ssaezba\Grammar\DOM\CheckGrammar;
-use Ssaezba\Grammar\DOM\SyntaxGrammar;
-use Ssaezba\Grammar\Syntax\SyntaxTable;
+use Ssaezba\GrammarGen\DOM\CheckGrammar;
+use Ssaezba\GrammarGen\DOM\SyntaxGrammar;
+use Ssaezba\GrammarGen\Syntax\SyntaxTable;
 use Ssaezba\AppSupport\Support\Facades\Config;
 
 class CheckCommand extends GrammarCommand

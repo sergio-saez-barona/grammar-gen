@@ -1,6 +1,6 @@
 <?php
 
-namespace Ssaezba\Grammar\Contracts;
+namespace Ssaezba\GrammarGen\Contracts;
 
 use Ssaezba\PhpFastCode\Core\TextBlock;
 

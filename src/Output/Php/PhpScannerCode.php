@@ -1,12 +1,12 @@
 <?php
 
-namespace Ssaezba\Grammar\Output\Php;
+namespace Ssaezba\GrammarGen\Output\Php;
 
 use Ssaezba\PhpFastCode\Core\Directory;
 use Ssaezba\PhpFastCode\Php\PhpMember;
 use Ssaezba\PhpFastCode\Php\PhpMethod;
-use Ssaezba\Grammar\Code\Php\PhpTokenDefinition;
-use Ssaezba\Grammar\Grammar\BaseGrammar;
+use Ssaezba\GrammarGen\Code\Php\PhpTokenDefinition;
+use Ssaezba\GrammarGen\Grammar\BaseGrammar;
 
 /**
  * It generates the lexer files

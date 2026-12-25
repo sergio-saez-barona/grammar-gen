@@ -22,7 +22,7 @@
  *
  */
 
-namespace Ssaezba\Grammar\Support;
+namespace Ssaezba\GrammarGen\Support;
 
 class HtmlHelper
 {
