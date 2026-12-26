@@ -44,7 +44,6 @@ class CheckCommand extends GrammarCommand
 
         $dom = $this->parseGrammar($grammarfile);
 
-        Config::load("code");
 
         // $syntax = new SyntaxTable($dom);
         // $syntax->computeSyntax();

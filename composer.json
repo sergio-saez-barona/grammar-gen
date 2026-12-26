@@ -15,7 +15,7 @@
   "homepage": "https://github.com/sergio-saez-barona/grammar-gen",
   "require": {
     "php": ">=8.2",
-    "ssaezba/app-support": "^2.0",
+    "ssaezba/app-support": "^2.2",
     "ssaezba/parser-support": "dev-main",
     "ssaezba/php-fast-code": "dev-main",
     "ext-dom": "*",
@@ -56,5 +56,8 @@
     "bin/cdt-grammar-gen"
   ],
   "minimum-stability": "dev",
-  "prefer-stable": true
+  "prefer-stable": true,
+  "extra": {
+    "copyright-year": "2022"
+  }
 }

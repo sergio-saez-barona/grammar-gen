@@ -13,9 +13,14 @@ use Ssaezba\GrammarGen\DOM\SyntaxGrammar;
 use Ssaezba\GrammarGen\Grammar\BaseGrammar;
 use Ssaezba\GrammarGen\Output\Php\PhpBuilderCode;
 use Ssaezba\AppSupport\Support\Facades\Config;
+use Ssaezba\AppSupport\Support\Facades\Log;
+use Ssaezba\PhpFastCode\Core\CodeHeader;
 
 class GenerateCommand extends GrammarCommand
 {
+    /** Name of the tool in the signature of the generated files */
+    public const Tool = "cdt-grammar-gen";
+
 
     private array $langs = [];
 
@@ -36,7 +41,6 @@ class GenerateCommand extends GrammarCommand
 
     public function boot(): void
     {
-        Config::load("code");
 
         // Options
         $this->addGrammarOptions();
@@ -61,22 +65,22 @@ class GenerateCommand extends GrammarCommand
 
         $factoryOpt = new Flag("model-factory");
         $factoryOpt->setDescription("Use a factory method to create model objects");
-        $factoryOpt->setDefault(Config::get("code.options.model-factory", false));
+        $factoryOpt->setDefault(false);
         $this->options->addOption($factoryOpt);
 
         $scannerOpt = new Flag("scanner-code");
         $scannerOpt->setDescription("Includes code for extending the scanner behaviour");
-        $scannerOpt->setDefault(Config::get("code.options.scanner-code", true));
+        $scannerOpt->setDefault(true);
         $this->options->addOption($scannerOpt);
 
         $parserOpt = new Flag("parser-code");
         $parserOpt->setDescription("Includes code for extending the parser behaviour");
-        $parserOpt->setDefault(Config::get("code.options.parser-code", true));
+        $parserOpt->setDefault(true);
         $this->options->addOption($parserOpt);
 
         $maxKOpt = new Value("max-k", "k");
         $maxKOpt->setDescription("Maximum allowed lookahead value for a valid LL(k) grammar");
-        $maxKOpt->setDefault(Config::get("code.options.max-k", 2));
+        $maxKOpt->setDefault(2);
         $maxKOpt->setLabel("number");
         $this->options->addOption($maxKOpt);
 
@@ -85,6 +89,12 @@ class GenerateCommand extends GrammarCommand
         $outputDir->setLabel("path");
         $this->options->addOption($outputDir);
 
+        // composer.json with the data of the header of the generated files
+        $composerOpt = new Value("composer");
+        $composerOpt->setLabel("file");
+        $composerOpt->setDescription("composer.json with the name, authors and license for the header of the generated " .
+            "files (default: the one of the current directory or of its parents)");
+        $this->options->addOption($composerOpt);
         $this->setOptionList($this->options);
 
         // Arguments
@@ -98,6 +108,7 @@ class GenerateCommand extends GrammarCommand
         $console->showInfo();
 
         Config::set("code.options.max-k", $this->config->get("max-k"));
+        $this->setCodeHeader();
 
         $args = $this->getActualArguments();
 
@@ -133,4 +144,20 @@ class GenerateCommand extends GrammarCommand
         Terminal::println("done.", Terminal::Blue);
     }
 
+
+    /**
+     * Header of the generated files, from the composer.json of the project (anonymous if there is none or it
+     * is incomplete, with a warning)
+     */
+    private function setCodeHeader(): void
+    {
+        try {
+            $warning = CodeHeader::configure(self::Tool, $this->config->get("composer", ""));
+        } catch (\InvalidArgumentException $error) {
+            Log::critical(ucfirst($error->getMessage()));
+        }
+        if (!empty($warning)) {
+            Log::warning($warning);
+        }
+    }
 }
