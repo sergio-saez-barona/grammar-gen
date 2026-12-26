@@ -1,10 +1,10 @@
 <?php
-
 /**
- * @license MIT (see the LICENSE file of this package)
+ * This file is part of ssaezba/grammar-gen.
+ *
  * @author Sergio Sáez <ssaezba@upv.edu.es>
- * @author Instituto Universitario Mixto Tecnológico de Informática
- * @author Universitat Politècnica de València
+ * @copyright 2022-2026 Sergio Sáez
+ * @license MIT
  */
 
 namespace Ssaezba\GrammarGen\Input;
