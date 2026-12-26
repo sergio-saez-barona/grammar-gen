@@ -27,10 +27,14 @@ bin/cdt-grammar-gen markdown -o grammar.md grammar.ebnf
 
 | Package | Role |
 |---------|------|
-| [`ssaezba/parsersupport`](https://github.com/sergio-saez-barona/parser-support) | Runtime of the generated parsers (`ParserBase`, `ScannerBase`, `Stream`, `ParserNode`, `ModelCheckTrait`). Required by the projects that use a generated parser. |
+| [`ssaezba/parser-support`](https://github.com/sergio-saez-barona/parser-support) | Runtime of the generated parsers (`ParserBase`, `ScannerBase`, `Stream`, `ParserNode`, `ModelCheckTrait`). Required by the projects that use a generated parser. |
 | [`cdt-datamodel-tool`](https://github.com/sergio-saez-barona/datamodel-tool) | Generates the model classes from CDML (`doc/CDML.md` there describes the language). |
 | [`ssaezba/datamodel-core`](https://github.com/sergio-saez-barona/datamodel-core) | Root classes of the generated models (`EClass`, JSON serialization). |
-| [`ssaezba/appsupport`](https://github.com/sergio-saez-barona/app-support) | Command line application support (used by the tool and by the parser runtime). |
+| [`ssaezba/app-support`](https://github.com/sergio-saez-barona/app-support) | Command line application support (used by the tool and by the parser runtime). |
 
 The models of `cdt-grammar-gen` itself are written in CDML (`src/Model/1-cdml`, `src/Grammar/SyntaxTree/1-cdml`),
 and the parser of `cdt-datamodel-tool` is generated with this tool.
+
+## License
+
+MIT. See [LICENSE](LICENSE).

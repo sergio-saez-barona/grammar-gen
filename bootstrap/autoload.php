@@ -14,5 +14,19 @@ define('APP_START', microtime(true));
 |
 */
 
-require __DIR__.'/../vendor/autoload.php';
+$autoloaders = [
+    $GLOBALS['_composer_autoload_path'] ?? null,    // the project, when Composer runs the program
+    __DIR__ . '/../../../autoload.php',             // installed as a dependency: vendor/ssaezba/<package>/bootstrap
+    __DIR__ . '/../vendor/autoload.php',            // this package on its own
+];
+foreach ($autoloaders as $autoloader) {
+    if ($autoloader !== null && file_exists($autoloader)) {
+        require $autoloader;
+        break;
+    }
+}
+if (!class_exists(\Ssaezba\AppSupport\Console\Console::class)) {
+    fwrite(STDERR, "error: Composer autoloader not found. Run 'composer install' first.\n");
+    exit(1);
+}
 

@@ -39,8 +39,8 @@ model.cdml   ──cdt-datamodel-tool php────▶ model classes          
 * Hand-written **subclasses** of the generated parser and scanner complete the behaviour: scanner options, actions at
   the beginning or end of rules, semantic checks.
 * At run time the generated code needs the library
-  [`ssaezba/parsersupport`](https://github.com/sergio-saez-barona/parser-support) (base classes of the parser and
-  scanner, and the CDML model of `ParserNode`), which brings `ssaezba/datamodel-core` and `ssaezba/appsupport`.
+  [`ssaezba/parser-support`](https://github.com/sergio-saez-barona/parser-support) (base classes of the parser and
+  scanner, and the CDML model of `ParserNode`), which brings `ssaezba/datamodel-core` and `ssaezba/app-support`.
 
 `cdt-datamodel-tool` itself is built this way: its parser is generated from `src/0-ebnf/cdml.ebnf` and its model
 from `src/1-cdml/model.cdml`.
@@ -214,7 +214,7 @@ the factory uses it if it is visible, and otherwise calls `create()`, which alwa
 
 ### Running the parser
 
-The parser libraries log and read configuration through the facades of `ssaezba/appsupport`, so an application
+The parser libraries log and read configuration through the facades of `ssaezba/app-support`, so an application
 container must exist. In a command line application built with `appsupport` it already exists. In a plain script:
 
 ```php
@@ -255,7 +255,7 @@ Notes:
 
 * The CDML model imports the model of `ParserNode` with `import "parser-support.cdml" as Input;`, and its classes
   extend `Input::ParserNode` (directly or through a base class). `cdt-datamodel-tool` finds `parser-support.cdml`
-  automatically in the installed `ssaezba/parsersupport` package.
+  automatically in the installed `ssaezba/parser-support` package.
 * Boolean getters are `getX()` unless the attribute has `with eData::get = "is"` (`isX()`) or `"has"` (`hasX()`).
   The grammar only uses setters, so this only matters for the hand-written code.
 * Plurals follow English rules (`entry` → `entries`): the CDML list or map must use the plural of the item name.
@@ -331,7 +331,7 @@ The files of [examples/config](examples/config):
    ```
 
 4. Write the subclasses (`src/App/ConfigParser.php`, `src/App/ConfigScanner.php`, see above) and a
-   `composer.json` with `ssaezba/parsersupport` and the autoload of the three namespaces (`Demo\Parser\` →
+   `composer.json` with `ssaezba/parser-support` and the autoload of the three namespaces (`Demo\Parser\` →
    `src/Parser`, `Demo\Model\` → `src/Model`, `Demo\` → `src/App`). The packages are not in Packagist: declare the
    GitHub repositories of `app-support`, `datamodel-core` and `parser-support` as `vcs` repositories.
 

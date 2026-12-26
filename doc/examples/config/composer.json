@@ -2,7 +2,7 @@
   "name": "demo/config-parser",
   "require": {
     "php": ">=8.2",
-    "ssaezba/parsersupport": "dev-main"
+    "ssaezba/parser-support": "dev-main"
   },
   "repositories": [
     { "type": "vcs", "url": "git@github.com:sergio-saez-barona/app-support.git" },

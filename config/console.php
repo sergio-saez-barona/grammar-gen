@@ -2,10 +2,10 @@
 
 return [
     'commands' => [
-        "generate" => \App\Commands\GenerateCommand::class,
-        "check" => \App\Commands\CheckCommand::class,
-        "html" => \App\Commands\HtmlCommand::class,
-        "markdown" => \App\Commands\MarkDownCommand::class,
-        "dom" => \App\Commands\DomCommand::class,
+        "generate" => \Ssaezba\GrammarGen\App\Commands\GenerateCommand::class,
+        "check" => \Ssaezba\GrammarGen\App\Commands\CheckCommand::class,
+        "html" => \Ssaezba\GrammarGen\App\Commands\HtmlCommand::class,
+        "markdown" => \Ssaezba\GrammarGen\App\Commands\MarkDownCommand::class,
+        "dom" => \Ssaezba\GrammarGen\App\Commands\DomCommand::class,
     ]
 ];

@@ -7,7 +7,7 @@
  * @author Universitat Politècnica de València
  */
 
-namespace App;
+namespace Ssaezba\GrammarGen\App;
 
 use Ssaezba\AppSupport\Console\Terminal;
 

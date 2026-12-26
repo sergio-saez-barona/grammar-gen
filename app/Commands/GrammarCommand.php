@@ -1,7 +1,7 @@
 <?php
 
 
-namespace App\Commands;
+namespace Ssaezba\GrammarGen\App\Commands;
 
 use Ssaezba\AppSupport\Console\Command;
 use Ssaezba\AppSupport\Console\InputFile;

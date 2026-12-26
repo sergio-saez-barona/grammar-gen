@@ -1,10 +1,10 @@
 <?php
 
 
-namespace App\Commands;
+namespace Ssaezba\GrammarGen\App\Commands;
 
 
-use App\Console;
+use Ssaezba\GrammarGen\App\Console;
 use Ssaezba\GrammarGen\DOM\HtmlGrammar;
 use Ssaezba\AppSupport\Console\OptionList;
 use Ssaezba\AppSupport\Console\Terminal;
