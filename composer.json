@@ -15,9 +15,9 @@
   "homepage": "https://github.com/sergio-saez-barona/grammar-gen",
   "require": {
     "php": ">=8.2",
-    "ssaezba/app-support": "^2.2",
-    "ssaezba/parser-support": "dev-main",
-    "ssaezba/php-fast-code": "dev-main",
+    "ssaezba/app-support": "^2.3",
+    "ssaezba/parser-support": "^0.1",
+    "ssaezba/php-fast-code": "^0.1",
     "ext-dom": "*",
     "ext-gd": "*"
   },
@@ -27,23 +27,7 @@
   "repositories": [
     {
       "type": "vcs",
-      "url": "git@github.com:sergio-saez-barona/app-support.git"
-    },
-    {
-      "type": "vcs",
-      "url": "git@github.com:sergio-saez-barona/parser-support.git"
-    },
-    {
-      "type": "vcs",
-      "url": "git@github.com:sergio-saez-barona/php-fast-code.git"
-    },
-    {
-      "type": "vcs",
-      "url": "git@github.com:sergio-saez-barona/datamodel-core.git"
-    },
-    {
-      "type": "vcs",
-      "url": "git@github.com:sergio-saez-barona/datamodel-tool.git"
+      "url": "https://github.com/sergio-saez-barona/datamodel-tool"
     }
   ],
   "autoload": {
