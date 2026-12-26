@@ -22,14 +22,8 @@
     "ext-gd": "*"
   },
   "require-dev": {
-    "ssaezba/datamodel-tool": "dev-main"
+    "ssaezba/datamodel-tool": "^0.2"
   },
-  "repositories": [
-    {
-      "type": "vcs",
-      "url": "https://github.com/sergio-saez-barona/datamodel-tool"
-    }
-  ],
   "autoload": {
     "psr-4": {
       "Ssaezba\\GrammarGen\\App\\": "app",
@@ -39,8 +33,6 @@
   "bin": [
     "bin/cdt-grammar-gen"
   ],
-  "minimum-stability": "dev",
-  "prefer-stable": true,
   "extra": {
     "copyright-year": "2022"
   }
