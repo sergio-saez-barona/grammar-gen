@@ -1,0 +1,22 @@
+import "parser-support.cdml" as Input;
+
+package Demo.Model {
+    class Config extends Input::ParserNode {
+        sections => Section { name };
+    }
+    enum Level {
+        Low as "low",
+        High as "high"
+    }
+    class Section extends Input::ParserNode {
+        name : EString;
+        priority : Level = Low;
+        entries => Entry { key };
+    }
+    class Entry extends Input::ParserNode {
+        key : EString;
+        required : EBoolean = false
+            with eData::get = "is";
+        value : EString;
+    }
+}

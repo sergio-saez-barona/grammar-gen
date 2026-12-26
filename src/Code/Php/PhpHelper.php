@@ -97,7 +97,8 @@ class PhpHelper
                     }
                     break;
                 case "bool":
-                    $nameValue = $name;
+                    // getName() of the elements returns the name in StudlyCase ("True")
+                    $nameValue = strtolower($name);
                     if ($rule->getAlias()) {
                         $nameValue = self::identToType($name);
                         $code->addSentence("\${$varName} = " .

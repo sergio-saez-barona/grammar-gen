@@ -1,20 +1,36 @@
 # cdt-grammar-gen
 
-A tool to document and generate parser code from EBNF grammars.
+`cdt-grammar-gen` generates parsers and documentation from grammars written in an extended EBNF notation:
 
-The tool is able to:
+* **Parser generation**: a recursive descent LL(k) parser and its scanner in PHP. The parser builds a tree of
+  model objects while parsing, as specified by annotations of the grammar. The model classes are normally defined in
+  CDML and generated with [`cdt-datamodel-tool`](https://github.com/sergio-saez-barona/datamodel-tool).
+* **Documentation**: HTML and Markdown with railroad (syntax) diagrams, and an XML (DOM) export of the grammar.
+* **Checks**: undefined and unused rules and tokens, and LL(k) conflicts (when generating).
 
-* Generate HTML and Markdown documentation using railroads/syntax diagrams. 
+```shell
+composer install
+bin/cdt-grammar-gen check grammar.ebnf
+bin/cdt-grammar-gen generate --lang php --ns 'My\Parser' --model 'My\Model' -o src/Parser grammar.ebnf
+bin/cdt-grammar-gen markdown -o grammar.md grammar.ebnf
+```
 
-* Export the EBNF grammar in DOM/XML format. 
+## Documentation
 
-* Generate a full implementation of the parser/scanner in PHP for LL(k) grammars. 
+* [doc/GRAMMAR.md](doc/GRAMMAR.md): the grammar language (EBNF, tokens, rule types and item names that fill the
+  model).
+* [doc/USAGE.md](doc/USAGE.md): commands, generated code, hand-written parser and scanner subclasses, rule hooks,
+  model factory, and the mapping between the grammar and a CDML model.
+* [doc/examples/config](doc/examples/config): a complete, working example (grammar + CDML model + parser).
 
-* It is able to fill an AST data model compatible with the interface generated using IDML. 
+## Related packages
 
-It also has several filters and commands to check the grammar correctness, simplify the grammar in several ways and/or discard unused rules. 
+| Package | Role |
+|---------|------|
+| [`ssaezba/parsersupport`](https://github.com/sergio-saez-barona/parser-support) | Runtime of the generated parsers (`ParserBase`, `ScannerBase`, `Stream`, `ParserNode`, `ModelCheckTrait`). Required by the projects that use a generated parser. |
+| [`cdt-datamodel-tool`](https://github.com/sergio-saez-barona/datamodel-tool) | Generates the model classes from CDML (`doc/CDML.md` there describes the language). |
+| [`ssaezba/datamodel-core`](https://github.com/sergio-saez-barona/datamodel-core) | Root classes of the generated models (`EClass`, JSON serialization). |
+| [`ssaezba/appsupport`](https://github.com/sergio-saez-barona/app-support) | Command line application support (used by the tool and by the parser runtime). |
 
-The documentation about the input grammar can be found [here](doc/GRAMMAR-es.md) (in Spanish).
-
-The documentation about how to use the generated code can be found [here](doc/USAGE-es.md) (in Spanish).
- 
+The models of `cdt-grammar-gen` itself are written in CDML (`src/Model/1-cdml`, `src/Grammar/SyntaxTree/1-cdml`),
+and the parser of `cdt-datamodel-tool` is generated with this tool.

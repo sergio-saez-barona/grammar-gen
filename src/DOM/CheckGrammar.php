@@ -49,7 +49,7 @@ function linecmp($a, $b)
 class CheckGrammar
 {
 
-    private static array $predefinedTokens = ["IDENT", "STRING", "INTEGER"];
+    private static array $predefinedTokens = ["IDENT", "STRING", "INTEGER", "DECIMAL"];
     private static array $internalTokens = ["SYMBOL", "LINE_COMMENT", "BLOCK_COMMENT", "WHITESPACE", "EOL", "EOF"];
 
     /** Original grammar */
@@ -158,7 +158,8 @@ class CheckGrammar
         } // endfor
 
         foreach ($this->tokenids as $tokenid => $info) {
-            if (!isset($this->tokendefs[$tokenid])) {
+            // The predefined tokens are provided by the scanner (they can be redefined)
+            if (!isset($this->tokendefs[$tokenid]) && !self::checkPredefinedToken($tokenid)) {
                 $this->report["undefined-tokenid"][$tokenid] = $info["position"];
             } // endif
         } // endfor

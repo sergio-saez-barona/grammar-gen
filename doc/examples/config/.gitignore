@@ -1,0 +1,6 @@
+vendor/
+composer.lock
+src/Parser/
+src/Model/
+auto/
+doc/

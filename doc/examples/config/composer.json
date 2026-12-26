@@ -1,0 +1,21 @@
+{
+  "name": "demo/config-parser",
+  "require": {
+    "php": ">=8.2",
+    "ssaezba/parsersupport": "dev-main"
+  },
+  "repositories": [
+    { "type": "vcs", "url": "git@github.com:sergio-saez-barona/app-support.git" },
+    { "type": "vcs", "url": "git@github.com:sergio-saez-barona/datamodel-core.git" },
+    { "type": "vcs", "url": "git@github.com:sergio-saez-barona/parser-support.git" }
+  ],
+  "autoload": {
+    "psr-4": {
+      "Demo\\Parser\\": "src/Parser",
+      "Demo\\Model\\": "src/Model",
+      "Demo\\": "src/App"
+    }
+  },
+  "minimum-stability": "dev",
+  "prefer-stable": true
+}

@@ -1,0 +1,20 @@
+-- Main rule: the parsed configuration is also stored in the 'config' member of the parser
+config_spec<$config config> ::=
+    { section=?name+ section_spec }* .
+
+section_spec<section> ::=
+    "section" name= IDENT [ "priority" priority= priority_value ]
+    '{' { entry=?key+ entry_spec }* '}' .
+
+entry_spec<entry> ::=
+    key= IDENT [ required= is_required ] '=' entry_value ';' .
+
+-- The value is stored in the entry received by reference
+entry_value<&entry> ::=
+    value= STRING | value= INTEGER .
+
+is_required<bool=true> ::= '!' .
+
+-- Returns the constants of the class Level of the model (a CDML enumeration)
+priority_value<int|level> ::=
+    low="low" | high="high" .
