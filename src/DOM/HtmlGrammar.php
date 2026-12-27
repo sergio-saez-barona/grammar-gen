@@ -35,11 +35,15 @@ class HtmlGrammar
 
     private $text = "";
     private $parentStack = array();
+    private $imageDir = "images"; /* Directory of the Markdown images, next to the output file */
 
     public function __construct(DOMDocument $dom, $markdown = false, $link = "")
     {
         $this->dom = $dom;
         $this->markdown = $markdown;
+        if ($link !== "") {
+            $this->imageDir = dirname($link) . "/images";
+        }
         $this->process = new DOMVisitor($this);
         $this->svg = new SVGGrammar();
         $this->tags = Tags::getInstance();
@@ -176,11 +180,11 @@ class HtmlGrammar
         /* Insert SVG raildroad for this rule */
         $t->open_div(".railroad");
         if ($this->markdown) {
-            if (!is_dir("images")) {
-                mkdir("images");
-                Log::info("Directory 'images' has been created");
+            if (!is_dir($this->imageDir)) {
+                mkdir($this->imageDir, 0777, true);
+                Log::info("Directory '{$this->imageDir}' has been created");
             }
-            $filename = "images/{$name}.svg";
+            $filename = "{$this->imageDir}/{$name}.svg";
             $svgText = $this->svg->render($node, $node->getAttribute("name"), true, false);
             file_put_contents($filename, $svgText);
             Log::info("File '$filename' has been created");

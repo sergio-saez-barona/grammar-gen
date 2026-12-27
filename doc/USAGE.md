@@ -72,7 +72,7 @@ cdt-grammar-gen dump-config <command>      template of a TOML configuration file
 | `check`    | `check <grammar>`                                              | Checks the grammar: undefined or unused rules and tokens. Prints `Input grammar seems OK!` and statistics. |
 | `generate` | `generate -L php --ns <ns> --model <ns> -o <dir> [options] <grammar>` | Generates the parser (see [Generated code](#generated-code)). |
 | `html`     | `html -o <file.html> [-f filter] <grammar>`                    | Documentation of the grammar with railroad diagrams.        |
-| `markdown` | `markdown -o <file.md> [-f filter] <grammar>`                  | The same in Markdown, with the diagrams as SVG files in `images/`. |
+| `markdown` | `markdown -o <file.md> [-f filter] <grammar>`                  | The same in Markdown, with the diagrams as SVG files in `images/`, next to the output file. |
 | `dom`      | `dom -o <file.xml> [-f filter] <grammar>`                      | The grammar as XML (the internal DOM representation).       |
 
 Options of `generate`:
@@ -90,9 +90,9 @@ Options of `generate`:
 | `--composer <file>`        | `composer.json` with the data of the header of the generated files (default: the one of the current directory or of its parents). |
 | `-f`, `--filter <filter>`  | Transforms the grammar before generating (`expand`: inlines every rule into a single one; `inline`: simplifies it, similar to BNF). Mainly for documentation. |
 
-`html`, `markdown` and `dom` accept the same `-f` filters. The Markdown images are written in the **current
-directory** (not next to the output file), so run the command from the directory of the output:
-`cd doc && cdt-grammar-gen markdown -o grammar.md ../grammar.ebnf`.
+`html`, `markdown` and `dom` accept the same `-f` filters. The Markdown images are written in the `images/`
+directory next to the output file (`-o doc/grammar.md` writes `doc/images/*.svg`), and the Markdown links to them
+with relative paths.
 
 ## Generated code
 
@@ -366,9 +366,6 @@ The example has a `Makefile` (`make` generates both parts, `make doc` the railro
 ## Known limitations
 
 * Only PHP code is generated.
-* The tool cannot be used yet as a Composer dependency of another project: `bootstrap/autoload.php` expects its own
-  `vendor/` directory.
-* The images of `markdown` are written in the current directory.
 * `--scanner-code` and the `#` marker of user-implemented rules have no effect.
 * The grammar language has no way to express precedence: ambiguities are solved by the order of the alternatives
   and the lookahead (`-k`).
