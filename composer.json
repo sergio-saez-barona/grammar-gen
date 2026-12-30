@@ -22,7 +22,7 @@
     "ext-gd": "*"
   },
   "require-dev": {
-    "ssaezba/datamodel-tool": "^0.3"
+    "ssaezba/datamodel-tool": "^0.4.3"
   },
   "autoload": {
     "psr-4": {
