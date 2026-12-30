@@ -31,9 +31,6 @@ class BaseGroup extends Group implements GrammarElementInterface
         $syntaxItem = SyntaxItem::create();
         $syntaxItem->mergeSyntaxItem($childSyntax, $this->getNodeId());
 
-        // Resolve identifiers
-        $syntaxItem->resolveIdentifiers($this->getGrammar()->getSyntaxTree(), $this->getNodeId());
-
         $this->addNode($syntaxItem);
 
         return $syntaxItem;

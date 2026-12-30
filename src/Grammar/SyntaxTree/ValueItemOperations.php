@@ -109,7 +109,10 @@ trait ValueItemOperations
                     $nodeOwner = NodeOwner::createOwner($ownerId);
                     $this->addToNodeOwners($nodeOwner);
                 }
-                $nodeOwner->addToNodes($nodeItem);
+                // Merging must be idempotent (identifiers are resolved until a fixed point)
+                if (!in_array($nodeItem, $nodeOwner->getNodes(), true)) {
+                    $nodeOwner->addToNodes($nodeItem);
+                }
             }
         }
     }

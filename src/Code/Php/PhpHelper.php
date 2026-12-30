@@ -69,7 +69,7 @@ class PhpHelper
     public static function addAssignCode(TextBlock $code, PhpRule $rule, SyntaxItem $item): void
     {
         $name = $item->getName();
-        if ($name && !$rule->hasBuiltInType() && !$rule->isImplicit()) {
+        if ($name && !$rule->isVoid() && !$rule->hasBuiltInType() && !$rule->isImplicit()) {
             $varName = self::identToVar($name);
             if ($item->isMultiple()) {
                 if ($item->getCheck()) {
@@ -173,11 +173,30 @@ class PhpHelper
         };
     }
 
+    /**
+     * Escapes a text to be written inside a single-quoted PHP string (without the quotes).
+     * A backslash is only special before another backslash, a quote or the end of the string,
+     * so the usual regular expressions (\d, \w...) are not changed.
+     */
+    public static function escapeSingleQuoted(string $text): string
+    {
+        $text = preg_replace('/\\\\(?=[\\\\\']|$)/', '\\\\\\\\', $text);
+        return str_replace("'", "\\'", $text);
+    }
+
+    /**
+     * Escapes a text to be written inside a double-quoted PHP string (without the quotes)
+     */
+    public static function escapeDoubleQuoted(string $text): string
+    {
+        return addcslashes($text, '"\\$');
+    }
+
     public static function convertValue(TypeItem $typeItem, ValueItem $value): string
     {
         return match ($typeItem->getType()) {
             TokenType::Keyword => "Keywords::K_" . strtoupper($value->getValue()),
-            TokenType::Symbol => "'{$value->getValue()}'",
+            TokenType::Symbol => "'" . self::escapeSingleQuoted($value->getValue()) . "'",
             TokenType::Token => "Token::{$value->getValue()}",
             default => "<Value::{$value->getValue()}>",
         };

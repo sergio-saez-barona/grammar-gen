@@ -90,29 +90,52 @@ trait SyntaxItemOperations
 
     /**
      * Operation resolveIdentifiers
+     *
+     * Merges into this item the syntax of the rules referred by its identifiers. The identifiers
+     * are kept, because the referred rule can still be incomplete (it may contain identifiers or
+     * be pending). Call it until nothing changes (see BaseGrammar::resolveIdentifiers()) and then
+     * remove the identifiers with removeIdentifiers().
      */
     public function resolveIdentifiers(SyntaxTree $syntax, string $ownerId): void
     {
-        // Obtain list of identifiers
         $identifierType = $this->findInTypeItems(TokenType::toIdent(TokenType::Identifier));
         if (is_null($identifierType)) return;
-
-        // Remove identifiers from the syntax item
-        $this->deleteFromTypeItems($identifierType);
-
         foreach ($identifierType->getValueItems() as $identifierValue) {
-            $identifier = $identifierValue->getValue();
-            $syntaxRule = $syntax->findInRules($identifier);
-            if ($syntaxRule->isPending()) {
-                Log::warning("Grammar is left-recursive. Offending rule: '$identifier'");
-                continue;
-            }
-
-            // Update the syntax with the syntax of the referred rule
+            $syntaxRule = $syntax->findInRules($identifierValue->getValue());
+            // Merging the rule syntax can add new identifiers to this item, they are resolved in the next iteration
             $this->mergeSyntaxItem($syntaxRule->getSyntax(), $ownerId);
         }
     }
-
+    /**
+     * Returns a string that changes when the item grows (used to detect the fixed point)
+     */
+    public function getSignature(): string
+    {
+        $signature = $this->hasEmpty() ? "E" : "e";
+        foreach ($this->getTypeItems() as $typeItem) {
+            foreach ($typeItem->getValueItems() as $valueItem) {
+                $nOwnerNodes = 0;
+                foreach ($valueItem->getNodeOwners() as $owner) {
+                    $nOwnerNodes += count($owner->getNodes());
+                }
+                $signature .= "|{$typeItem->getType()}:{$valueItem->getValue()}:" .
+                    count($valueItem->getNodeItems()) . ":" . count($valueItem->getNodeOwners()) . ":$nOwnerNodes";
+            }
+        }
+        return $signature;
+    }
+    /**
+     * Removes the identifiers (once resolved they are not part of the syntax)
+     * @return string[] The removed identifiers
+     */
+    public function removeIdentifiers(): array
+    {
+        $identifierType = $this->findInTypeItems(TokenType::toIdent(TokenType::Identifier));
+        if (is_null($identifierType)) return [];
+        $names = array_map(fn($value) => $value->getValue(), array_values($identifierType->getValueItems()));
+        $this->deleteFromTypeItems($identifierType);
+        return $names;
+    }
     public function getConditionSyntaxItem(SyntaxTree $syntaxTree, SyntaxItem $nextSyntax, int $depth): ?SyntaxItem
     {
         if ($depth < 0) {

@@ -45,9 +45,6 @@ class BaseRepeat extends Repeat implements GrammarElementInterface
         $syntaxItem->mergeSyntaxItem($childSyntax, $this->getNodeId());
         $syntaxItem->setEmpty($this->getMin() == 0);
 
-        // Resolve identifiers
-        $syntaxItem->resolveIdentifiers($this->getGrammar()->getSyntaxTree(), $this->getNodeId());
-
         $this->addNode($syntaxItem);
 
         return $syntaxItem;

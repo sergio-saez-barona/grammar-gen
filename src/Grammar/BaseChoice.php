@@ -46,9 +46,6 @@ class BaseChoice extends Choice implements GrammarElementInterface
             $syntaxItem->mergeSyntaxItem($childSyntax, $this->getNodeId());
         }
 
-        // Resolve identifiers
-        $syntaxItem->resolveIdentifiers($this->getGrammar()->getSyntaxTree(), $this->getNodeId());
-
         $this->addNode($syntaxItem);
 
         return $syntaxItem;

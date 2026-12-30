@@ -45,9 +45,6 @@ class BaseOption extends Option implements GrammarElementInterface
         $syntaxItem->mergeSyntaxItem($childSyntax, $this->getNodeId());
         $syntaxItem->setEmpty(true);
 
-        // Resolve identifiers
-        $syntaxItem->resolveIdentifiers($this->getGrammar()->getSyntaxTree(), $this->getNodeId());
-
         $this->addNode($syntaxItem);
 
         return $syntaxItem;

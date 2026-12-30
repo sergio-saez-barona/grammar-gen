@@ -34,6 +34,7 @@ class PhpTokenDefinition extends BaseTokenDefinition
         if ($regex[0] != "^") {
             $regex = "^$regex";
         }
+        $regex = PhpHelper::escapeSingleQuoted($regex);
         $modifier = "";
         if ($this->getModifier()) {
             $modifier = $this->getModifier();

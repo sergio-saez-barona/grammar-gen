@@ -45,9 +45,6 @@ class BaseSequence extends Sequence implements GrammarElementInterface
             }
         }
 
-        // Resolve identifiers
-        $syntaxItem->resolveIdentifiers($this->getGrammar()->getSyntaxTree(), $this->getNodeId());
-
         $this->addNode($syntaxItem);
 
         return $syntaxItem;

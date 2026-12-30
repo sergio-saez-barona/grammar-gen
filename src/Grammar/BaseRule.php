@@ -40,9 +40,6 @@ class BaseRule extends Rule implements GrammarElementInterface
         $ruleSyntax = SyntaxItem::create();
         $ruleSyntax->mergeSyntaxItem($childSyntax, $this->getNodeId());
 
-        // Resolve identifiers
-        $ruleSyntax->resolveIdentifiers($this->getGrammar()->getSyntaxTree(), $this->getNodeId());
-
         // Set the computed syntax
         $rule->setSyntax($ruleSyntax);
 

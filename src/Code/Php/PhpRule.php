@@ -103,6 +103,9 @@ class PhpRule extends BaseRule
      */
     public function addImport(array &$types, string $modelNS): void
     {
+        if ($this->isVoid()) {
+            return;
+        }
         if (!$this->hasBuiltInType()) {
             $types[$this->getType()] = "use {$modelNS}\\{$this->getType()}";
         } elseif ($this->getAlias()) {
@@ -133,7 +136,10 @@ class PhpRule extends BaseRule
         $method->addSentence("\$stream = \$this->getStream()");
         $method->addNewLine();
 
-        if ($this->isReference()) {
+        if ($this->isVoid()) {
+            $method->setReturn("void");
+            $objectNew = false;
+        } elseif ($this->isReference()) {
             $method->addParameter($nodeVar, $this->getType());
             $objectNew = false;
         } else {
@@ -174,7 +180,7 @@ class PhpRule extends BaseRule
         if (Config::get("code.options.parser-code")) {
             $freshObject = ($objectNew) ? "true" : "false";
             $ruleConst = $this->getIdentifier();
-            $objectStr = (!$this->hasBuiltInType()) ? "\$$nodeVar" : "null";
+            $objectStr = (!$this->hasBuiltInType() && !$this->isVoid()) ? "\$$nodeVar" : "null";
             $typeName = $this->getType();
 
             $method->addText("\$this->beginRule({$ruleConst}, {$objectStr}, \"{$typeName}\", {$freshObject});");
@@ -196,6 +202,14 @@ class PhpRule extends BaseRule
     private function getIdentifier(): string
     {
         return "Rules::" . strtoupper(parent::getName());
+    }
+
+    /**
+     * A rule without type creates no object and returns nothing
+     */
+    public function isVoid(): bool
+    {
+        return parent::getType() === "";
     }
 
     public function hasBuiltInType(): bool

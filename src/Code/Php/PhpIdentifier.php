@@ -36,7 +36,9 @@ class PhpIdentifier extends BaseIdentifier implements PhpCodeInterface
         $rule = $this->getGrammar()->findInRules($this->getValue());
 
         $varName = PhpHelper::identToVar(parent::getName());
-        if ($rule->isReference()) {
+        if ($rule->isVoid()) {
+            $code->addSentence("\$this->parse{$this->getValue()}()");
+        } elseif ($rule->isReference()) {
             $code->addSentence("\$this->parse{$this->getValue()}(\${$nodeVar})");
         } elseif ($this->getName()) {
             $code->addSentence("\${$varName} = \$this->parse{$this->getValue()}()");

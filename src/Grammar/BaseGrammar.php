@@ -87,15 +87,53 @@ class BaseGrammar extends Grammar
             }
         }
 
-        // Resolve pending nodes
-        foreach ($this->syntaxTree->getNodes() as $syntaxNode) {
-            $syntaxNode->getSyntax()->resolveIdentifiers($this->syntaxTree, $syntaxNode->getNodeId());
-        }
-
+        $this->resolveIdentifiers();
         // $this->printSyntax();
 
     }
 
+    /**
+     * Replaces the identifiers of every syntax item by the syntax of the rules they refer to.
+     *
+     * The identifiers of an item are always in first position, so the rules can refer to each other
+     * through them in any order (also in cycles that do not start with an identifier, like
+     * "a ::= 'x' { b }*" and "b ::= a"). The syntax of the rules is computed as a closure: the items
+     * are merged until none of them grows (fixed point). A rule that reaches itself through the
+     * identifiers is left-recursive.
+     */
+    private function resolveIdentifiers(): void
+    {
+        $items = [];
+        foreach ($this->syntaxTree->getRules() as $syntaxRule) {
+            $items[] = [$syntaxRule->getSyntax(), $syntaxRule->getNodeId(), $syntaxRule];
+        }
+        foreach ($this->syntaxTree->getNodes() as $syntaxNode) {
+            $items[] = [$syntaxNode->getSyntax(), $syntaxNode->getNodeId(), null];
+        }
+        do {
+            $changed = false;
+            foreach ($items as [$item, $ownerId]) {
+                $before = $item->getSignature();
+                $item->resolveIdentifiers($this->syntaxTree, $ownerId);
+                if ($item->getSignature() != $before) {
+                    $changed = true;
+                }
+            }
+        } while ($changed);
+        foreach ($items as [$item, $ownerId, $syntaxRule]) {
+            $identifiers = $item->removeIdentifiers();
+            if (!is_null($syntaxRule) && in_array($syntaxRule->getName(), $identifiers)) {
+                Log::warning("Grammar is left-recursive. Offending rule: '{$syntaxRule->getName()}'");
+            }
+        }
+        // An element that cannot start with any token would be silently dropped from the parser
+        foreach ($this->syntaxTree->getNodes() as $syntaxNode) {
+            $item = $syntaxNode->getSyntax();
+            if (!$item->hasEmpty() && count($item->getTypeItems()) == 0) {
+                Log::error("The element '{$syntaxNode->getNodeId()}' cannot start with any token (left recursion?)");
+            }
+        }
+    }
     private function computeNextSyntax(): void
     {
         /** @var BaseRule $rule */

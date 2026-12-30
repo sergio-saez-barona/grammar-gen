@@ -328,7 +328,7 @@ class PhpChoice extends BaseChoice implements PhpCodeInterface
             }
         }
 
-        return "'" . implode("' | '", $token_l) . "'";
+        return PhpHelper::escapeDoubleQuoted("'" . implode("' | '", $token_l) . "'");
     }
 
     private function getIfCond(TypeItem $typeItem, ?ValueItem $valueItem, int $lookahead = 0): string

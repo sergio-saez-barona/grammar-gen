@@ -28,7 +28,7 @@ class PhpSymbol extends BaseSymbol implements PhpCodeInterface
     {
         Log::debug("CODE: Symbol {$this->getNodeId()} ({$this->getValue()})");
 
-        $code->addSentence("\$stream->expect(Token::SYMBOL, '{$this->getValue()}')");
+        $code->addSentence("\$stream->expect(Token::SYMBOL, '" . PhpHelper::escapeSingleQuoted($this->getValue()) . "')");
         PhpHelper::addNameCode($code, $this->getGrammar()->getCurrentRule(), $this);
     }
 
