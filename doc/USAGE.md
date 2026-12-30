@@ -47,16 +47,21 @@ from `src/1-cdml/model.cdml`.
 
 ## Installation
 
-The tool is a PHP (>= 8.2) command line application:
+The tool is a PHP (>= 8.2) command line application published in Packagist. Install it as a development
+dependency of the project that has the grammar:
+
+```shell
+composer require --dev ssaezba/grammar-gen
+vendor/bin/cdt-grammar-gen list
+```
+
+To work on the tool itself, clone it instead:
 
 ```shell
 git clone git@github.com:sergio-saez-barona/grammar-gen.git
 cd grammar-gen && composer install
 bin/cdt-grammar-gen list
 ```
-
-`bin/` can be added to the `PATH`, or the binary can be called with its path. Installing it as a Composer
-dependency of another project does not work yet (see [Known limitations](#known-limitations)).
 
 ## Commands
 
@@ -337,9 +342,9 @@ The files of [examples/config](examples/config):
    ```
 
 4. Write the subclasses (`src/App/ConfigParser.php`, `src/App/ConfigScanner.php`, see above) and a
-   `composer.json` with `ssaezba/parser-support` and the autoload of the three namespaces (`Demo\Parser\` →
-   `src/Parser`, `Demo\Model\` → `src/Model`, `Demo\` → `src/App`). The packages are not in Packagist: declare the
-   GitHub repositories of `app-support`, `datamodel-core` and `parser-support` as `vcs` repositories.
+   `composer.json` with `ssaezba/parser-support` (it brings `app-support` and `datamodel-core`; all are in
+   Packagist) and the autoload of the three namespaces (`Demo\Parser\` → `src/Parser`, `Demo\Model\` →
+   `src/Model`, `Demo\` → `src/App`).
 
 5. Parse:
 
@@ -366,6 +371,9 @@ The example has a `Makefile` (`make` generates both parts, `make doc` the railro
 ## Known limitations
 
 * Only PHP code is generated.
+* A rule that can match nothing (for example `pre ::= [ "y" ] .`) must not be the first element of a sequence
+  where the parser has to decide between alternatives: the elements after it are not taken into account in
+  the lookahead.
 * `--scanner-code` and the `#` marker of user-implemented rules have no effect.
 * The grammar language has no way to express precedence: ambiguities are solved by the order of the alternatives
   and the lookahead (`-k`).
