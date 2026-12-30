@@ -13,7 +13,13 @@ new Console(__DIR__);
 Log::setLevel(LogLevel::INFO);
 
 $parser = new ConfigParser();
-$parser->parseFile($argv[1]);
+try {
+    $parser->parseFile($argv[1]);
+} catch (\Ssaezba\ParserSupport\ParseError $error) {
+    // One line 'file:line:column: ...' per error
+    fwrite(STDERR, $error->getMessage() . "\n");
+    exit(1);
+}
 foreach ($parser->getConfig()->getSections() as $section) {
     echo "[{$section->getName()}] priority " . Level::toString($section->getPriority()) . "\n";
     foreach ($section->getEntries() as $entry) {

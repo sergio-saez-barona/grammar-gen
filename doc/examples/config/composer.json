@@ -2,7 +2,7 @@
   "name": "demo/config-parser",
   "require": {
     "php": ">=8.2",
-    "ssaezba/parser-support": "^0.1"
+    "ssaezba/parser-support": "^0.2"
   },
   "autoload": {
     "psr-4": {

@@ -167,7 +167,8 @@ class ConfigParser extends Parser
 Useful methods inherited from `ParserBase`: `getStream()` (the token stream: `current()`, `look(n)`, `test()`,
 `expect()`, `setTokenHandler()`), `getFilename()`, `semanticError($node, $message, $stop = true)` and
 `setStoreEverything()`. `ParserNode::semanticError()` reports an error at the location of the node
-(`file:line:column: Semantic error. ...`) and stops the parsing by default.
+(`file:line:column: Semantic error. ...`) and throws a `ParseError` by default; with `$stop = false` the error is kept
+and the parsing continues (see below).
 
 ### The scanner subclass
 
@@ -236,12 +237,21 @@ new \Ssaezba\AppSupport\Console\Console(__DIR__);
 \Ssaezba\AppSupport\Support\Facades\Log::setLevel(\Psr\Log\LogLevel::INFO);   // the default level is debug
 
 $parser = new \Demo\ConfigParser();
-$parser->parseFile("example.conf");
+try {
+    $parser->parseFile("example.conf");
+} catch (\Ssaezba\ParserSupport\ParseError $error) {
+    fwrite(STDERR, $error->getMessage() . "\n");
+    exit(1);
+}
 $config = $parser->getConfig();     // member declared with <$config ...> in the main rule
 ```
 
-Syntax errors print `file:line:column: Syntax error. Unexpected ...` and `Parsing of '...' failed.`; semantic
-errors print `Semantic error. ...` and `Parsing of '...' stopped.`
+`parseFile()` throws a `Ssaezba\ParserSupport\ParseError` (a `RuntimeException`) when the file has errors. Its message
+has one line `file:line:column: Syntax error. Unexpected ...`, `file:line:column: Lexical error. ...` or
+`file:line:column: Semantic error. ...` per error, and `getDiagnostics()` returns them as objects (`kind`,
+`description`, `filename`, `line`, `column`). A syntax or lexical error stops the parsing. A semantic error also
+stops it, unless it is reported with `semanticError($message, false)`: then the parsing goes on, and `parseFile()`
+throws one `ParseError` with all the semantic errors when it ends.
 
 ## Mapping between the grammar and the CDML model
 
