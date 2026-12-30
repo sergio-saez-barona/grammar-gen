@@ -3,7 +3,7 @@
   "description": "Tool to document and generate parser code from EBNF grammars",
   "type": "project",
   "license": "MIT",
-  "version": "0.7.1",
+  "version": "0.7.2",
   "authors": [
     {
       "name": "Sergio Sáez",
@@ -16,7 +16,7 @@
   "require": {
     "php": ">=8.2",
     "ssaezba/app-support": "^2.3",
-    "ssaezba/parser-support": "^0.1",
+    "ssaezba/parser-support": "^0.2",
     "ssaezba/php-fast-code": "^0.1",
     "ext-dom": "*",
     "ext-gd": "*"

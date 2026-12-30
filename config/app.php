@@ -17,10 +17,10 @@ return [
         'name' => 'Grammar Gen',
 
         // Version
-        'version' => '0.7.1',
+        'version' => '0.7.2',
 
         // Date
-        'date' => '2026-12-27',
+        'date' => '2026-12-30',
 
         // Short description
         'brief' => 'A tool to document and generate parser code from EBNF grammars.',
