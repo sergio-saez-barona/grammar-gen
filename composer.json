@@ -3,7 +3,7 @@
   "description": "Tool to document and generate parser code from EBNF grammars",
   "type": "project",
   "license": "MIT",
-  "version": "0.8.0",
+  "version": "0.8.1",
   "authors": [
     {
       "name": "Sergio Sáez",
