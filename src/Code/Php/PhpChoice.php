@@ -17,6 +17,8 @@ use Ssaezba\GrammarGen\Grammar\BaseChoice;
 use Ssaezba\GrammarGen\Grammar\SyntaxTree\SyntaxItem;
 use Ssaezba\GrammarGen\Grammar\SyntaxTree\TokenType;
 use Ssaezba\GrammarGen\Grammar\SyntaxTree\TypeItem;
+use Ssaezba\GrammarGen\Grammar\BaseOption;
+use Ssaezba\GrammarGen\Grammar\BaseRepeat;
 use Ssaezba\GrammarGen\Grammar\SyntaxTree\ValueItem;
 use Ssaezba\GrammarGen\Input\Token;
 use Ssaezba\AppSupport\Support\Facades\Config;
@@ -54,16 +56,36 @@ class PhpChoice extends BaseChoice implements PhpCodeInterface
 
         $optionSyntax = [];
         $textBlocks = [];
+        $emptyChild = null;
         foreach ($this->getChildren() as $childNode) {
-            $code = CodeFactory::createTextBlock();
+            $childCode = CodeFactory::createTextBlock();
             /** @var PhpCodeInterface $childNode */
-            $childNode->addElementCode($code, $nodeVar);
+            $childNode->addElementCode($childCode, $nodeVar);
 
-            $optionSyntax[$childNode->getNodeId()] = $syntaxTree->getItemSyntax($childNode->getNodeId());
-            $textBlocks[$childNode->getNodeId()] = $code;
+            $childSyntax = $syntaxTree->getItemSyntax($childNode->getNodeId());
+            $optionSyntax[$childNode->getNodeId()] = $childSyntax;
+            $textBlocks[$childNode->getNodeId()] = $childCode;
+
+            // An alternative that can match nothing, and is not guarded by its own condition
+            if (!is_null($conditionSyntax) && $childSyntax->hasEmpty() &&
+                !($childNode instanceof BaseOption) && !($childNode instanceof BaseRepeat)) {
+                if (is_null($emptyChild)) {
+                    $emptyChild = $childNode;
+                } else {
+                    Log::warning("The choice '{$this->getNodeId()}' has several alternatives that can be empty: " .
+                        "'{$emptyChild->getNodeId()}' is used when no token matches");
+                }
+            }
         }
 
         $this->insertChoiceCode($choice, $optionSyntax, $textBlocks);
+
+        // When none of the tokens that start the choice is found, the alternative that can be empty applies
+        if (!is_null($emptyChild) && !is_null($conditionSyntax)) {
+            $emptyCode = CodeFactory::createTextBlock();
+            $emptyChild->addElementCode($emptyCode, $nodeVar);
+            $choice->at("else")->appendContents($emptyCode);
+        }
 
         Log::decTab(LogLevel::DEBUG);
     }
