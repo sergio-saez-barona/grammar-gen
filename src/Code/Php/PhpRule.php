@@ -106,6 +106,9 @@ class PhpRule extends BaseRule
         if ($this->isVoid()) {
             return;
         }
+        if ($modelNS === "" && (!$this->hasBuiltInType() || $this->getAlias())) {
+            Log::critical("Rule '{$this->getName()}' uses the model class '{$this->getType()}': the option --model is required");
+        }
         if (!$this->hasBuiltInType()) {
             $types[$this->getType()] = "use {$modelNS}\\{$this->getType()}";
         } elseif ($this->getAlias()) {

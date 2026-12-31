@@ -31,6 +31,8 @@ class BaseIdentifier extends Identifier implements GrammarElementInterface
 
         $syntaxItem->addToken(TokenType::Identifier, $this->getValue(), $this->getNodeId());
 
+        // A rule that can match nothing does not hide the elements that follow it in a sequence
+        $syntaxItem->setEmpty($this->getGrammar()->isNullableRule($this->getValue()));
         $this->addNode($syntaxItem);
 
         $syntaxRule = $this->getGrammar()->getSyntaxTree()->findInRules($this->getValue());

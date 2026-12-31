@@ -38,7 +38,7 @@ class PhpBuilderCode
     public function run(BaseGrammar $grammar, \DOMDocument $dom, \Ssaezba\AppSupport\Contracts\Config $config): void
     {
         $namespace = $config->get("ns");
-        $modelNs = $config->get("model");
+        $modelNs = (string)$config->get("model");
 
         Config::set("code.options.model-factory", $config->get("model-factory"));
         Config::set("code.options.max-k", $config->get("max-k"));

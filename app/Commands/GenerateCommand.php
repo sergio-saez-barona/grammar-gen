@@ -65,8 +65,7 @@ class GenerateCommand extends GrammarCommand
         $this->options->addOption($nsOpt);
 
         $modelOpt = new Value("model");
-        $modelOpt->setDescription("Model namespace");
-        $modelOpt->setRequired(true);
+        $modelOpt->setDescription("Model namespace (required if the grammar has rules with a type)");
         $modelOpt->setLabel("namespace");
         $this->options->addOption($modelOpt);
 

@@ -75,7 +75,7 @@ cdt-grammar-gen dump-config <command>      template of a TOML configuration file
 | Command    | Usage                                                          | Result                                                     |
 |------------|----------------------------------------------------------------|------------------------------------------------------------|
 | `check`    | `check <grammar>`                                              | Checks the grammar: undefined or unused rules and tokens. Prints `Input grammar seems OK!` and statistics. |
-| `generate` | `generate -L php --ns <ns> --model <ns> -o <dir> [options] <grammar>` | Generates the parser (see [Generated code](#generated-code)). |
+| `generate` | `generate -L php --ns <ns> [--model <ns>] -o <dir> [options] <grammar>` | Generates the parser (see [Generated code](#generated-code)). |
 | `html`     | `html -o <file.html> [-f filter] <grammar>`                    | Documentation of the grammar with railroad diagrams.        |
 | `markdown` | `markdown -o <file.md> [-f filter] <grammar>`                  | The same in Markdown, with the diagrams as SVG files in `images/`, next to the output file. |
 | `dom`      | `dom -o <file.xml> [-f filter] <grammar>`                      | The grammar as XML (the internal DOM representation).       |
@@ -86,7 +86,7 @@ Options of `generate`:
 |----------------------------|--------------------------------------------------------------------------------|
 | `-L`, `--lang <lang>`      | Language of the generated code. Only `php`.                                    |
 | `--ns <namespace>`         | Namespace of the generated parser classes.                                     |
-| `--model <namespace>`      | Namespace of the model classes created by the parser.                          |
+| `--model <namespace>`      | Namespace of the model classes created by the parser. Required if any rule has a type; a grammar with untyped rules only does not need it. |
 | `-o`, `--outputdir <path>` | Output directory (created if needed; existing files are overwritten).          |
 | `-k`, `--max-k <n>`        | Maximum lookahead for a valid LL(k) grammar (default 2).                       |
 | `--[no-]parser-code`       | Calls `beginRule()`/`endRule()` in every rule (default on). Required by `--model-factory` and by the rule hooks. |
@@ -189,6 +189,11 @@ class ConfigScanner extends Scanner
     }
 }
 ```
+
+A token defined in the grammar whose regex also matches identifiers (for example `NAME = /[A-Z][A-Za-z0-9_]*/`) is never
+recognized with the default priorities: `IDENT` (10) is tried before the tokens of the grammar (500). The generator warns
+about it; the usual fix is `$this->getToken(Token::NAME)->setPriority(5)` in `init()`. Then the names that start with an
+upper-case letter are `NAME`, and the keywords written in lower case stay `IDENT`.
 
 Stored comments reach the parser through token handlers: `$this->getStream()->setTokenHandler(Token::LINE_COMMENT,
 [$this, "lineCommentHandler"])` and `setIgnoreNotStored(true)` in `init()` of the parser (see `CdmlParser` of
@@ -381,9 +386,6 @@ The example has a `Makefile` (`make` generates both parts, `make doc` the railro
 ## Known limitations
 
 * Only PHP code is generated.
-* A rule that can match nothing (for example `pre ::= [ "y" ] .`) must not be the first element of a sequence
-  where the parser has to decide between alternatives: the elements after it are not taken into account in
-  the lookahead.
 * `--scanner-code` and the `#` marker of user-implemented rules have no effect.
 * The grammar language has no way to express precedence: ambiguities are solved by the order of the alternatives
   and the lookahead (`-k`).

@@ -6,8 +6,6 @@
 
 [ ] Comprobar si en los choices hay más de reglas repetidas.
 
-[ ] Una regla que puede ser vacía (`pre ::= [ "y" ] .`) al principio de una secuencia no propaga el resto
-    de la secuencia al lookahead (SyntaxItem de los identificadores se resuelve después de calcular el empty de la secuencia).
 # Modelo de datos
 
 # Generador de código

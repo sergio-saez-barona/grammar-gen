@@ -38,7 +38,12 @@ class BaseOption extends Option implements GrammarElementInterface
         $child = $this->getChild();
         $childSyntax = $child->computeSyntaxItem();
         if ($childSyntax->hasEmpty()) {
-            Log::critical("Node inside an option cannot be empty (optionId '{$this->getNodeId()}')");
+            if ($child instanceof BaseIdentifier) {
+                // The option only starts with the tokens that start the rule, as if the rule could not be empty
+                Log::warning("The rule '{$child->getValue()}' inside an option can be empty (optionId '{$this->getNodeId()}')");
+            } else {
+                Log::critical("Node inside an option cannot be empty (optionId '{$this->getNodeId()}')");
+            }
         }
 
         $syntaxItem = SyntaxItem::create();

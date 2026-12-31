@@ -68,8 +68,55 @@ class BaseGrammar extends Grammar
         return $this->syntaxTree;
     }
 
+    /** @var array<string, bool> Rules that can match nothing, by rule name */
+    private array $nullableRules = [];
+
+    /**
+     * True if the rule can match nothing (it is made of options, loops with minimum 0 and rules that can match nothing)
+     */
+    public function isNullableRule(string $name): bool
+    {
+        return $this->nullableRules[$name] ?? false;
+    }
+
+    /**
+     * Computes the rules that can match nothing. The syntax of a sequence depends on it: the elements after
+     * a rule that can be empty are also possible first tokens of the sequence.
+     */
+    private function computeNullableRules(): void
+    {
+        foreach ($this->getRules() as $rule) {
+            $this->nullableRules[$rule->getName()] = false;
+        }
+        do {
+            $changed = false;
+            foreach ($this->getRules() as $rule) {
+                if (!$this->nullableRules[$rule->getName()] && $this->isNullable($rule->getChild())) {
+                    $this->nullableRules[$rule->getName()] = true;
+                    $changed = true;
+                }
+            }
+        } while ($changed);
+    }
+
+    private function isNullable(object $element): bool
+    {
+        return match (true) {
+            $element instanceof BaseSequence => array_reduce(
+                $element->getChildren(), fn(bool $all, $child) => $all && $this->isNullable($child), true),
+            $element instanceof BaseChoice => array_reduce(
+                $element->getChildren(), fn(bool $any, $child) => $any || $this->isNullable($child), false),
+            $element instanceof BaseOption => true,
+            $element instanceof BaseRepeat => $element->getMin() == 0 || $this->isNullable($element->getChild()),
+            $element instanceof BaseGroup => $this->isNullable($element->getChild()),
+            $element instanceof BaseIdentifier => $this->isNullableRule($element->getValue()),
+            default => false,
+        };
+    }
+
     public function computeSyntax(): void
     {
+        $this->computeNullableRules();
         $this->computeItemSyntax();
         $this->computeNextSyntax();
         $this->resolveConflicts();
