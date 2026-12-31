@@ -284,7 +284,9 @@ Notes:
   automatically in the installed `ssaezba/parser-support` package.
 * Boolean getters are `getX()` unless the attribute has `with eData::get = "is"` (`isX()`) or `"has"` (`hasX()`).
   The grammar only uses setters, so this only matters for the hand-written code.
-* Plurals follow English rules (`entry` → `entries`): the CDML list or map must use the plural of the item name.
+* Plurals follow English rules (`entry` → `entries`, `index` → `indices`): the CDML list or map must use the plural of
+  the item name. A name that is already a plural is kept, so writing the plural as the item name chooses it (see
+  [GRAMMAR.md](GRAMMAR.md)).
 * Attributes of basic types are initialized with their default value, not `null`, even with `?`: an optional
   `EString ?` attribute that was not parsed returns `""`.
 * The classes of the model can be transient: a transient class does not extend `EClass`, and the parsed tree can

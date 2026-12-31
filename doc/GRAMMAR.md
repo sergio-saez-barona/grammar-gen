@@ -173,8 +173,12 @@ The value is:
 Item names are only applied in rules that have an object (`<>`, `<type>`, `<&type>`, `<$var ...>`). In implicit rules
 (`<!type>`) the name selects the returned object.
 
-The plural is built with English rules (`entry` → `entries`, `class` → `classes`, `child` → `children`): the
-attribute of the CDML model must use the same plural.
+The plural is built with English rules from the last word of the name (`entry` → `entries`, `class` → `classes`,
+`child` → `children`, `index` → `indices`, `sectionEntry` → `sectionEntries`): the attribute of the CDML model must use
+the same plural. A name that is already a plural (it ends in `s`, or it is an irregular plural such as `children`) is
+used as it is, so to get any other plural (`radius` → `radii`), write the plural as the item name: `radii=+ ...`.
+Uncountable words (`data`, `series`, `firmware`...) do not change. The rules and the tables are in
+`src/Support/Pluralizer.php`, and `tests/Support/PluralizerTest.php` lists what they give.
 
 ### Rules of basic types
 

@@ -17,7 +17,7 @@ return [
         'name' => 'Grammar Gen',
 
         // Version
-        'version' => '0.8.1',
+        'version' => '0.8.2',
 
         // Date
         'date' => '2026-12-31',
