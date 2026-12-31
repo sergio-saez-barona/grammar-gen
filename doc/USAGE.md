@@ -42,8 +42,8 @@ model.cdml   ──cdt-datamodel-tool php────▶ model classes          
   [`ssaezba/parser-support`](https://github.com/sergio-saez-barona/parser-support) (base classes of the parser and
   scanner, and the CDML model of `ParserNode`), which brings `ssaezba/datamodel-core` and `ssaezba/app-support`.
 
-`cdt-datamodel-tool` itself is built this way: its parser is generated from `src/0-ebnf/cdml.ebnf` and its model
-from `src/1-cdml/model.cdml`.
+`cdt-datamodel-tool` itself is built this way: its parser is generated from `spec/grammar/cdml.ebnf` and its model
+from `spec/model/datamodel.cdml`.
 
 ## Installation
 
@@ -379,11 +379,12 @@ The example has a `Makefile` (`make` generates both parts, `make doc` the railro
 ## Real projects using the tool
 
 * `cdt-datamodel-tool` ([datamodel-tool](https://github.com/sergio-saez-barona/datamodel-tool)): grammar
-  `src/0-ebnf/cdml.ebnf` (generated with `-k 10 --parser-code --scanner-code --model-factory`), model
-  `src/1-cdml/model.cdml`, parser subclass `src/Input/CdmlParser.php` (imports of other files, doc comments,
+  `spec/grammar/cdml.ebnf` (generated with `-k 10 --parser-code --scanner-code --model-factory`), model
+  `spec/model/datamodel.cdml`, parser subclass `src/Input/CdmlParser.php` (imports of other files, doc comments,
   semantic checks, `$var?` context members) and scanner subclass `src/Input/CdmlScanner.php`.
-* `cdt-grammar-gen` uses `cdt-datamodel-tool` for its own models (`src/Model/1-cdml`,
-  `src/Grammar/SyntaxTree/1-cdml`). Its own grammar parser (`src/Input`) is hand-written.
+* `cdt-grammar-gen` uses `cdt-datamodel-tool` for its own models (`spec/model/model.cdml`,
+  `spec/model/syntax-tree.cdml`, regenerated with `composer generate`). Its own grammar parser (`src/Input`) is
+  hand-written; `spec/grammar/grammar.ebnf` describes the language it reads (`make -C spec check grammar-doc`).
 
 ## Known limitations
 

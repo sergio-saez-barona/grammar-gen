@@ -32,8 +32,9 @@ bin/cdt-grammar-gen markdown -o grammar.md grammar.ebnf
 | [`ssaezba/datamodel-core`](https://github.com/sergio-saez-barona/datamodel-core) | Root classes of the generated models (`EClass`, JSON serialization). |
 | [`ssaezba/app-support`](https://github.com/sergio-saez-barona/app-support) | Command line application support (used by the tool and by the parser runtime). |
 
-The models of `cdt-grammar-gen` itself are written in CDML (`src/Model/1-cdml`, `src/Grammar/SyntaxTree/1-cdml`),
-and the parser of `cdt-datamodel-tool` is generated with this tool.
+The models of `cdt-grammar-gen` itself are written in CDML (`spec/model/model.cdml`, `spec/model/syntax-tree.cdml`)
+and regenerated with `composer generate` (see `spec/Makefile`); the EBNF language is described by
+`spec/grammar/grammar.ebnf`. The parser of `cdt-datamodel-tool` is generated with this tool.
 
 ## License
 

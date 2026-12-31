@@ -3,7 +3,7 @@
   "description": "Tool to document and generate parser code from EBNF grammars",
   "type": "project",
   "license": "MIT",
-  "version": "0.8.2",
+  "version": "0.8.3",
   "authors": [
     {
       "name": "Sergio Sáez",
@@ -39,6 +39,13 @@
   "bin": [
     "bin/cdt-grammar-gen"
   ],
+  "scripts": {
+    "test": "phpunit",
+    "generate": "make -C spec"
+  },
+  "scripts-descriptions": {
+    "generate": "Regenerates the models of the tool from spec/ (spec/Makefile)"
+  },
   "extra": {
     "copyright-year": "2022"
   }

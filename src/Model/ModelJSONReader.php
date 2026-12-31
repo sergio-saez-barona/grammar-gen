@@ -494,9 +494,11 @@ class ModelJSONReader extends JSONReader
         self::resolveSyntaxElementReferences($obj, $eResource, $deserializer);
 
         // References of SyntaxNode
-        $_reference = $deserializer->getSingleReference($obj->getEId() . '#parent', true);
-        $_target = $deserializer->resolveReference($_reference->getReferenceValue(), true);
-        $obj->setParent($_target);
+        $_reference = $deserializer->getSingleReference($obj->getEId() . '#parent', false);
+        if (!is_null($_reference)) {
+            $_target = $deserializer->resolveReference($_reference->getReferenceValue(), true);
+            $obj->setParent($_target);
+        }
     }
 
 
